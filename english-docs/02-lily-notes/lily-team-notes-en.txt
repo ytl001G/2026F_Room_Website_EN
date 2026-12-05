@@ -1,0 +1,35 @@
+# 릴리의 팀원 관찰 기록 (영어판) — 고친 뒤: node english-docs/build.mjs
+# 「## 」 줄 = 사람 이름(한 사람에 한 장). 빈 줄 = 문단 나눔.
+# _문장_ = 보라 물결 밑줄 · ~~문장~~ = 줄 긋기 · [sticker-r] / [sticker-l] = 인물 스티커 붙일 빈자리(문단 맨 앞) · > 줄 = 파란 손글씨
+# 표지 문구
+cover: Lily's | Notes on the Team
+sign: Lily Spector
+
+## Alexander · Alex
+_He's our team leader._ Most of us just call him Alex. He does the usual team-leader stuff: mission planning, giving orders, and bowing and scraping to the government for funding. Supplies matter a lot out here, so he always seems busy negotiating with them.
+
+[sticker-r]On top of that, he's the rock of our team. Whenever I'm worried about something or need advice, I end up going to Alex. It's like finally having the dad I never had, you know?
+
+But I hardly ever see him these days. He spends most of his time shut away in his study. The other day I missed him, so I opened his door, and he told me off for coming in. I wonder if he's not feeling well…
+
+## Lily
+That's me! _I'm in charge of the ship's security._ Why does a spaceship need security, you ask? I have no idea how they find their way in, but every now and then someone breaks into the system. The water pump, the research reports, and… even my computer. There's nowhere they don't get into! So on Eva's advice, I decided to use a slightly special security setup. One that needs all five of us. I mean, what could go wrong?
+
+[sticker-l]Honestly, I never thought the research would drag on this long. The mission was supposed to be a week in orbit exploring the planet, then back to Earth. But Phee found something, so we stayed to run more experiments. Once this research is done, we'll all get to go home and rest, right? Please let that day come soon.
+
+## Ophelia
+[sticker-r]Our lovely Phee. _She handles the experiments and research._ She whined the whole way here about being bored, and now… she basically lives for her research.
+
+Apparently she found a new substance on this planet called Xeon? From what I caught, it's some kind of treatment for dementia? Something about repairing the brain's neural structure… not that I'd understand it if she explained.
+
+## Noah
+_Pilot and engineer, he's our machine guy._ ~~Honestly, he mostly slacks off. Machines barely ever break, and the flying is almost all automatic. Unless a meteor storm passes near the ship…~~ Let me correct that. Not mostly anymore. He just slacks off. There's been nothing for him to do since we landed. Last time he got so bored he went outside the ship on his own without even sealing his spacesuit properly, and nearly died.
+
+[sticker-l]… But he's been acting a little strange lately. Talking to himself, and sometimes he just stares into space and smiles. I mean, I get it. The rest of us at least have something to do here, and all he can do is sit around. Still, something about it creeps me out. I think I'll keep my distance for a while.
+
+## Eva Pelonor
+[sticker-r]Hmm… honestly, I'm not sure what her job is. I think she's just a genius. She's good at everything. She takes over the flying when Noah's sick, she does research with Phee… and like I said, the idea for the new security procedure came from her too.
+
+Part of me thinks she could just do _everything_ herself, but she's a bit of a klutz. I guess nobody's perfect. Lately she's been shutting herself in her room too. What is she up to? She won't tell me when I ask… boo.
+
+> Keep your head.

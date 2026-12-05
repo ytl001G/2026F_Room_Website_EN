@@ -1,0 +1,38 @@
+# 주의사항 (영어판, Before You Begin) — 고친 뒤: node english-docs/build.mjs
+# title: = 쪽 제목 · 「=== 」 줄 = 새 쪽 · 「## 」 줄 = 소제목 · 「- 」 = 항목 · 「! 」 = 빨간 느낌표 항목
+# **굵게** · !!빨간 굵게!! · 「intro」 쪽 = 검은 쪽(빈 줄로 문단 나눔)
+title: Before You Begin
+
+=== page
+## How to play
+- This escape room is **one continuous space**. To get the full experience, please **move only when the devices tell you to**. If you go into another area early, the story and the puzzles will get out of order and it can spoil the game.
+- You have plenty of time to solve the puzzles. When **dialogue or a scene** starts, please pause and watch.
+- Once you **open every file** in the current stage, the lock is released and a notice tells you that you can move on. You may move on as soon as you see it, but if you haven't read all the files yet, we recommend finishing them first. You can check your progress on the hint phone, and there is plenty of time, so take it easy.
+- You can write down clues in the **Memo** at the top of the hint phone. If a device or prop has a problem, use the **Chat** at the top to tell the staff which room and what went wrong.
+
+## Story codes · Hints
+- !!Every puzzle has a Story Card.!! Each time you start a puzzle, enter its story code in the box at the bottom of the hint phone and tap **「Story」** at the bottom right. Please read the card before you solve the puzzle.
+- **A story code is also the hint code for that puzzle.** If you get stuck, tap **「Show hint」** under the card. Each tap on 「Next」 shows the next hint, and at the end 「Answer」 shows the answer.
+- The **bonus puzzle** has a story code too. Enter it on the hint phone to see more. You don't need it to reach an ending, so you can solve it after the ending or during the story, whichever you like.
+
+## Endings
+- **There are two endings.** After you see one, you can go on to see the other.
+- The true ending is deliberately very hard to find. If you don't reach it, look around the space first, and if you still can't find the answer, feel free to use hints.
+
+=== page
+## Devices & props
+- Please don't press any keys on the keyboard except the ones you need.
+- Please don't press important buttons such as the power button either. Every puzzle on the tablets can be solved by touch.
+- Please don't touch the lights in the rooms.
+- Please don't touch or move any prop with a **DON'T TOUCH** sticker on it, or any prop sitting on a **DON'T TOUCH** sticker.
+- We only use key locks and directional locks. There are no other kinds of locks.
+
+## Safety
+! No puzzle needs force. Please **don't use excessive force** on the devices or props.
+! The **temporary walls** may **fall over** if you lean on or push them. Never touch them.
+
+=== intro
+I woke up on a strange spaceship with no memory.
+
+All I know is that this is Lily's room,
+and that I'm the only one on this ship.

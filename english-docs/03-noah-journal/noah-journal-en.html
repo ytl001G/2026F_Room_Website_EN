@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Noah's Journal</title>
+<!--
+  영어판 노아 일지(문제 12, 큐브 → BRAIN) — 실물(초록 펠트 6공 바인더, 하얀 줄 속지 한 장에 하루)과 같은 꼴. 원문: docs/problems.md 12번 「일지」.
+  한국어판은 단어 속 한 글자(앞·위·좌·하·상·우·뒤·전)에 초록 형광펜 점을 찍었고, 영어판은 합성어·긴 단어 속 방향 단어(frontier, upbeat, meltdown, backups…)에만 초록 형광펜을 칠한다. 따로 선 방향 단어는 쓰지 않는다.
+  이동은 중앙 행성(2층 가운데)에서 시작해 날짜마다 이어서 움직이고, 날짜가 끝난 칸의 글자를 읽는다.
+    9  FRONT, UP              → B      (한국어: 앞, 위)
+    15 LEFT, DOWN, DOWN       → R      (좌, 하, 하)
+    30 UP, UP                 → A      (위, 상)
+    43 RIGHT, BACK, RIGHT, BACK → I    (우, 뒤, 우, 뒤)
+    48 FRONT, DOWN            → N      (전, 하)
+  칠하지 않은 곳에는 방향 단어(up, down, left, right, front, back)를 쓰지 않는다 — 헷갈리지 않게.
+-->
+<style>
+  @page { size: 95mm 171mm; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe Print", "Ink Free", cursive; color: #2a2a2a; }
+  .pg { width: 95mm; height: 171mm; padding: 6mm 7mm 6mm 14mm; overflow: hidden; page-break-after: always;
+    background: #fbfbf8 repeating-linear-gradient(to bottom, transparent 0 7.7mm, #a9aebb 7.7mm 8mm) 0 6mm / 100% 8mm; }
+  .pg:nth-child(even) { padding: 6mm 14mm 6mm 7mm; }
+  .pg:last-child { page-break-after: auto; }
+  h2 { margin: 0 0 0 3mm; font-size: 17pt; font-weight: 700; line-height: 16mm; }
+  p { margin: 0; font-size: 8.6pt; line-height: 8mm; }
+  b { font-weight: inherit; background: radial-gradient(ellipse at center, #3fbf4f 0 55%, rgba(63,191,79,.55) 70%, transparent 76%); border-radius: 3mm; padding: 0 .4mm; }
+</style>
+</head>
+<body>
+<div class="pg"><h2>Planet Day 9</h2>
+<p>Nothing to do since we landed. They say they don't need piloting or maintenance, so why drag me out to this <b>front</b>ier at all? Is this my life from now on? Books are the only thing keeping me <b>up</b>beat.</p></div>
+
+<div class="pg"><h2>Planet Day 15</h2>
+<p>Got stir-crazy and went outside. Turns out a latch on my suit wasn't fully closed, some <b>left</b>over fault nobody fixed. When I came in, every one of them had a melt<b>down</b> and lectured me. Said I was one step from a Xeon break<b>down</b>. I made it in one piece, didn't I? If anything, my head works better than it used to.</p></div>
+
+<div class="pg"><h2>Planet Day 30</h2>
+<p>Cheese sauce came out of the water dispenser instead of water. You don't just do a clean<b>up</b>, call it hygiene and move on. Lily laughs it off as a prank, but the way everyone plays dumb makes it look like a set<b>up</b>. They know I drink from it.</p></div>
+
+<div class="pg"><h2>Planet Day 43</h2>
+<p>Pure luck: I spotted Eva's return plan, out<b>right</b> in the open. I dug through her <b>back</b>ups: she's getting ready to go home alone. I was <b>right</b>ly suspicious from the start. Leave us all here to save herself? Don't make me laugh. She's the one who <b>back</b>stabbed me first. I'm not letting that plan happen.</p></div>
+
+<div class="pg"><h2>Planet Day 48</h2>
+<p>No need to con<b>front</b> her. I dumped every drop of the return propellant. Leave her a little and who knows what she'd do. Eva's plan is finished. But I still have another way. If we can't go home, there's no reason to drag out the suffering. Better a quiet shut<b>down</b>.</p></div>
+</body>
+</html>

@@ -2063,7 +2063,7 @@ ev('ev.alex.comm2-opened', '알렉스 2부 — 마인드맵 정답 → 통신 �
   LOCK('alex', true, 30000), // 복구 대사(10-53)·지직거림 동안에도 터치를 막는다(2026-11-15 — 이 구간은 잠그지 않아 다른 파일을 열면 대사가 끊길 수 있었다). 뒤 PLAY가 이어 잠그고 끝에 푼다.
   FX('alex', 'comm-restore', {}, false), // 잠금 줄이 깜박이다 "[말소된 기록을 복구합니다]"로 바뀌고 사라질 때까지(commBlink+commRestoreText+glitch = COMM_RESTORE_MS)
   DLG('dlg.comm-restore', 'alex'),
-  WAIT(Math.max(0, COMM_RESTORE_MS - dlgMs('dlg.comm-restore'))),
+  WAIT(COMM_RESTORE_MS - 2030), // 영어판: 음원은 한국어 그대로라 한국어판 값(한국어 자막 14자 추정 2030ms → 390ms)을 쓴다 — 영어 자막 길이로 재면 0이 되어 서버가 거부한다
   FX('alex', 'glitch', { on: true }), // 복구 대사·연출이 끝난 뒤 에바의 목소리가 나오기 전까지 치직거림을 유지한다(2026-11-14)
   WAIT(COMM_RESTORE_GAP_MS), // 잠깐 비우고 에바의 목소리가 나온다(2026-11-14: 150 → 1800ms)
   FX('alex', 'glitch', { on: false }), // 에바 음성 직전 — 작은 지직거림이 한 번 잦아들며 끝난다

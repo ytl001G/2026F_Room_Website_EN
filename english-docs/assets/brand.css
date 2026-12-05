@@ -1,0 +1,9 @@
+/* 영어판 문서 공통 머리글·바닥글: 왼쪽 『PLANET·ESCAPE』 엠블럼+이름, 오른쪽 Puple 로고. */
+.brand { display: flex; align-items: center; gap: 3.5mm; }
+.brand .emblem { height: 13mm; }
+.brand .name { font-family: "Segoe UI", Arial, sans-serif; font-size: 7.5pt; font-weight: 700; letter-spacing: .4em; color: #555; }
+.brand .title { margin: 1mm 0 0; }
+.puple { height: 13mm; }
+.foot { position: absolute; left: 18mm; right: 18mm; bottom: 9mm; display: flex; justify-content: space-between; align-items: center;
+  font-family: "Segoe UI", Arial, sans-serif; font-size: 7pt; letter-spacing: .3em; color: #aaa; border-top: 1px solid #ddd; padding-top: 2.5mm; }
+.foot img { height: 4mm; opacity: .45; }

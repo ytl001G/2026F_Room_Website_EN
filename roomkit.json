@@ -2,14 +2,14 @@
   "version": 1,
   "server": "https://rk.dshs.app",
   "theme": {
-    "id": "3a6556e8-9990-4749-b76c-8da97307410e",
-    "name": "행성탈출"
+    "id": "08070a81-bc49-4087-a228-5c26be310c19",
+    "name": "행성탈출 EN"
   },
   "websites": [
     {
       "name": "showcase",
       "dir": "site",
-      "assetId": "6b22a7ff-4c06-4868-aa7d-f1b4633f3a35",
+      "assetId": "41287df9-4b16-4929-b347-aabd2403737b",
       "assetKey": "showcase",
       "build": "pnpm build",
       "dist": "dist",
@@ -21,7 +21,7 @@
     {
       "name": "phone",
       "dir": "phone",
-      "assetId": "afeefac7-1abf-4ab9-a5ea-3245b824543e",
+      "assetId": "3b82c3c1-8a49-443a-a6e0-2aec62e8104d",
       "assetKey": "phone",
       "build": "pnpm build",
       "dist": "dist",

@@ -1,0 +1,19 @@
+# 노아 일지 (영어판) — 고친 뒤: node english-docs/build.mjs
+# 「## 」 줄 = 날짜 제목(한 장에 하루). [front] = 초록 형광펜(방향 단어, 반드시 다른 글자와 붙여 쓴다: [front]ier, melt[down]).
+# 정답 BRAIN: 9 front·up / 15 left·down·down / 30 up·up / 43 right·back·right·back / 48 front·down
+# 형광펜 밖에는 up, down, left, right, front, back을 쓰지 않는다. build가 경로를 검사한다.
+
+## Planet Day 9
+Nothing to do since we landed. They say they don't need piloting or maintenance, so why drag me out to this [front]ier at all? Is this my life from now on? Books are the only thing keeping me [up]beat.
+
+## Planet Day 15
+Got stir-crazy and went outside. Turns out a latch on my suit wasn't fully closed, some [left]over fault nobody fixed. When I came in, every one of them had a melt[down] and lectured me. Said I was one step from a Xeon break[down]. I made it in one piece, didn't I? If anything, my head works better than it used to.
+
+## Planet Day 30
+Cheese sauce came out of the water dispenser instead of water. You don't just do a clean[up], call it hygiene and move on. Lily laughs it off as a prank, but the way everyone plays dumb makes it look like a set[up]. They know I drink from it.
+
+## Planet Day 43
+Pure luck: I spotted Eva's return plan, out[right] in the open. I dug through her [back]ups: she's getting ready to go home alone. I was [right]ly suspicious from the start. Leave us all here to save herself? Don't make me laugh. She's the one who [back]stabbed me first. I'm not letting that plan happen.
+
+## Planet Day 48
+No need to con[front] her. I dumped every drop of the return propellant. Leave her a little and who knows what she'd do. Eva's plan is finished. But I still have another way. If we can't go home, there's no reason to drag out the suffering. Better a quiet shut[down].
