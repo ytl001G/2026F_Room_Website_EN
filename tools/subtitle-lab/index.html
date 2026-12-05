@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자막 나눔 편집기</title>
+<style>
+  @font-face { font-family: 'Orbit'; src: url('/orbit.woff2') format('woff2'); }
+  :root { color-scheme: dark; --bg: #0d0d10; --panel: #17171c; --line: #2c2c34; --mute: #8b8b96; --accent: #ffc27a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: #e9e9ee; font: 14px/1.5 system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; padding: 12px 20px; background: #111116ee; border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+  header h1 { margin: 0; font-size: 16px; }
+  header label { display: flex; gap: 6px; align-items: center; color: var(--mute); }
+  button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: #22222a; color: inherit; cursor: pointer; }
+  button.primary { background: var(--accent); color: #1a1205; border-color: transparent; font-weight: 700; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { color: var(--mute); }
+  main { padding: 16px 20px 80px; display: grid; gap: 22px; }
+  .help { color: var(--mute); margin: 0; }
+  section h2 { margin: 0 0 8px; font-size: 14px; color: var(--mute); font-weight: 600; }
+  .row { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; }
+  .row + .row { margin-top: 10px; }
+  .meta { display: flex; gap: 10px; align-items: center; color: var(--mute); font-size: 12px; flex-wrap: wrap; }
+  .meta b { color: #fff; }
+  .warn { color: #ff8f7a; }
+  .ok { color: #8fe0a0; }
+  /* 글자 고르기: 글자를 누르면 그 글자 앞에서 나눈다. */
+  .pick { font: 18px/1.9 'Orbit', sans-serif; user-select: none; }
+  .pick span { cursor: pointer; padding: 2px 0; border-radius: 3px; }
+  .pick span:hover { background: #ffffff22; }
+  .pick span.cut { box-shadow: inset 3px 0 0 var(--accent); padding-left: 3px; }
+  /* 자막 상자 미리보기: 메인 EndingSubtitle(film.css .end-sub)과 같은 글꼴·크기·여백, 폭은 화면 틀 폭의 88%. */
+  .stage { position: relative; background: #000 radial-gradient(#1c1c26, #000); border-radius: 8px; overflow: hidden; display: grid; place-items: center; padding: 14px 0; }
+  .box { width: max-content; max-width: 88%; padding: 10px 22px; border-radius: 10px; background: rgb(0 0 0 / .62); font: 400 26px/1.45 'Orbit', sans-serif; color: #fff; text-align: center; word-break: keep-all; }
+  .box p { margin: 0; }
+  .sp-end::before { content: attr(data-name) ": "; font-weight: 700; }
+  .sp-alex { color: #f3908e } .sp-ophelia { color: #ffe98a } .sp-noah { color: #9bd89e } .sp-eva { color: #8ec4f5 }
+  .sp-lily { color: #d9a6ea } .sp-vea { color: #ffc27a } .sp-sys { color: #c9ccc8 } .sp-gov { color: #8d9295 }
+  .sp-echo { opacity: .8; font-style: italic }
+  .parts { display: grid; gap: 6px; }
+  .ms { display: flex; gap: 8px; align-items: center; color: var(--mute); font-size: 12px; }
+  .ms input { width: 80px; font: inherit; padding: 3px 6px; background: #0f0f13; color: #fff; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>자막 나눔 편집기</h1>
+  <label>화면 틀 폭
+    <select id="width">
+      <option value="960" selected>960 — iPad·4:3 (가장 좁음)</option>
+      <option value="1152">1152 — 16:10</option>
+      <option value="1280">1280 — 16:9</option>
+      <option value="1560">1560 — 가장 넓음</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="onlyLong" checked> 두 줄 넘는 줄·나눈 줄만</label>
+  <button class="primary" id="save" disabled>저장</button>
+  <span id="status">불러오는 중…</span>
+</header>
+<main>
+  <p class="help">글자를 누르면 <b>그 글자 앞</b>에서 나눕니다(같은 글자를 다시 누르면 나눔 취소). 나눈 줄은 앞부분이 먼저 뜨고, 아래 시각(줄 시작부터 ms)에 뒷부분으로 바뀝니다. 기본 시각은 줄 길이 × 글자 비율입니다. 저장하면 <code>tools/roomkit/subtitle-splits.json</code>에 쓰며, 서버 반영은 테마 적용 때 같이 됩니다.</p>
+  <div id="list"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let items = [], splits = {}, dirty = false;
+const LINE_PX = 26 * 1.45;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const span = (l, text) => `<span class="sp sp-${l.who} sp-end" data-name="${esc(l.speaker)}">${esc(text)}</span>`;
+const stage = (html) => `<div class="stage" style="width:${$('width').value}px"><div class="box"><p>${html}</p></div></div>`;
+// 미리보기 상자의 줄 수(글 높이 ÷ 줄 높이).
+const linesOf = (el) => Math.round(el.querySelector('.box p').getBoundingClientRect().height / LINE_PX);
+const setDirty = (v) => { dirty = v; $('save').disabled = !v; $('status').textContent = v ? '저장하지 않은 변경이 있습니다' : '저장됨'; };
+
+function measure(html) {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px';
+  probe.innerHTML = stage(html);
+  document.body.append(probe);
+  const n = linesOf(probe);
+  probe.remove();
+  return n;
+}
+
+function render() {
+  const out = [];
+  for (const d of items) {
+    const rows = [];
+    for (const l of d.lines) {
+      if (!l.end) continue;
+      const sp = splits[d.key]?.[l.i];
+      const n = measure(span(l, l.text));
+      if ($('onlyLong').checked && n < 2 && !sp) continue;
+      const chars = [...l.text].map((c, k) => `<span data-k="${k}" class="${sp && sp.at === k ? 'cut' : ''}">${esc(c)}</span>`).join('');
+      let parts = '';
+      if (sp) {
+        const a = l.text.slice(0, sp.at).trimEnd(), b = l.text.slice(sp.at).trimStart();
+        const na = measure(span(l, a)), nb = measure(span(l, b));
+        parts = `<div class="parts">${stage(span(l, a))}<div class="meta">앞부분 ${na}줄 ${na > 1 ? '<span class="warn">아직 두 줄</span>' : ''}</div>${stage(span(l, b))}<div class="meta">뒷부분 ${nb}줄 ${nb > 1 ? '<span class="warn">아직 두 줄</span>' : ''}</div>
+          <label class="ms">뒷부분으로 넘어가는 시각 <input type="number" min="0" step="50" value="${sp.ms}" data-ms> ms (줄 길이 ${l.ms} ms)</label></div>`;
+      }
+      rows.push(`<div class="row" data-key="${d.key}" data-i="${l.i}">
+        <div class="meta"><b>${esc(l.speaker)}</b> ${d.key} · ${l.i}번 줄 · ${l.ms} ms · 미리보기 <span class="${n > 1 ? 'warn' : 'ok'}">${n}줄</span>${sp ? ' · <span class="ok">나눔</span>' : ''}</div>
+        <div class="pick">${chars}</div>
+        ${sp ? parts : stage(span(l, l.text))}
+      </div>`);
+    }
+    if (rows.length) out.push(`<section><h2>${esc(d.name)} (${d.key})</h2>${rows.join('')}</section>`);
+  }
+  $('list').innerHTML = out.join('') || '<p class="help">두 줄로 넘어가는 엔딩 자막이 없습니다(폭을 줄여 보세요).</p>';
+}
+
+$('list').addEventListener('click', (e) => {
+  const c = e.target.closest('.pick span[data-k]');
+  if (!c) return;
+  const row = c.closest('.row'), key = row.dataset.key, i = row.dataset.i, k = Number(c.dataset.k);
+  const l = items.find((d) => d.key === key).lines[i];
+  splits[key] ??= {};
+  if (k === 0 || splits[key][i]?.at === k) delete splits[key][i];
+  else splits[key][i] = { at: k, ms: Math.round((l.ms * k) / l.text.length / 50) * 50 };
+  if (!Object.keys(splits[key]).length) delete splits[key];
+  setDirty(true);
+  render();
+});
+$('list').addEventListener('change', (e) => {
+  if (!e.target.matches('[data-ms]')) return;
+  const row = e.target.closest('.row');
+  splits[row.dataset.key][row.dataset.i].ms = Math.max(0, Math.round(Number(e.target.value) || 0));
+  setDirty(true);
+});
+$('width').addEventListener('change', render);
+$('onlyLong').addEventListener('change', render);
+$('save').addEventListener('click', async () => {
+  $('save').disabled = true;
+  const r = await fetch('/api/splits', { method: 'POST', body: JSON.stringify(splits) });
+  const j = await r.json();
+  if (j.ok) setDirty(false); else { $('status').textContent = '저장 실패: ' + j.error; $('save').disabled = false; }
+});
+window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+(async () => {
+  await document.fonts.load("26px 'Orbit'");
+  const j = await (await fetch('/api/lines')).json();
+  if (j.error) { $('status').textContent = '불러오기 실패: ' + j.error; return; }
+  items = j.items; splits = j.splits || {};
+  $('status').textContent = '불러옴';
+  render();
+})();
+</script>
+</body>
+</html>

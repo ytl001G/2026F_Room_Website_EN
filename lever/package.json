@@ -1,0 +1,17 @@
+{
+  "name": "planetescape-lever",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "reader": "node reader.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@roomkit/client": "github:chanhyokpark/RoomKit#path:packages/client",
+    "serialport": "^13.0.0"
+  }
+}

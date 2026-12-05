@@ -1,0 +1,44 @@
+/* 태블릿 화면 키보드(components/ui/SoftKeyboard.tsx). 호스트는 스테이지를 꽉 채우고, 키보드는 아래에서 올라온다.
+   키보드가 포커스된 입력칸을 가리면 내용(.skb-content)을 그만큼 위로 올린다. */
+.skb-host { position: relative; width: 100%; height: 100%; overflow: hidden; }
+/* hidden은 포커스·scrollIntoView에 스스로 스크롤된다(누르면 화면 전체가 위로 밀리는 현상). clip은 스크롤 자체가 없다. */
+@supports (overflow: clip) { .skb-host { overflow: clip; } }
+.skb-content { width: 100%; height: 100%; transition: transform 320ms cubic-bezier(.2, .8, .2, 1); }
+.skb {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 80;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 14px 16px 16px; background: rgba(14, 16, 22, 0.94); border-top: 1px solid rgba(242, 242, 242, 0.14);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.35);
+  transform: translateY(100%); opacity: 0; pointer-events: none;
+  transition: transform 320ms cubic-bezier(.2, .8, .2, 1), opacity 200ms ease;
+}
+.skb-host[data-open] > .skb { transform: translateY(0); opacity: 1; pointer-events: auto; }
+.skb-row { display: flex; gap: 8px; justify-content: center; }
+.skb-key {
+  width: 66px; height: 54px; padding: 0; border: 1px solid rgba(242, 242, 242, 0.22); border-radius: 10px;
+  background: rgba(242, 242, 242, 0.06); color: #f2f2f2; font: 500 22px/1 var(--font-cyber); letter-spacing: 0.02em;
+  cursor: pointer; touch-action: manipulation; transition: background 120ms ease, transform 80ms ease;
+}
+.skb-key:active:not(:disabled), .skb-key[data-pressed]:not(:disabled) { background: rgba(242, 242, 242, 0.2); transform: scale(0.96); }
+.skb-key:disabled { cursor: default; }
+.skb-key svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; display: block; margin: auto; }
+.skb-key--wide { width: 104px; font-size: 18px; }
+.skb-key--enter { border-color: rgba(242, 242, 242, 0.7); font-family: var(--font-cyber-ko); }
+.skb-key--shift.is-on { background: rgba(242, 242, 242, 0.24); border-color: #f2f2f2; }
+.skb-key--lang { width: 136px; font: 400 18px/1 var(--font-cyber-ko); }
+.skb[data-kind='numeric'] .skb-key { width: 96px; }
+.skb[data-kind='numeric'] .skb-key--wide { width: 96px; }
+
+/* 오른쪽 키보드(보안 파일 암호창): 창은 왼쪽으로 비켜나고 키보드는 화면 오른쪽 가운데에 뜬다 — 노아 큐브와 같은 배치.
+   이 창이 있는 동안은 키보드 자리를 늘 오른쪽에 두고(닫힐 때 아래로 떨어지지 않게), 오른쪽 밖에서 들어오고 오른쪽으로 나간다. */
+.code-dialog[data-side-kb] { transition: translate 340ms cubic-bezier(.2, .8, .2, 1); }
+.skb-host[data-open]:has([data-side-kb]) .code-dialog[data-side-kb] { translate: -200px 0; }
+.skb-host:has([data-side-kb]) > .skb {
+  left: auto; right: 150px; top: 50%; bottom: auto; width: auto; padding: 0; background: none; border-top: 0; box-shadow: none;
+  transform: translateY(-50%); translate: calc(100% + 160px) 0;
+  transition: translate 320ms cubic-bezier(.2, .8, .2, 1), opacity 220ms ease;
+}
+.skb-host[data-open]:has([data-side-kb]) > .skb { translate: 0 0; }
+/* 들어올 때: 오른쪽 밖에서 미끄러져 들어온다(transform 애니메이션 — 나갈 때 쓰는 translate 전환과 섞이지 않게 다른 속성). */
+.skb-host[data-open]:has([data-side-kb]) > .skb { animation: skb-side-in 320ms cubic-bezier(.2, .8, .2, 1); }
+@keyframes skb-side-in { from { transform: translate(calc(100% + 160px), -50%); opacity: 0; } to { transform: translateY(-50%); opacity: 1; } }

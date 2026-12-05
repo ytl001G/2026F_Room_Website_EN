@@ -1,0 +1,958 @@
+/* 태블릿 공통 디자인(tablet.pdf) — 로그인(승인 코드 칸)·인물 바탕화면·소모량 패널·문서 창(paper)·암호 입력창(code).
+   논리 화면은 높이 720·폭 960~1560(--np-screen-w, StageFrame). 세로는 720 기준 px, 가로는 %·좌우 기준·calc(50% ± …)로만 잡는다.
+   PDF 밖 화면(뇌파 전송·큐브·보고서·시스템 메시지)은 이 파일의 클래스를 쓰지 않는다. */
+
+:root {
+  /* 바탕화면은 로그인과 같은 검정 바탕(2026-11-12). -ink는 로그인 화면이 색을 섞는 재료라 그대로 둔다 — 바탕화면 선·글자는 --rt-*(tokens.css)를 쓴다. */
+  --desk-alex-bg: #0d0d10;
+  --desk-alex-ink: #df6862;
+  --desk-ophelia-bg: #0d0d10;
+  --desk-ophelia-ink: #e3c23b;
+  --desk-noah-bg: #0d0d10;
+  --desk-noah-ink: #3eab5e;
+  --desk-eva-bg: #0d0d10;
+  --desk-eva-ink: #3e96ea;
+  --desk-lily-bg: #0d0d10;
+  --desk-lily-ink: #8f5fc0;
+  /* 로그인·암호 입력창 바탕(아주 어두운 남색), 문서 창 판·글자 */
+  --login-bg: #0d0d10;
+  --login-ink-text: #ececec;
+  --paper-bg: var(--rt-panel);
+  --paper-text: var(--rt-text);
+}
+
+/* ───────── 글자 칸(CodeBoxes) ───────── */
+.code-boxes {
+  --cb-size: 54px;
+  --cb-gap: 23px;
+  --cb-line: #f2f2f2;
+  --cb-text: #f7f7f7;
+  --cb-ok: var(--ok-flash); /* 정답은 인물색이 아니라 초록으로 깜빡인다(2026-11-12) */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+.code-boxes__row { position: relative; display: inline-flex; gap: var(--cb-gap); }
+.code-boxes__cell {
+  width: var(--cb-size);
+  height: var(--cb-size);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--cb-line);
+  border-radius: 8px;
+  font: 400 28px/1 var(--font-mono);
+  color: var(--cb-text);
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+.code-boxes__cell[data-filled] { background: rgba(255, 255, 255, 0.05); }
+/* 지금 입력할 칸: 깜박이는 막대 대신 칸을 살짝 밝게 */
+.code-boxes__cell[data-active] { border-color: #fff; background: rgba(255, 255, 255, 0.34); color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3); }
+/* 입력 중에는 밝은 칸이 바로 다음 칸으로 옮겨 간다(0.15초 번짐이 무거운 화면에서 포커스가 늦게 넘어가는 것처럼 보였다). */
+.code-boxes[data-focused] .code-boxes__cell { transition: none; }
+/* 실제 입력은 칸 줄 전체를 덮는 투명한 입력칸 하나가 받는다(16px — iOS 확대 방지). */
+.code-boxes__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  cursor: text;
+}
+.code-boxes__input[readonly] { cursor: default; }
+.code-boxes[data-status='wrong'] .code-boxes__cell { border-color: #ff5a5a; color: #ff8080; background: rgba(255, 90, 90, 0.16); box-shadow: 0 0 0 3px rgba(255, 90, 90, 0.28), 0 0 18px rgba(255, 90, 90, 0.35); }
+.code-boxes[data-status='ok'] .code-boxes__cell {
+  border-color: var(--cb-ok);
+  color: var(--cb-ok);
+  background: color-mix(in srgb, var(--cb-ok) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-ok) 30%, transparent), 0 0 18px color-mix(in srgb, var(--cb-ok) 40%, transparent);
+  animation: ok-blink 0.3s ease-in-out 3 both;
+}
+/* 정답: 초록으로 세 번 깜빡인다(FX_MS.pwUnlock 0.9초 안에). */
+@keyframes ok-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes cb-ok { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+/* 노아 이중 칸 사이의 흰 점 */
+.mn-pw__dual { display: flex; flex-direction: column; align-items: center; }
+.mn-pw__dot { display: block; width: 11px; height: 11px; margin: 21px auto; border-radius: 50%; background: #f2f2f2; }
+.mn-pw__status:empty { display: none; }
+
+/* ───────── 로그인(tablet.pdf p1·p3·p5·p7·p9 — 2026-11-12 레트로퓨처 계기판으로 다시 그림) ─────────
+   세로는 720 기준 px, 가로는 화면 폭(--np-screen-w, 960~1560)의 반씩: 위 띠 y24–64, 왼쪽 틀(USER) x24–(50%−24),
+   오른쪽 틀(ACCESS) x(50%+8)–(100%−24), 두 틀 모두 y84–696. 1280이면 x24–616·648–1256.
+   바탕은 짙은 인물색, 선·글자·로고는 밝은 파스텔. 방탈출이라 장식에는 단서로 오해할 숫자·코드 같은 글자를 두지 않는다. */
+.login {
+  --login-tint: color-mix(in oklab, var(--login-ink, #df6862) 42%, #fff6f4);
+  --login-dark: color-mix(in oklab, var(--login-ink, #df6862) 55%, #1e1416);
+  --login-bezel: color-mix(in oklab, var(--login-dark) 78%, #000);
+  --login-background: #0d0d10;
+  --login-on: color-mix(in oklab, var(--login-tint) 85%, #fff);
+  --login-wrong: #ff8a80;
+  /* 계기판 선: 글자·로고(--hud) > 틀 선(--hud-line) > 보조선(--hud-faint) > 점 격자(--hud-dot) */
+  --hud: color-mix(in oklab, var(--login-tint) 78%, transparent);
+  --hud-line: color-mix(in oklab, var(--login-tint) 40%, transparent);
+  --hud-faint: color-mix(in oklab, var(--login-tint) 16%, transparent);
+  --hud-dot: color-mix(in oklab, var(--login-tint) 13%, transparent);
+  --login-logo-h: 230px;
+  --login-logo-y: 334px;
+  /* 키보드가 열리면 판을 오른쪽 틀 가운데(3/4 폭 − 8)에서 화면 가운데(1/2 폭)로 옮기는 가로 거리. 1280이면 −312px. */
+  --login-kb-dx: calc(8px - var(--np-screen-w, 1280px) / 4);
+  /* 승인 코드 판 배율: 오른쪽 틀 폭 ÷ 1280일 때의 틀 폭(608). 좁은 화면(4:3 등)에서만 1보다 작다. */
+  --login-panel-s: min(1, calc((var(--np-screen-wn, 1280) / 2 - 32) / 608));
+  position: relative;
+  width: var(--np-screen-w);
+  height: var(--np-screen-h);
+  overflow: hidden;
+  background: var(--login-background);
+  color: var(--login-on);
+  /* 메인 첫 이름 입력과 같은 글꼴: 영문 Orbitron, 한글 Orbit(--font-cyber) */
+  font-family: var(--font-cyber);
+  user-select: none;
+}
+.login[data-person='lily'] { --login-tint: #b98aff; }
+/* 인물별 로그인 색(2026-11-12 사용자 지정). --login-tint 하나만 정하고 띠·선·로고·이름은 거기서 섞는다 */
+.login[data-person='alex'] { --login-tint: #f55538; }
+.login[data-person='ophelia'] { --login-tint: #ffe047; }
+.login[data-person='noah'] { --login-tint: #62f98f; }
+.login[data-person='eva'] { --login-tint: #429eff; }
+
+/* 화면 전체 주사선 + 가장자리 어둡게(CRT) */
+.login::after {
+  content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 22%) 0 1px, transparent 1px 4px);
+  box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.35);
+}
+
+/* 계기판 장식(LoginScreen .login__hud) */
+.login__hud { position: absolute; inset: 0; pointer-events: none; font: 500 12px/1 var(--font-mono); color: var(--hud); letter-spacing: 0.08em; }
+.hud-bar { position: absolute; left: 24px; right: 24px; top: 24px; height: 40px; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--login-on); color: var(--login-bezel); }
+.hud-bar__mark { width: 16px; height: 16px; background: var(--login-bezel); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.hud-bar__title { font: 600 17px/1 var(--font-cyber); letter-spacing: 0.14em; }
+.hud-bar__tag { margin-left: auto; padding: 5px 10px; border: 1.5px solid var(--login-bezel); font-size: 12px; }
+.hud-frame {
+  position: absolute; top: 84px; bottom: 24px;
+  border: 1px solid var(--hud-line);
+  border-radius: 30px;
+  background: radial-gradient(ellipse at 50% 48%, color-mix(in oklab, var(--login-tint) 5%, transparent), transparent 70%);
+  box-shadow: inset 0 0 0 7px var(--login-bezel), inset 0 0 0 8px var(--hud-faint);
+}
+.hud-frame--l { left: 24px; width: calc(50% - 48px); }
+.hud-frame--r { left: calc(50% + 8px); right: 24px; }
+.hud-tag {
+  position: absolute; left: 28px; top: 26px;
+  display: flex; align-items: center; gap: 10px;
+  color: var(--login-on); font-size: 12px; letter-spacing: 0.2em;
+}
+.hud-tag::before {
+  content: ''; width: 26px; height: 6px;
+  border-radius: 3px; background: var(--hud);
+}
+.hud-user-rail {
+  position: absolute; left: 28px; bottom: 26px;
+  width: 112px; height: 2px; background: var(--hud-line);
+}
+.hud-user-rail::before {
+  content: ''; position: absolute; left: 0; bottom: 8px;
+  width: 42px; height: 4px; background: var(--hud);
+}
+/* 로고를 감싼 원형 계기판. 끊긴 굵은 호와 가는 내부 링. */
+.hud-orbit {
+  position: absolute; left: 50%; top: calc(var(--login-logo-y) - 84px);
+  width: 318px; height: 318px; transform: translate(-50%, -50%);
+  border: 1px solid var(--hud-faint); border-radius: 50%;
+}
+.hud-orbit__arc,
+.hud-orbit::after {
+  position: absolute;
+  border: solid transparent;
+  border-top-color: var(--hud-line);
+  border-radius: 50%;
+  transform: rotate(var(--orbit-start));
+}
+.hud-orbit__arc--first {
+  --orbit-start: 65deg;
+  inset: -14px;
+  border-width: 4px;
+  animation: hud-orbit-turn 19s linear infinite;
+}
+.hud-orbit__arc--second {
+  --orbit-start: 245deg;
+  inset: -24px;
+  border-width: 2px;
+  animation: hud-orbit-turn 43s linear infinite reverse;
+}
+.hud-orbit::after {
+  --orbit-start: -25deg;
+  content: ''; inset: 12px;
+  border-width: 1px;
+  border-bottom-color: var(--hud-line);
+  animation: hud-orbit-turn 31s linear infinite reverse;
+}
+@keyframes hud-orbit-turn {
+  to { transform: rotate(calc(var(--orbit-start) + 1turn)); }
+}
+.hud-orbit__marker {
+  --orbit-start: -42deg;
+  position: absolute; inset: 6px;
+  transform: rotate(var(--orbit-start));
+  animation: hud-orbit-turn 53s linear infinite;
+}
+.hud-orbit__marker::before {
+  content: ''; position: absolute;
+  top: 0; left: 50%;
+  width: 7px; height: 7px;
+  border: 1px solid var(--hud-line);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.hud-orbit__marker--second {
+  --orbit-start: 132deg;
+  animation-duration: 67s;
+  animation-direction: reverse;
+}
+.hud-orbit__marker--second::before {
+  width: 5px; height: 5px;
+  background: var(--hud-line);
+}
+.hud-access-rail {
+  position: absolute; top: 32px; right: 30px; width: 94px; height: 5px;
+  border-radius: 3px; background: var(--hud-line);
+}
+.hud-access-rail::after {
+  content: ''; position: absolute; top: 11px; right: 0;
+  width: 58px; height: 1px; background: var(--hud-faint);
+}
+
+/* 왼쪽 틀: 로고(가운데 x320)와 그 아래 계정 이름 */
+.login__logo { position: absolute; left: 25%; top: calc(var(--login-logo-y) - var(--login-logo-h) / 2); transform: translateX(-50%); width: auto; height: var(--login-logo-h); color: var(--hud); pointer-events: auto; /* 잡고 돌리기 */ }
+/* 계정 이름: 글자를 250px 너비에 고르게 벌린다(크기 40px 그대로). */
+.login__person { position: absolute; left: 25%; top: 494px; width: 250px; transform: translateX(-50%); margin: 0; display: flex; justify-content: space-between; font: 600 40px/1 var(--font-cyber); color: var(--hud); pointer-events: none; }
+/* 에바는 세 글자라 250px에 벌리면 글자 사이가 넓다 — 알렉스와 같은 글자 사이(약 41px)가 되게 폭을 줄인다 */
+.login[data-person='eva'] .login__person { width: 186px; }
+/* 오른쪽 틀: 승인 코드 판(제목 + 칸)을 틀 가운데(x952·y390)에 */
+.login__main { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 84px 24px 24px calc(50% + 8px); }
+.login__plain { display: contents; }
+.login__panel { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; color: var(--login-on); }
+/* 좁은 화면: 판(액자 포함)을 오른쪽 틀에 맞춰 통째로 줄인다. 키보드가 열려 화면 가운데로 옮길 때는 원래 크기. */
+.login__panel, .login__notturn { scale: var(--login-panel-s); transition: scale 280ms ease; }
+.skb-host[data-open] .login .login__panel { scale: 1; }
+/* 판을 두르는 액자: 판 크기를 따라간다(노아처럼 칸이 많아도 감싼다). */
+.login__panel > .hud-inset, .login__notturn-flash > .hud-inset {
+  position: absolute; left: -68px; top: -42px;
+  width: calc(100% + 136px); height: calc(100% + 84px);
+  z-index: -1; overflow: visible; fill: none; stroke: var(--hud-line); stroke-width: 1.5;
+}
+.hud-inset rect { vector-effect: non-scaling-stroke; }
+.hud-inset__in { stroke: var(--hud-faint); }
+/* 판 안의 결과 줄은 화면 낭독기용 글뿐이다 — 자리를 차지하지 않게 뺀다. */
+.login .login__panel .mn-pw__status, .login .login__panel .mn-pw__status:empty { position: absolute; min-height: 0; margin: 0; }
+/* 디버그 '정답 처리'는 칸 바로 아래에(디버그 모드에서만 보인다) */
+.login__panel .login__code, .login__panel .mn-pw, .login__panel .mn-pw__fields { position: static; }
+.login__panel .code-boxes { position: relative; }
+.login__panel .mn-debug { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 14px; white-space: nowrap; }
+.login__title { position: relative; margin: 0; font: 400 25px/1 var(--font-cyber); letter-spacing: 0.02em; color: var(--login-on); white-space: nowrap; }
+/* "승인 코드 입력": 밝은 반전 띠. 오답 동안은 같은 자리에 빨간 띠 "틀렸습니다." */
+/* Orbit 한글은 줄 상자 안에서 아래로 2px 처지고, 자간(0.12em)이 끝 글자 뒤에도 붙는다 — 패딩으로 글자를 박스 정가운데에. */
+.login__panel .login__title { padding: 7px calc(20px - 0.12em) 10px 20px; background: var(--login-on); color: var(--login-bezel); font: 600 20px/1 var(--font-cyber-ko); letter-spacing: 0.12em; }
+.login__panel .login__title:has(.login__wrong) { background: var(--login-wrong); }
+.login__panel .login__title:has(.login__done) { background: #fff; }
+.login__wrong { color: var(--login-wrong); animation: login-wrong-in 160ms ease-out both; }
+.login__panel .login__wrong { color: var(--login-bezel); }
+@keyframes login-wrong-in { from { opacity: 0; } to { opacity: 1; } }
+.login__code { position: relative; margin-top: 35px; display: flex; flex-direction: column; align-items: center; }
+/* 릴리: 고정된 글자와 그 아래 입력 칸을 세로선으로 연결한다. */
+.login[data-lily-pairs] {
+  --login-logo-y: 390px;
+  --lily-cell-size: 54px;
+  --lily-cell-gap: 23px;
+  --lily-pair-gap: 14px;
+}
+.login[data-lily-pairs] .login__code,
+.login[data-lily-pairs] .login__locked { margin-top: 26px; }
+.login__locked-code { display: flex; flex-direction: column; }
+.login[data-lily-pairs] .code-boxes {
+  --cb-size: var(--lily-cell-size);
+  --cb-gap: var(--lily-cell-gap);
+}
+.login__lily-labels {
+  display: flex;
+  gap: var(--lily-cell-gap);
+  margin-bottom: var(--lily-pair-gap);
+}
+.login__lily-letter {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--lily-cell-size);
+  height: var(--lily-cell-size);
+  border: 1px solid var(--hud-line);
+  border-top: 2px solid var(--login-on);
+  background: color-mix(in oklab, var(--login-on) 12%, transparent);
+  color: var(--login-on);
+  font: 600 24px/1 var(--font-cyber);
+}
+.login__lily-letter::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  height: var(--lily-pair-gap);
+  border-left: 1px solid var(--hud-line);
+}
+/* 릴리 LILY 칸을 누르면 글자 원판(LetterWheelOverlay)을 펼친다(2026-11-15). */
+.login__lily-labels[data-open-wheel] { cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.login__lily-labels[data-open-wheel]:active .login__lily-letter { background: color-mix(in oklab, var(--login-on) 28%, transparent); }
+/* 원판을 열지 않은 채 한참 지나면(WHEEL_HINT_MS) L 칸에 손가락이 톡 누르는 손짓(2026-11-15). 오펠리아 잠금창 손가락과 같은 모양.
+   손가락 끝(아이콘 안 9.5,3.5 → 44px에서 17.4,6.4px)이 칸 가운데에 오게 놓고, 그 끝을 축으로 돌린다. transform·opacity만 움직인다. */
+.login__tap-hint {
+  position: absolute; left: calc(50% - 17.4px); top: calc(50% - 6.4px); width: 44px; height: 44px; z-index: 2;
+  pointer-events: none; overflow: visible; opacity: 0; transform-origin: 17.4px 6.4px;
+  color: var(--login-on); fill: var(--login-background); stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  animation: login-tap-hint 1.8s ease-out infinite both;
+}
+.login__tap-trail { fill: none; opacity: .65; }
+/* 다가와 → 꾹 누르고(작아짐) → 떼고 → 사라진다. 누르는 순간 L 칸이 눌린 것처럼 밝아진다. */
+@keyframes login-tap-hint {
+  0% { opacity: 0; transform: translate(12px, 16px) rotate(-28deg) scale(1); }
+  14% { opacity: 1; transform: translate(0, 0) rotate(-28deg) scale(1); }
+  24% { opacity: 1; transform: translate(0, 0) rotate(-28deg) scale(.84); }
+  36% { opacity: 1; transform: translate(0, 0) rotate(-28deg) scale(1); }
+  50%, 100% { opacity: 0; transform: translate(4px, 6px) rotate(-28deg) scale(1); }
+}
+.login__lily-letter[data-tap-hint] { animation: login-tap-press 1.8s ease-out infinite both; }
+@keyframes login-tap-press {
+  0%, 20%, 40%, 100% { background: color-mix(in oklab, var(--login-on) 12%, transparent); }
+  26% { background: color-mix(in oklab, var(--login-on) 34%, transparent); }
+}
+/* 판 전체(키보드 위까지)를 덮는다. 누른 칸에서 둥글게 열리고, 원판은 돌며 커진다. 아무 데나 누르면 거꾸로 접힌다. */
+.wheel-over {
+  position: absolute; inset: 0; z-index: 90; overflow: hidden; background: #000; cursor: default;
+  -webkit-tap-highlight-color: transparent; touch-action: none;
+  animation: wheel-open 650ms cubic-bezier(.2, .8, .2, 1) both;
+}
+.wheel-over__art { animation: wheel-spin-in 650ms cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 50%; }
+/* 닫기: 우상단 둥근 상자 안의 X — 이것만 누르면 접힌다. */
+.wheel-over__close { position: absolute; top: 24px; right: 24px; z-index: 1; width: 64px; height: 64px; display: grid; place-items: center; padding: 0;
+  border: 2px solid var(--c-lily); border-radius: 16px; background: #000; color: var(--c-lily); /* 릴리 글자판: X·테두리는 릴리 보라, 바탕은 검정(2026-11-15) */ cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wheel-over__close svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+/* 접힘: 원이 화면을 막 덮는 반지름(--wr — 누른 자리에서 가장 먼 모서리까지)에서 0까지 고르게 줄어든다(끝까지 보이게 — 2026-11-15). */
+.wheel-over[data-closing] { animation: wheel-close 560ms cubic-bezier(.4, 0, .2, 1) both; pointer-events: none; }
+.wheel-over[data-closing] .wheel-over__art { animation: wheel-spin-out 560ms cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes wheel-open { from { clip-path: circle(0 at var(--wx) var(--wy)); } to { clip-path: circle(var(--wr) at var(--wx) var(--wy)); } }
+@keyframes wheel-close { from { clip-path: circle(var(--wr) at var(--wx) var(--wy)); } to { clip-path: circle(0 at var(--wx) var(--wy)); } }
+@keyframes wheel-spin-in { from { transform: rotate(-40deg) scale(.55); } to { transform: none; } }
+@keyframes wheel-spin-out { from { transform: none; } to { transform: rotate(-40deg) scale(.3); } }
+@media (prefers-reduced-motion: reduce) { .wheel-over, .wheel-over__art { animation-duration: 1ms; } }
+/* 원판이 펼쳐진 동안 힌트 코드는 원판 위 오른쪽 아래 모서리로(키보드가 열려 키보드 위로 옮겨진 배지도 같은 자리). */
+.login:has(> .wheel-over) > .hint-slot--login { z-index: 91; right: 28px; bottom: 28px; }
+.skb-host:has(.wheel-over) > .hint-slot.hint-slot--above-kb { z-index: 91; right: 28px; bottom: 28px; width: 220px; }
+/* 글자 칸: 밝은 선·글자의 각진 칸. 정답은 하얀 네온, 오답은 빨강. */
+.login .code-boxes { --cb-line: var(--login-on); --cb-text: var(--login-on); --cb-ok: #fff; }
+.login .code-boxes__cell { font: 500 26px/1 var(--font-cyber); border-radius: 2px; border-width: 2px; }
+/* 노아 이중 칸의 표식은 칸과 입력 요소 아래에 그린다. */
+.login:where([data-room='noah']) :is(.mn-pw__dual, .login__static) .code-boxes__row {
+  isolation: isolate;
+}
+.login[data-room='noah'] :is(.mn-pw__dual > :first-child, .login__static-row:first-child) .code-boxes__row::before {
+  content: '';
+  position: absolute;
+  inset: 2px -38px;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--login-on) 66%, transparent);
+  clip-path: polygon(
+    0 90%, calc(100% - 19px) 12%, calc(100% - 20px) 0,
+    100% 10%, calc(100% - 17px) 35%, calc(100% - 18px) 23%, 0 100%
+  );
+}
+.login[data-room='noah'] :is(.mn-pw__dual, .login__static) .code-boxes__cell {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--login-background);
+    pointer-events: none;
+  }
+}
+.login[data-room='noah'] :is(.mn-pw__dual > :last-child, .login__static-row:nth-child(2)) .code-boxes__row::before {
+  --rainbow-arc: transparent 0 26px, #a08acb 26px 30px, #7999cb 30px 34px,
+    #79ad91 34px 38px, #d4bd76 38px 42px, #d99c70 42px 46px,
+    #ca8287 46px 50px, transparent 50px;
+  content: '';
+  position: absolute;
+  inset: auto -47px 0;
+  height: 55px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.74;
+  /* 양끝의 곡선이 꼭대기에서 같은 색의 수평 띠로 이어진다. */
+  background:
+    radial-gradient(circle at right bottom, var(--rainbow-arc)) left bottom / 55px 100% no-repeat,
+    radial-gradient(circle at left bottom, var(--rainbow-arc)) right bottom / 55px 100% no-repeat,
+    linear-gradient(
+      to bottom, transparent 0 5px, #ca8287 5px 9px, #d99c70 9px 13px,
+      #d4bd76 13px 17px, #79ad91 17px 21px, #7999cb 21px 25px,
+      #a08acb 25px 29px, transparent 29px
+    ) center bottom / calc(100% - 110px) 100% no-repeat;
+}
+/* 에바 칸은 그림이 보이게 크게(96px). */
+.login[data-person='eva'] .code-boxes { --cb-size: 84px; --cb-gap: 18px; } /* 2026-11-15: 96px·23px는 액자가 오른쪽 카드를 꽉 채웠다 */
+.login[data-person='eva'] .login__panel > .hud-inset { left: -44px; width: calc(100% + 88px); }
+.login[data-person='eva'] .code-boxes__cell { font-size: 40px; }
+/* 에바 승인 코드 칸: 칸마다 손그림을 에바 파랑으로(물음표·물개·가격표·바람개비, 2026-11-15 분필 그림체로 통일). 글자가 들어가면 그림은 옅어진다. */
+.login[data-person='eva'] .code-boxes__cell {
+  position: relative; isolation: isolate;
+  &::before {
+    content: ''; position: absolute; inset: 8px; z-index: -1; pointer-events: none;
+    background: var(--login-tint);
+    mask: var(--eva-pic) center / contain no-repeat;
+    opacity: 1; transition: opacity 200ms ease;
+  }
+  /* 노션 정답 순서: 물음표(J)·물개(O)·비용(I)·바람개비(N) */
+  &:nth-child(1) { --eva-pic: url('../assets/eva-code/question.png'); }
+  &:nth-child(2) { --eva-pic: url('../assets/eva-code/seal.png'); }
+  /* 물개는 옆으로 긴 그림이라 칸을 거의 꽉 채운다. */
+  &:nth-child(2)::before { inset: 2px; }
+  &:nth-child(3) { --eva-pic: url('../assets/eva-code/coins.png'); }
+  &:nth-child(4) { --eva-pic: url('../assets/eva-code/pinwheel.png'); }
+  &[data-filled]::before { opacity: 0.22; }
+  /* 글자를 넣어도 칸 뒤에 하얀 반투명 바탕을 깔지 않는다. */
+  &[data-filled] { background: none; }
+}
+.login[data-person='eva'] .code-boxes[data-status='ok'] .code-boxes__cell::before { opacity: 0.18; background: #fff; }
+/* 입력 완료(정답·서버 응답 대기)면 노아 칸 뒤의 화살표·무지개를 지운다. */
+.login[data-room='noah']:has(.login__done) :is(.mn-pw__dual, .login__static) > :nth-child(n) .code-boxes__row::before { content: none; }
+.login .code-boxes[data-status='ok'] .code-boxes__cell {
+  border-color: #fff; color: #fff; background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 2px #fff, 0 0 12px rgba(255, 255, 255, 0.95), 0 0 28px rgba(255, 255, 255, 0.6);
+  text-shadow: 0 0 6px #fff, 0 0 14px rgba(255, 255, 255, 0.85);
+}
+.login .code-boxes__cell[data-filled] { background: rgba(255, 255, 255, 0.1); }
+.login .code-boxes__cell[data-active] { border-color: #fff; background: rgba(255, 255, 255, 0.34); color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-on) 40%, transparent); }
+.login .code-boxes[data-status='wrong'] .code-boxes__cell { border-color: var(--login-wrong); color: var(--login-wrong); background: rgba(255, 138, 128, 0.16); box-shadow: 0 0 0 3px rgba(255, 138, 128, 0.25), 0 0 16px rgba(255, 138, 128, 0.35); }
+.login .mn-pw { align-items: center; gap: 0 !important; }
+.login .mn-pw__fields { position: relative; gap: 0; flex-wrap: nowrap; }
+/* 입력 버튼: 칸이 다 차면 칸 줄 오른쪽에 나타난다(칸은 가운데 그대로). Enter로도 제출된다. */
+.login .mn-pw__submit,
+.code-dialog .mn-pw__submit {
+  border: 1.5px solid #f2f2f2;
+  border-radius: 10px;
+  background: transparent;
+  color: #f2f2f2;
+  font: 500 15px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background 0.15s ease, color 0.15s ease;
+}
+.login .mn-pw__submit::after,
+.code-dialog .mn-pw[data-boxed] .mn-pw__submit::after { content: ' ↵'; letter-spacing: 0; }
+.login .mn-pw__submit:hover:not(:disabled),
+.code-dialog .mn-pw__submit:hover:not(:disabled) { background: #f2f2f2; color: var(--login-bg); }
+.login .mn-pw__submit { position: absolute; left: 100%; top: 50%; margin-left: 24px; transform: translateY(-50%); white-space: nowrap; }
+.login .mn-pw__submit:disabled { opacity: 0; pointer-events: none; }
+.login .mn-pw__status,
+.login .mn-pw__status:empty { display: block; min-height: 30px; margin-top: 16px; text-align: center; }
+.login .mn-pw__error,
+.code-dialog .mn-pw__error { color: #ff7171 !important; font: 400 16px/1.4 var(--font-mono); letter-spacing: 0.02em; }
+/* 로그인 화면은 잠금 해제 자물쇠 대신 제목이 "입력 완료"로 바뀐다(LoginScreen) */
+.login .mn-pw__ok { display: none; }
+.code-dialog .mn-pw__ok { color: var(--login-ink, var(--np-ok)); font: 500 16px/1.4 var(--font-mono); }
+.login .mn-debug { margin-top: 6px; }
+.login .mn-debug .mn-btn,
+.code-dialog .mn-debug .mn-btn { background: #fff; color: #000; }
+/* 차례 아님·추가 잠금: 흐린 빈 칸 + 자물쇠(누르면 안내) */
+.login__locked { position: relative; margin-top: 35px; display: inline-flex; flex-direction: column; align-items: center; gap: 18px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.login__locked .login__static { opacity: 0.3; }
+/* 노아 추가 잠금 사슬(LoginScreen NoahLockChains — 고리·색·숨쉬기·끊어짐은 main.css .mm-noah-lock·.mm-chain). 승인 코드 액자(.hud-inset)와 같은 상자에 놓고, 끝은 액자 바깥 테두리(rect x·y 1, rx 22 / viewBox 420×210)와 똑같은 모양으로 잘라 테두리에 맞춘다. */
+.login__chains {
+  position: absolute; left: -68px; top: -42px; width: calc(100% + 136px); height: calc(100% + 84px); z-index: 3; overflow: hidden; pointer-events: none;
+  clip-path: inset(0.476% 0.238% round 5.24% / 10.48%);
+  --rt-bg: var(--login-bg); /* 고리 사이 테두리(halo)를 로그인 바탕색으로 */
+}
+.login__chains svg { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+/* 사슬 아래: 액자 안쪽 전체를 검은 반투명으로 덮어 눌러도 안 되는 칸임을 보여 준다(풀리면 걷힌다). */
+.login__lockdim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.58); transition: opacity 600ms ease; }
+.login__chains[data-releasing] .login__lockdim { opacity: 0; }
+.login__lock { width: 20px; height: 20px; color: var(--login-on); opacity: 0.7; }
+.login__static { display: inline-flex; flex-direction: column; align-items: center; }
+.login__static-row { display: flex; flex-direction: column; align-items: center; }
+/* 승인 코드 전송 뒤 서버가 열어 줄 때까지: 정답이 채워진 칸 — 깜빡임 없이 그대로(눈이 아프지 않게) */
+.login__code[data-pending] .code-boxes__cell { animation: none; }
+/* 승인된 방·2부: 로그인 버튼 */
+.login__btn {
+  position: relative;
+  margin-top: 46px;
+  padding: 14px 46px 14px 52px;
+  border: 1.5px solid var(--login-on);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--login-on);
+  font: 500 18px/1 var(--font-cyber);
+  letter-spacing: 0.3em;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+/* 터치 기기(아이패드)는 탭한 뒤 :hover가 남아 버튼이 꽉 찬 채로 있었다 — 마우스일 때만 */
+@media (hover: hover) { .login__btn:hover:not(:disabled) { background: var(--login-on); color: var(--login-bezel); } }
+.login__btn:disabled { border-color: color-mix(in srgb, var(--login-on) 30%, transparent); color: color-mix(in srgb, var(--login-on) 40%, transparent); cursor: default; }
+
+/* 화면 키보드가 올라오면(키보드 호스트 data-open): 액자·로고·이름·계기판은 흐려 사라지고, "승인 코드 입력"과 칸만
+   키보드(코드 키보드 271px — 위끝 y449) 위로 온다: 판 가운데 (952, 390) → (640, 285). LoginScreen의 data-skb-nolift로
+   호스트는 화면을 따로 올리지 않는다. */
+.login__hud, .login__logo, .login__person, .login__panel > .hud-inset { transition: opacity 280ms ease; }
+.login__panel > :not(.hud-inset) { transition: transform 320ms cubic-bezier(.2, .8, .2, 1); }
+.skb-host[data-open] .login :is(.login__hud, .login__logo, .login__person, .login__panel > .hud-inset) { opacity: 0; }
+.skb-host[data-open] .login .login__panel > :not(.hud-inset) { transform: translate(var(--login-kb-dx), -105px); }
+/* 로그인 화면의 화면 키보드도 같은 색(짙은 인물색 바탕, 밝은 파스텔 키). 키보드는 화면 밖(호스트)이라 인물색을 :has로 받는다. */
+.skb-host:has(.login[data-person='alex']) { --kb-ink: var(--desk-alex-ink); }
+.skb-host:has(.login[data-person='lily']) { --kb-ink: var(--desk-lily-ink); }
+.skb-host:has(.login[data-person='noah']) { --kb-ink: var(--desk-noah-ink); }
+.skb-host:has(.login[data-person='eva']) { --kb-ink: var(--desk-eva-ink); }
+.skb-host:has(.login[data-person='ophelia']) { --kb-ink: var(--desk-ophelia-ink); }
+.skb-host:has(.login) > .skb {
+  --kb-tint: color-mix(in oklab, var(--kb-ink, #df6862) 42%, #fff6f4);
+  --kb-on: color-mix(in oklab, var(--kb-tint) 85%, #fff);
+  --kb-bg: color-mix(in oklab, color-mix(in oklab, var(--kb-ink, #df6862) 55%, #1e1416) 78%, #000);
+  background: color-mix(in oklab, var(--kb-bg) 94%, transparent);
+  border-top-color: color-mix(in oklab, var(--kb-tint) 40%, transparent);
+}
+.skb-host:has(.login) .skb-key { border-color: color-mix(in oklab, var(--kb-tint) 32%, transparent); background: color-mix(in oklab, var(--kb-tint) 7%, transparent); color: var(--kb-on); }
+.skb-host:has(.login) .skb-key:is(:active, [data-pressed]):not(:disabled) { background: color-mix(in oklab, var(--kb-tint) 24%, transparent); }
+.skb-host:has(.login) .skb-key--enter { border-color: color-mix(in oklab, var(--kb-tint) 75%, transparent); }
+
+/* 로그인 → 바탕화면 전환(LoginTransition) */
+.login-fx { background: var(--login-bg); }
+.login-fx .fx-lock { width: 92px; height: 108px; color: var(--fx-person); }
+.login-fx__name { margin: 0; font: 500 22px/1 var(--font-cyber); letter-spacing: 0.5em; margin-right: -0.5em; color: var(--login-ink-text); animation: fx-fade-in-soft 0.5s ease-out 0.35s both; }
+
+/* ───────── 암호 입력창(PasswordDialog — 로그인과 같은 어두운 판) ───────── */
+.code-overlay { background: rgba(4, 4, 6, 0.6); }
+.code-dialog {
+  --login-ink: var(--rt-on);
+  --cb-line: var(--rt-on);
+  --cb-text: var(--rt-on);
+  position: relative;
+  box-sizing: border-box;
+  min-width: 460px;
+  max-width: min(780px, calc(100% - 64px));
+  max-height: calc(100% - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, var(--rt-wash), transparent 70%), var(--rt-bg);
+  color: var(--rt-text);
+  border: 1px solid var(--rt-line);
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 6px var(--rt-bezel), inset 0 0 0 7px var(--rt-faint), 0 30px 80px rgba(0, 0, 0, 0.6);
+  font-family: var(--font-mono);
+  animation: paper-in 0.22s ease-out both;
+}
+.code-dialog__head { padding: 30px 72px 0 34px; }
+/* 제목은 로그인 화면의 "승인 코드 입력"과 같은 반전 띠 */
+.code-dialog__title { margin: 0; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 7px 12px; background: var(--rt-on); color: var(--rt-bezel); font: 600 17px/1.3 var(--font-cyber-ko); letter-spacing: 0.08em; }
+.code-dialog__title::before { content: ''; flex: none; width: 10px; height: 10px; background: var(--rt-bezel); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+/* 제목 띠를 가운데로(말소된 기록 복구 창): 오른쪽 닫기 X 자리만큼 왼쪽에도 같은 여백을 둬 띠가 창 한가운데에 오게 한다. */
+.code-dialog__head[data-center] { display: flex; justify-content: center; padding-left: 72px; }
+.code-dialog__close { position: absolute; right: 16px; top: 18px; z-index: 2; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--rt-on); cursor: pointer; }
+.code-dialog__close:hover { background: var(--rt-faint); }
+/* 제목 띠가 없는 창(보안 파일): 닫기 X 자리만큼 위를 비운다 */
+.code-dialog[data-notitle] .code-dialog__body { padding-top: 56px; padding-bottom: 22px; }
+.code-dialog__body { padding: 28px 36px 30px; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.code-dialog .mn-pw { align-items: center; }
+.code-dialog .mn-text { color: var(--rt-text); }
+.code-dialog .mn-pw__fields { justify-content: center; flex-direction: column; gap: 22px; }
+.code-dialog .mn-pw:not([data-boxed]) .mn-pw__fields { flex-direction: row; gap: 14px; }
+.code-dialog .mn-input {
+  min-width: 300px;
+  padding: 13px 16px;
+  border: 1.5px solid var(--rt-on) !important;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rt-on);
+  font: 400 22px/1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.code-dialog .mn-input:focus { outline: none; box-shadow: 0 0 0 3px var(--rt-faint); }
+/* 모든 암호창(1부 로그인과 같이): 정답은 초록이 아니라 하얀색으로 깜빡인다(2026-11-14). 오펠리아 보고서의 입력칸은 1부 복선(초록)이라 따로 둔다. */
+.code-dialog .mn-pw { --ok-flash: #fff; --np-ok: #fff; --login-ink: #fff; }
+.code-dialog .mn-pw[data-status='ok'] .mn-input { border-color: var(--ok-flash) !important; color: var(--ok-flash); background: color-mix(in srgb, var(--ok-flash) 18%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok-flash) 30%, transparent), 0 0 18px color-mix(in srgb, var(--ok-flash) 40%, transparent); animation: ok-blink 0.3s ease-in-out 3 both; }
+.code-dialog .mn-pw[data-status='wrong'] .mn-input { border-color: #ff5a5a !important; background: rgba(255, 90, 90, 0.16); box-shadow: 0 0 0 3px rgba(255, 90, 90, 0.28), 0 0 18px rgba(255, 90, 90, 0.35); }
+.code-dialog .mn-pw__submit { border-color: var(--rt-on); color: var(--rt-on); }
+.code-dialog .mn-pw__submit:hover:not(:disabled) { background: var(--rt-on); color: var(--rt-bezel); }
+.code-dialog .mn-pw__submit:disabled { opacity: 0.25; cursor: default; }
+.code-dialog .mn-pw__dot { background: var(--rt-on); }
+.code-dialog .mn-pw__image { align-self: center; min-width: 260px; border: 1px solid var(--rt-line); border-radius: 10px; overflow: hidden; background: var(--rt-panel); }
+/* "잠금 해제" 줄 자리를 처음부터 남긴다 — 정답 때 줄이 생기며 창 높이가 바뀌지 않게. */
+.code-dialog .mn-pw__status, .code-dialog .mn-pw__status:empty { display: block; min-height: 26px; text-align: center; }
+
+/* ───────── 문서 창(paper — tablet.pdf p6·p8·p10) ───────── */
+.paper-overlay { background: var(--overlay-dim); }
+.paper {
+  --paper-ink: var(--paper-text);
+  position: relative;
+  box-sizing: border-box;
+  max-width: calc(100% - 64px);
+  max-height: calc(100% - 40px);
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 30%, var(--rt-wash), transparent 75%), var(--paper-bg);
+  color: var(--paper-text);
+  border: 1px solid var(--rt-line);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 5px var(--rt-bezel), inset 0 0 0 6px var(--rt-faint), 0 24px 60px -12px rgba(0, 0, 0, 0.7);
+  font-family: var(--font-ui);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  translate: var(--paper-dx, 0px) var(--paper-dy, 0px);
+  animation: paper-in 0.22s ease-out both;
+}
+.paper[data-size='memo'] { width: 380px; }
+.paper[data-size='note'] { width: 560px; }
+.paper[data-size='doc'] { width: 590px; }
+.paper[data-size='wide'] { width: 660px; }
+.paper[data-kind='doc-comm-log'] { width: 780px; }
+/* 왼쪽 세로선 장식은 없앴다(2026-11-16 — 위쪽 굵은 눈금 + 가는 선이 스크롤바처럼 보였다). */
+/* 위아래 여백은 padding이 아니라 margin — 스크롤로 올라간 글이 틀(테두리·베젤)까지 닿지 않고 그 안쪽에서 잘린다. */
+.paper__body { min-height: 0; margin: 30px 0; padding: 0 58px 0 46px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.paper__close { position: absolute; right: 10px; top: 10px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--rt-on); cursor: pointer; }
+.paper__close svg { width: 26px; height: 26px; }
+.paper__close:hover:not(:disabled) { background: var(--rt-faint); }
+.paper__close:disabled { color: var(--rt-line); cursor: default; }
+/* 음성 문서 재생 중: 창 위쪽(X 왼쪽)에 가는 파형 */
+.paper__corner { position: absolute; right: 62px; top: 20px; width: 112px; height: 26px; pointer-events: none; }
+.paper__corner .fx-progress, .paper__corner [data-testid='audio-done'] { display: none; }
+.paper__corner .fx-wave path { stroke: currentColor; stroke-width: 1.6; fill: none; }
+/* 파형이 있는 창은 본문을 파형 아래로 내린다(좁은 메모에서 첫 줄과 겹치지 않게) */
+.paper:has(.paper__corner) .paper__body { margin-top: 58px; }
+/* 창 안의 시스템 안내 줄 */
+.paper__sys { margin: 4px 0 0; display: flex; align-items: center; gap: 8px; font: 600 16px/1.4 var(--font-ui); color: var(--rt-on); }
+.paper__foot { padding: 0 66px 24px 46px; display: flex; gap: 8px; justify-content: flex-end; }
+.paper .mn-text { color: inherit; }
+.paper .fx-name { font-weight: inherit; }
+.paper .fx-art { max-width: 380px; border: 0; background: transparent; color: var(--paper-text); }
+@keyframes paper-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* 본문 글씨(data-face) */
+.paper[data-face='eva-hand'] .fx-rich { font-family: var(--font-hand-eva); font-weight: 300; gap: 16px; }
+.paper[data-face='eva-hand'] .fx-doc-p { font-size: 16.5px; line-height: 1.5; }
+/* 굵게(**) 강조는 글꼴 굵기가 일반과 잘 구분되지 않아 밑줄로 바꿨다(2026-11-14). */
+.paper strong { font-weight: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.paper[data-face='eva-hand'] strong { font-weight: 300; }
+.paper[data-face='ui'] .fx-rich { font-family: var(--font-ui); font-weight: 500; gap: 20px; }
+.paper[data-face='ui'] .fx-doc-p { font-size: 15px; line-height: 1.45; }
+.paper[data-face='ui'] .fx-doc-p strong { font-weight: inherit; }
+.paper[data-face='memo-large'] .fx-rich { font-family: var(--font-ui); font-weight: 500; gap: 26px; }
+.paper[data-face='memo-large'] .fx-doc-p { font-size: 24px; line-height: 1.7; }
+.paper[data-face='ui-strong'] .fx-rich { font-family: var(--font-ui); gap: 22px; }
+.paper[data-face='ui-strong'] .fx-doc-p { font: 600 18px/1.6 var(--font-ui); }
+.paper[data-face='ui-strong'] .fx-rich strong { font-weight: inherit; }
+.paper[data-face='ui-strong'] .fx-rainbow { background-size: 100% 3px; padding-bottom: 4px; }
+.paper .fx-rich .fx-doc-p[data-sign] { text-align: left; margin-top: 4px; }
+/* 마지막 기록의 서명 '— 에바'는 에바색(PDF p10). '에바'는 이름 치환 대상이 아니라 RichText가 칠하지 않는다. */
+.paper [data-paragraph='lr-sign'] { color: var(--c-eva); }
+.paper .fx-rich__meta { color: var(--rt-text-dim); font-size: 14px; }
+/* 통신 기록(로그 본문은 기존 모양 유지) */
+.paper[data-face='log'] .paper__body { gap: 4px; }
+/* 날짜 구획(제 17행성일·제 26행성일): 제목 + 그 날의 줄. 제목은 자기 구획 안에서만 위에 고정되므로 다음 구획이 올라오면 밀려 나간다. */
+.paper[data-face='log'] .paper__body { padding-top: 0; padding-bottom: 0; } /* 2026-11-15: 끝까지 내리면 마지막 줄([이후 응답 말소됨])이 창 맨 아래에 딱 닿는 데까지만(사용자가 맞춘 위치) */
+.paper[data-face='log'] .comm-day { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.paper[data-face='log'] .comm-day + .comm-day { margin-top: 22px; }
+/* 제목은 대사 줄이 아니라 머리글: 따로 한 줄, 본문보다 크게, 아래 옅은 선. 불투명 바탕(+ 아래 여백 덮개)이라 밑으로 지나가는 줄이 비치지 않는다. */
+.paper[data-face='log'] .comm-day__title { position: sticky; top: 0; z-index: 2; margin: 0 0 8px; padding: 8px 0 8px; background: var(--paper-bg); box-shadow: 0 8px 0 0 var(--paper-bg); border-bottom: 1px solid var(--rt-line); font-size: 26px; line-height: 1.25; letter-spacing: 0.02em; color: var(--rt-on); }
+/* 낭독 강조 스크롤(scrollIntoView)이 고정 제목 밑으로 들어가지 않게 */
+.paper[data-face='log'] [data-paragraph] { scroll-margin-block: 64px; }
+/* 한글 낱말 중간에서 접히지 않게(c1-18 '여기는알파…'는 '알파' 뒤 U+200B에서만 접힌다) */
+.paper[data-face='log'] .fx-doc-p { word-break: keep-all; overflow-wrap: anywhere; }
+/* 2부 잠금 줄·복구 연출: 1부 글줄과 똑같이 — 상자(테두리·바탕) 없이 글자만. */
+.paper[data-face='log'] .fx-restore { padding: 0; border: 0; border-radius: 0; }
+.paper[data-face='log'] .fx-restore__text { left: 0; top: 0; }
+.comm-erased { display: flex; align-items: center; gap: 16px; }
+.paper[data-face='log'] .comm-erased__line { display: block; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+/* 힌트 코드: 말소 줄과 같은 높이, 창 오른쪽 끝에 맞춘다(창 모서리가 아니라 그 줄에 붙는다). */
+.comm-erased > .hint-slot--comm-erased { position: relative; inset: auto; flex: none; width: 240px; margin-left: auto; }
+/* 복구된 줄(c2-n)은 복구 음성의 강조가 올 때 하나씩 나타난다 */
+.paper[data-face='log'] [data-paragraph^='c2-'] { animation: comm-line-in 0.45s ease-out both; }
+.paper[data-face='log'] [data-heading='c2-1'] { animation: comm-line-in 0.45s ease-out both; color: var(--c-eva); } /* 제 26행성일은 에바(파랑) */
+@keyframes comm-line-in { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+/* 노아 손글씨 메모·기록 */
+.paper[data-face='noah-hand'] { --paper-ink: var(--c-noah); }
+.paper .noah-memo__paragraphs { padding: 2px 0 4px; gap: 6px; }
+.paper .noah-memo__paragraph { margin: 0; font: 400 20px/1.65 var(--font-hand-noah); color: var(--c-noah); font-style: normal; }
+/* '다른 곳': 오펠리아 보고서에서 숨은 단서를 선택했을 때(report.css .report-clue[data-selected])와 똑같이 — 보고서 글씨(400 17px)·노랑 글자·노랑 섞은 어두운 바탕. */
+.paper .noah-memo__clue {
+  --clue-select: color-mix(in oklab, var(--c-ophelia) 26%, #17171b);
+  font: 400 17px/1.28 var(--font-hand-ophelia); color: var(--c-ophelia); background: var(--clue-select);
+  box-shadow: -1px 0 var(--clue-select), 1px 0 var(--clue-select); -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+/* 2026-11-14: '다른 곳'을 오펠리아 보고서의 드래그 선택 상자(.report-selection-box — 1.5px 둥근 테두리)로 둘러싼다. 테두리 색은 보고서(오펠리아 화면)의 --rt-on과 같게. */
+.paper .noah-memo__clue {
+  display: inline-block; margin: 0 2px; padding: 3px 8px; line-height: 1.2; vertical-align: baseline;
+  border: 1.5px solid color-mix(in oklab, var(--c-ophelia) 85%, #fff); border-radius: 13px; box-shadow: none;
+}
+.paper .noah-record__paragraphs { padding: 2px 0; gap: 18px; }
+.paper .noah-record__paragraphs .report-paragraph { color: var(--c-noah); font: 19px/1.8 var(--font-hand-noah); }
+.paper [data-paragraph][data-highlight='true']:not(.fx-doc-p) { background: color-mix(in srgb, var(--c-vea) 14%, transparent); box-shadow: -10px 0 0 color-mix(in srgb, var(--c-vea) 14%, transparent); border-radius: 3px; }
+/* 대사 재생 중: 창 버튼을 감춘다(자리는 그대로) */
+.game[data-busy='true'] .paper button,
+.game[data-busy='true'] .code-dialog button { visibility: hidden; }
+
+/* 본문 문단(RichDocBody) 기본값 — 문서 창 밖(‘뇌파 장치’ 파일 등)에서도 쓴다. */
+.fx-rich { display: flex; flex-direction: column; gap: 10px; }
+.fx-rich__meta { font-size: 15px; color: var(--rt-text-dim); }
+.fx-rich__heading { font-weight: 700; color: var(--rt-on); }
+.fx-rich .fx-doc-p { line-height: 1.7; }
+.fx-rich .fx-doc-p[data-sign] { text-align: right; }
+
+/* ───────── 인물 바탕화면(자리는 tablet.pdf p2·p4·p6·p8·p10, 모양은 로그인과 같은 레트로퓨처 계기판 — 2026-11-12) ─────────
+   검정 바탕에 인물색(--rt-tint) 선·글자. 인물마다 --rt-tint 한 줄만 정하고 나머지는 tokens.css의 --rt-*가 섞는다. */
+.desk[data-person='alex'] { --rt-tint: #f55538; }
+.desk[data-person='ophelia'] { --rt-tint: #ffe047; }
+.desk[data-person='noah'] { --rt-tint: #62f98f; }
+.desk[data-person='eva'] { --rt-tint: #429eff; }
+.desk[data-person='lily'] { --rt-tint: #b98aff; }
+/* 메인 데이터베이스는 인물색이 없다: 흰색 */
+.desk[data-person='main'] { --rt-tint: #ffffff; }
+.desk {
+  position: relative;
+  width: var(--np-screen-w);
+  height: var(--np-screen-h);
+  overflow: hidden;
+  background: var(--rt-bg);
+  color: var(--rt-text);
+  font-family: var(--font-ui);
+  user-select: none;
+}
+/* 주사선 + 가장자리 어둠(로그인과 같다). 창 위에도 얹힌다 — 눌림은 통과. */
+.desk::after { content: ''; position: absolute; inset: 0; z-index: 70; pointer-events: none; background: var(--rt-scan); box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.35); }
+/* 바탕 그림(DeskArt): 인물마다 정해진 모양은 그대로, 가는 선과 옅은 면으로만 그린다. */
+.desk-art { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.desk-art__line { fill: none; stroke: color-mix(in oklab, var(--rt-tint) 58%, transparent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.desk-art__line--bg { stroke: color-mix(in oklab, var(--rt-tint) 58%, transparent); stroke-width: 2.6; }
+.desk-art__solid { fill: var(--rt-wash); stroke: color-mix(in oklab, var(--rt-tint) 58%, transparent); stroke-width: 2.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.desk-art__dots { fill: var(--rt-hud); }
+.desk-art__dots--bg { fill: var(--rt-hud); }
+/* 큰 영문 이름: 로그인 화면 이름과 같은 Orbitron 대문자. */
+.desk__name {
+  position: absolute;
+  left: 64px;
+  top: 566px;
+  margin: 0;
+  font: 600 84px/1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rt-hud);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* 파일 타일: 테두리 없이 인물색 선 아이콘 + 이름. 안 읽은 것은 아이콘이 밝게 빛나고 옆에 점이 숨쉰다(읽으면 차분한 인물색). 자리는 HomeScreen이 PDF 좌표로 정한다(가운데 기준). */
+.desk__files { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; z-index: 2; }
+.desk__slot { position: absolute; transform: translate(-50%, -50%) scale(var(--tile-scale, 1)); pointer-events: auto; }
+.desk-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 118px;
+  max-width: 176px;
+  box-sizing: border-box;
+  padding: 16px 18px 13px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--rt-on);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.desk-tile:hover { background: color-mix(in oklab, var(--rt-tint) 9%, transparent); transform: translateY(-2px); }
+.desk-tile:active { transform: translateY(0) scale(0.97); background: color-mix(in oklab, var(--rt-tint) 18%, transparent); }
+.desk-tile:focus-visible { outline: 2px solid var(--rt-on); outline-offset: 3px; }
+.desk-tile__icon { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
+.file-icon { display: block; width: 60px; height: 60px; color: var(--rt-hud); overflow: visible; transition: color 0.3s ease, filter 0.3s ease; }
+.file-icon--logo { width: 54px; height: 56px; }
+.file-icon--planet { width: 54px; height: 56px; overflow: visible; }
+/* 엔딩 설계도 타일이 「노아의 방주」로 지직이는 동안(2026-11-16): 로고는 노아 초록, 지구는 숨긴다. */
+.desk-tile[data-ark-on] .file-icon--planet { color: var(--c-noah); }
+.desk-tile[data-ark-on] .file-icon--planet [data-globe] { visibility: hidden; }
+/* 로고는 채운 도형이라 선이 가늘다 — 외곽선을 덧그려 다른 아이콘(선 5/64)과 비슷한 굵기로. 로고 좌표(735 폭) 기준 단위. */
+.file-icon--logo path { stroke: currentColor; stroke-width: 30; stroke-linejoin: round; }
+.desk-tile__label { max-width: 150px; font: 400 14px/1.3 var(--font-ui); letter-spacing: 0.02em; color: var(--rt-hud); text-align: center; word-break: keep-all; transition: color 0.3s ease; }
+/* planet(위)·escape(아래) 두 줄 이름: escape에는 위로 솟는 글자가 없어 같은 간격이어도 아래가 더 벌어져 보인다 — 아래 간격을 줄여 눈으로 맞춘다. */
+.desk-tile__label--top + .desk-tile__icon + .desk-tile__label { margin-top: -4px; }
+.desk-tile:has(.desk-tile__dot) .file-icon, .desk-tile:has(.desk-tile__new) .file-icon { color: var(--rt-on); }
+/* 비아 하이라이트(fx attention): 아이콘 겉모양 바깥에만 하얀 네온 빛 — 테두리 맥동과 함께 숨쉰다(안쪽 선에는 빛 없음, DeskArt FileIcon의 mask) */
+.file-icon__glow { display: none; }
+.is-attention .file-icon__glow { display: inline; animation: file-icon-glow 1.4s ease-in-out infinite; }
+.is-attention .file-icon--logo { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px rgb(255 255 255 / 60%)); }
+@keyframes file-icon-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.desk-tile:has(.desk-tile__dot) .desk-tile__label, .desk-tile:has(.desk-tile__new) .desk-tile__label { color: var(--rt-on); }
+/* 잠김: 아이콘이 흐려지고 모서리에 자물쇠 / 아직 열 수 없음(dimmed): 타일 전체가 흐림 */
+.desk-tile[aria-disabled='true'] .file-icon { opacity: 0.42; }
+/* 암호로 열 수 있는 잠금(릴리 2부 ‘진짜진짜 기밀정보’ 등)은 흐리게 하지 않는다(2026-11-14). */
+.desk-tile[aria-disabled='true'][data-openable] .file-icon { opacity: 1; }
+.desk-tile__lock { position: absolute; right: -7px; bottom: -5px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--rt-on); color: var(--rt-bezel); box-shadow: 0 0 0 2px var(--rt-bg); }
+.desk-tile__lock svg { width: 13px; height: 13px; }
+.desk-tile[data-disabled='true'] { opacity: 0.45; }
+.desk-tile[data-disabled='true']:hover { transform: none; background: transparent; }
+/* 안 읽은 필독 항목: 인물색 점(맥동) */
+.desk-tile__dot { position: absolute; top: 15px; left: calc(50% + 25px); width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--rt-faint), 0 0 4px #fff, 0 0 10px rgb(255 255 255 / 60%); }
+/* 맥동: 퍼져 나가는 고리 대신 점 자체가 은은하게 숨쉰다(동심원 없음 — 2026-11-10 플레이테스트). */
+.desk-tile__dot { animation: desk-dot 1.8s ease-in-out infinite; }
+.desk-tile[data-badge] .desk-tile__dot { left: calc(50% - 34px); }
+/* 2부 새 항목: 주황 NEW(튀어나온 뒤 은은하게 빛난다) */
+.desk-tile__new {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 18px);
+  padding: 5px 8px 4px;
+  border-radius: 999px;
+  background: var(--c-vea);
+  color: #140c02;
+  font: 800 11px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  box-shadow: 0 4px 12px -2px rgba(251, 140, 0, 0.55);
+  animation: desk-new-in 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both, desk-new-glow 2.2s ease-in-out 0.6s infinite;
+}
+/* 선택(키보드 포커스) */
+.desk-tile[data-selected='true'] { background: color-mix(in oklab, var(--rt-tint) 16%, transparent); box-shadow: 0 0 0 1.5px var(--rt-on), 0 0 18px var(--rt-faint); }
+/* fx attention: 맥동 테두리(fx.css)를 카드 모서리에 맞춘다 */
+.desk-tile.is-attention { border-radius: 14px; }
+/* 비아 하이라이트(2026-11-13): 상자 테두리 없이, 아이콘·이름은 제 색 그대로 두고 둘레에 주황 네온만 파동치듯 숨쉰다.
+   아이콘 바깥 빛(.file-icon__glow)은 투명도만 바꾼다. */
+.desk-tile.is-attention { animation: none; }
+.desk-tile.is-attention .file-icon { opacity: 1; } /* 잠긴 항목(평소 42%)도 짚는 동안은 또렷하게 */
+.desk-tile.is-attention .file-icon__glow { animation: desk-vea-glow 1.6s ease-in-out infinite; }
+.desk-tile.is-attention .file-icon__glow g { stroke: var(--c-vea); }
+.desk-tile.is-attention .file-icon--logo { animation: desk-vea-logo 1.6s ease-in-out infinite; }
+.desk-tile.is-attention .desk-tile__label { animation: fx-vea-neon 1.6s ease-in-out infinite; }
+@keyframes desk-vea-glow { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes desk-vea-logo { 0%, 100% { filter: drop-shadow(0 0 1px rgb(251 140 0 / 40%)) drop-shadow(0 0 2px rgb(251 140 0 / 0%)); } 50% { filter: drop-shadow(0 0 4px #fb8c00) drop-shadow(0 0 12px rgb(251 140 0 / 70%)); } }
+@keyframes desk-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes desk-new-in { from { transform: scale(0.3) rotate(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes desk-new-glow { 50% { transform: translateY(-1px); box-shadow: 0 0 0 5px rgba(251, 140, 0, 0.18), 0 4px 14px -2px rgba(251, 140, 0, 0.7); } }
+/* 2부 V */
+.desk .np-vea-badge { right: 26px; }
+
+/* ───────── 알렉스 소모량 패널(UsagePanel) ───────── */
+.usage {
+  --usage-ink: var(--rt-hud);
+  position: absolute;
+  right: 56px;
+  top: 64px;
+  z-index: 3;
+  width: 262px;
+  transform: scale(1.3); /* 패널 전체 1.3배 — 오른쪽 위 모서리 기준이라 왼쪽·아래로 커진다 */
+  transform-origin: top right;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px 12px;
+  border: 1px solid var(--rt-line);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 40%, var(--rt-wash), transparent 75%), color-mix(in oklab, var(--rt-bg) 88%, transparent);
+  box-shadow: inset 0 0 0 5px var(--rt-bezel), inset 0 0 0 6px var(--rt-faint);
+  color: var(--rt-on);
+  font: inherit;
+  font-family: var(--font-ui);
+  text-align: left;
+  pointer-events: none;
+}
+.usage__head { display: flex; align-items: center; gap: 10px; }
+/* 제목은 반전 띠(로그인의 위 띠와 같은 색) */
+.usage__title { padding: 5px 9px 4px 10px; background: var(--rt-on); color: var(--rt-bezel); font: 600 13px/1 var(--font-cyber-ko); letter-spacing: 0.18em; }
+.usage__rule { flex: 1; height: 1px; background: var(--rt-line); }
+.usage__rows { display: flex; flex-direction: column; }
+.usage__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--rt-faint); }
+.usage__row:first-child { border-top: 0; }
+.usage__res { display: flex; align-items: center; gap: 9px; }
+.usage__icon { width: 22px; height: 22px; fill: none; stroke: var(--usage-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.usage__label { font: 400 15px/1 var(--font-ui); color: var(--rt-on); }
+.usage__scale { display: flex; align-items: center; gap: 6px; }
+.usage__slot { width: 16px; height: 16px; box-sizing: border-box; border: 1px dashed var(--rt-line); border-radius: 50%; }
+.usage__slot[data-filled] { width: 24px; height: 24px; margin-right: 2px; display: grid; place-items: center; border: 0; }
+.usage__person { width: 24px; height: 24px; fill: var(--c-eva); } /* 사람 하나는 파랑(테마색과 구분) */
+
+/* 차례 아님: ACCESS 틀 가운데(952, 390)에 순서 안내만 */
+.login__notturn { position: absolute; left: calc(50% + 8px); right: 24px; top: 84px; bottom: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; margin: 0; text-align: center; pointer-events: none; }
+.login__notturn-main { margin: 0; padding: 6px 18px; font: 600 30px/1.3 var(--font-cyber-ko); color: var(--login-on); }
+.login__notturn-sub { margin: 0; font: 400 18px/1.4 var(--font-cyber-ko); color: var(--hud); }
+.login__notturn-box { padding: 0; }
+.login__notturn-flash { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 6px 0; isolation: isolate; }
+.login__notturn-box { pointer-events: auto; cursor: pointer; border: 0; background: none; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; }
+.login__notturn-main, .login__notturn-sub { display: block; }
+/* 누르면 아주 빠르게 두 번 '띠딕' */
+.login__notturn-flash[data-blink] { animation: login-notturn-blink 0.2s steps(1, end); }
+@keyframes login-notturn-blink { 0%, 50% { opacity: 0.2; } 25%, 75%, 100% { opacity: 1; } }
+/* 키보드가 열리면(입력 중) 칸을 1.5배로 — 제목·칸을 함께 위로 올려 키보드(위끝 y449)에 닿지 않게 하고, 칸은 제목 아래로 조금 내려 간격을 유지한다. */
+.skb-host[data-open] .login .login__panel > :not(.hud-inset) { transform: translate(var(--login-kb-dx), -168px); }
+.skb-host[data-open] .login .login__panel > .login__code { transform: translate(var(--login-kb-dx), -130px) scale(1.5); }
+/* 에바: 칸 속 그림이 잘 보이도록 입력 중에는 2배로. */
+.skb-host[data-open] .login[data-person='eva'] .login__panel > .login__code { transform: translate(var(--login-kb-dx), -110px) scale(1.6); } /* 2026-11-15: 2배는 오른쪽 넷째 칸이 힌트 코드 배지와 겹쳤다 */
+/* 마지막 기록(lr-*): 위아래 여백을 줄여 스크롤 없이 한 창에 다 들어가게 한다(넘치던 것은 약 10px). */
+.paper:has([data-paragraph^='lr-']) .paper__body { margin-top: 22px; margin-bottom: 22px; }
+
+/* 알렉스 1부 승인 코드 단서: 안내 띠 아래 작은 상자 안에 그림만(칸과 같은 선 색). */
+.login__clue { position: relative; box-sizing: border-box; width: 350px; height: 89px; display: flex; align-items: center; gap: 6px; margin: 10px auto 18px; padding: 4px 14px; border: 1.5px solid var(--login-on); border-radius: 4px; background: color-mix(in oklab, var(--login-tint) 6%, transparent); }
+.login__clue-art { display: block; width: 104px; height: auto; pointer-events: none; user-select: none; }
+.login__clue-gap { flex: none; width: 96px; }
+/* 화살표·점: 별 그림과 같은 네온 — 하얀 심 + 인물색 번짐. 상자 전체를 덮는 좌표(350×89)라 그림 한가운데에서 시작한다. */
+.login__clue-merge { position: absolute; inset: -1.5px; width: calc(100% + 3px); height: calc(100% + 3px); overflow: visible; pointer-events: none;
+  filter: drop-shadow(0 0 2px var(--login-tint)) drop-shadow(0 0 6px var(--login-tint)) drop-shadow(0 0 12px color-mix(in oklab, var(--login-tint) 70%, transparent)); }
+.login__clue-line { fill: none; stroke: color-mix(in oklab, var(--login-tint) 25%, #fff); stroke-width: 2.4; stroke-linecap: round; }
+.login__clue-head { fill: color-mix(in oklab, var(--login-tint) 25%, #fff); stroke: none; }
+/* 키보드가 열렸을 때: 단서 상자가 있으면 칸을 그만큼 위로 붙인다(상자와 칸 사이가 벌어지지 않게). */
+.skb-host[data-open] .login:has(.login__clue) .login__panel > .login__code { transform: translate(var(--login-kb-dx), -150px) scale(1.5); }
+/* 로그인 로고는 통째로 돌리지 않는다 — 고리만 도는 OrbitLogo(fx.css .orbit-logo). */
+/* 알렉스 단서 상자(.login__clue)와 글자 칸 사이: 상자 아래 여백 + 칸 위 여백(35px)이 겹쳐 너무 벌어지던 것을 단서 위 간격과 비슷하게 줄인다 */
+.login__panel:has(.login__clue) .login__clue { margin-bottom: 0; }
+.login__panel:has(.login__clue) > .login__code { margin-top: 22px; }
+
+/* 노아 추가 잠금: 알렉스 바탕화면 전체 사슬(DesktopChains) — 검은 반투명 + 초록 사슬, 뒤 화면 터치 차단. 문서 창(.mn-overlay z 20)보다 아래. */
+.desk-chains { position: absolute; inset: 0; z-index: 15; overflow: hidden; background: rgb(0 0 0 / 0.58); --rt-bg: #0d0d10; }
+.desk-chains svg { position: absolute; left: 50%; top: 50%; translate: -50% -50%; overflow: visible; } /* 화면 비율이 달라도 사슬이 viewBox 밖(화면 끝)까지 이어진다 */
+
+/* 노아가 건 밧줄이 손가락에 밀리는 움직임(ropes.ts)은 고리마다 translate·rotate를 직접 쓴다 — 고리 가운데를 축으로 돌게 한다. */
+.mm-noah-lock .mm-link { transform-box: fill-box; transform-origin: center; }
+
+/* 사슬이 걸려 있으면 창 뒤 흐림·어둠을 걷는다(2026-11-14): 창 덮개(.mn-overlay)가 뒤의 사슬까지 흐리게 만들던 것. 사슬 판(.desk-chains)이 이미 화면을 어둡게 한다. */
+.desk:has(> .desk-chains) .mn-overlay { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* 노아 메모의 사슬(radial): 가운데에서 바깥으로 고리가 차례로 생겨 뻗어 나간다(2026-11-14). 고리 번호(--k) 순서로 나타난다. 흔들림(ropes.ts)은 translate·rotate를 써서 opacity·scale 애니메이션과 겹치지 않는다. */
+.desk-chains[data-radial] .mm-link, .login__chains[data-radial] .mm-link { animation: chain-grow 220ms ease-out both; animation-delay: calc(var(--k, 0) * 22ms); }
+@keyframes chain-grow { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
+
+/* 뇌파 전송 창: 아래 ‘뇌파 장치’ 바인더 덮개가 이미 흐리게 하므로 위 덮개의 흐림은 뺀다 — 전체 화면 backdrop-filter 두 겹이 전송 끝 무렵 렉의 원인(2026-11-14). */
+.mn-overlay:has(.fx-transmit) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(4, 4, 6, 0.7); }
+
+/* 지금 입력할 칸(흰 바탕)이 숨 쉬듯 밝아졌다 어두워졌다 한다(2026-11-15). 테두리는 그대로, 흰 바탕의 진하기만 천천히 오간다. 정답·오답 표시 중에는 멈춘다. */
+@property --fill-w { syntax: '<number>'; inherits: false; initial-value: 0.34; }
+@keyframes input-fill-breathe { 0%, 100% { --fill-w: 0.2; } 50% { --fill-w: 0.44; } }
+.code-boxes[data-focused]:not([data-status]) .code-boxes__cell[data-active] {
+  background: rgba(255, 255, 255, var(--fill-w));
+  animation: input-fill-breathe 2.2s ease-in-out infinite;
+}
+/* 엔딩 설계도(2026-11-16): 그림 아래 오른쪽 끝 「프로젝트 『행성』」 — 맨 위 「프로젝트 『탈출』」의 짝. */
+/* 「프로젝트 『행성』」 — 늘 파랑(2026-11-16). 굵은 글씨(strong)의 흰색·밑줄 색도 파랑으로. */
+.fx-rich__endnote, .fx-rich__endnote :is(strong, b) { align-self: flex-end; text-align: right; color: var(--c-eva); text-decoration-color: currentColor; border-color: currentColor; }
+
+/* USER 카드(LoginScreen LoginUserCard, 엔딩 idle planet — 2026-11-16): 왼쪽 USER 틀을 화면 가운데로, 위 띠가 없으니 위아래 여백을 같게(y54–666). */
+.login--user { --login-logo-y: 304px; }
+.login--user .hud-frame--l { top: 54px; bottom: 54px; left: 50%; width: calc(50% - 48px); transform: translateX(-50%); }
+.login--user .hud-orbit { top: calc(var(--login-logo-y) - 54px); }
+.login--user :is(.login__logo, .login__person) { left: 50%; }
+.login--user .login__person { top: 464px; }

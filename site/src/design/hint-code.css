@@ -1,0 +1,121 @@
+/* 힌트 코드 배지(components/ui/HintCode.tsx, 2026-11-12 미리보기). 모든 화면에서 같은 색·같은 모양.
+   자리는 각 화면의 .hint-slot--<이름>이 정한다 — 화면 모서리가 아니라 그 문제의 입력칸·창·판에 붙인다. */
+.hint-code {
+  --hc-ink: #ece6da; --hc-mid: #8d8880; --hc-plate: #17161c;
+  display: block; width: 180px; height: auto; overflow: visible; pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+.hint-code__plate { fill: var(--hc-plate); stroke: var(--hc-mid); stroke-width: 3; stroke-linejoin: round; }
+.hint-code__inner { fill: none; stroke: var(--hc-mid); stroke-width: 3; stroke-linejoin: round; }
+.hint-code__bracket { fill: none; stroke: var(--hc-ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.hint-code__tick { fill: none; stroke: var(--hc-mid); stroke-width: 3; stroke-linecap: round; }
+.hint-code__cell { fill: none; stroke: var(--hc-mid); stroke-width: 3.5; }
+.hint-code__ch { font: 700 88px var(--font-cyber); fill: var(--hc-ink); text-anchor: middle; dominant-baseline: central; }
+
+.hint-slot { position: absolute; z-index: 6; }
+/* 이름 입력(메인 컴퓨터): 입력칸 오른쪽 위 모서리에 걸친다(키보드가 올라와도 보인다). */
+.hint-slot--name { right: -14px; bottom: calc(100% + 10px); width: 150px; }
+/* 태블릿 로그인: 오른쪽 ACCESS 틀 안, 아래쪽 장식 위(틀 오른쪽 아래). 키보드가 오르면 계기판과 함께 흐려진다. */
+.hint-slot--login { right: 132px; bottom: 50px; width: 170px; }
+/* ALONE·LOVE: 다섯 색 칸 줄 아래, 입력 버튼 쪽 끝에 맞춘다. */
+.hint-slot--alone { right: 0; top: calc(100% + 26px); width: 170px; }
+/* 최종 레버 대기(LVER): 화면 오른쪽 아래 모서리. */
+.hint-slot--lever { right: 28px; bottom: 28px; width: 270px; }
+/* 암호 장 오른쪽 아래. 다음 장 버튼이 있으면 같은 줄에 나란히 둔다. */
+.hint-slot--report { right: 16px; bottom: 14px; width: 220px; }
+.report-sheet--lock[data-has-next] .hint-slot--report { right: 64px; }
+/* 창(통신 기록·큐브·뇌파 장치 코드·암호 입력창): 창 오른쪽 아래 모서리에 걸친다. */
+.hint-slot--comm, .hint-slot--cube, .hint-slot--transmit, .hint-slot--password, .hint-slot[class*='hint-slot--dlg-'] { right: 18px; bottom: 18px; width: 170px; }
+/* 바탕화면·메인 데이터베이스 타일: 타일 오른쪽 아래에 작게. */
+.hint-slot[class*='hint-slot--tile-'] { left: calc(50% + 34px); top: 74px; width: 120px; }
+
+.login__hud .hint-slot--login, .login .hint-slot--login { transition: opacity 280ms ease; }
+
+/* 자리 기준이 될 상자 */
+.mn-alone-row { position: relative; }
+/* 로그인: .login 기준 — ACCESS 틀(x648–1256, y84–696) 오른쪽 아래, 모서리 장식(96px) 왼쪽 */
+.login > .hint-slot--login { right: 154px; bottom: 54px; width: 170px; }
+/* ALONE 줄은 칸·버튼 폭만큼만 — 배지를 입력 버튼 끝에 맞춘다 */
+.mn-alone-row:has(> .hint-slot) { width: fit-content; }
+.login > .hint-slot--login { width: 220px; right: 140px; bottom: 50px; }
+.hint-slot--name { width: 180px; }
+/* 타일: 타일 이름 바로 아래 가운데 */
+.hint-slot[class*='hint-slot--tile-'] { left: 50%; top: calc(100% + 8px); width: 160px; transform: translateX(-50%); }
+.hint-slot--alone { width: 200px; }
+.hint-slot[class*='hint-slot--dlg-'] { width: 200px; }
+.hint-code__cell { stroke: var(--hc-ink); opacity: 0.55; }
+
+/* 2026-11-12: 놓인 화면의 테마색을 따른다(태블릿은 그 인물색, 메인 데이터베이스는 흰색) — 화면의 --rt-tint, 로그인은 --login-tint.
+   선 굵기는 배지 크기와 상관없이 화면 선(1.5px)·꺾쇠(2.5px)와 같게 고정한다. */
+.hint-code {
+  --hc-tint: var(--rt-tint, #ece6da);
+  --hc-ink: color-mix(in oklab, var(--hc-tint) 85%, #fff);
+  --hc-mid: color-mix(in oklab, var(--hc-tint) 50%, transparent);
+  --hc-plate: color-mix(in oklab, var(--hc-tint) 7%, #0d0d10);
+}
+.login .hint-code { --hc-tint: var(--login-tint); }
+.hint-code * { vector-effect: non-scaling-stroke; }
+.hint-code__plate, .hint-code__inner, .hint-code__tick, .hint-code__cell { stroke-width: 1.5px; }
+.hint-code__bracket { stroke-width: 2.5px; }
+.hint-code__cell { stroke: var(--hc-ink); opacity: 0.6; }
+/* 공동 연구(SGMT, 2026-11-15): 배지는 오펠리아 노랑, 액자 이펙트(모서리 꺾쇠·눈금 줄)와 HINT 글씨만 에바 파랑. */
+.hint-code[data-joint] { --hc-tint: var(--c-ophelia); --hc-fx-ink: color-mix(in oklab, var(--c-eva) 85%, #fff); --hc-fx-mid: color-mix(in oklab, var(--c-eva) 60%, transparent); }
+.hint-code[data-joint] .hint-code__label { fill: var(--hc-fx-ink); }
+.hint-code[data-joint] .hint-code__bracket { stroke: var(--hc-fx-ink); }
+.hint-code[data-joint] .hint-code__tick { stroke: var(--hc-fx-mid); }
+/* 크기: 화면 글자 칸보다는 작게, 읽히게 */
+.login > .hint-slot--login { width: 260px; right: 132px; bottom: 44px; }
+.hint-slot--name { width: 220px; }
+.hint-slot--alone { width: 240px; }
+.hint-slot[class*='hint-slot--dlg-'] { width: 240px; }
+.hint-slot[class*='hint-slot--tile-'] { width: 190px; }
+
+/* 2026-11-12: 윗 테두리 가운데를 끊고 'HINT' 라벨(HintCode.tsx LABEL_*). 판 채움과 테두리 선을 나눠 선만 끊는다. */
+.hint-code__plate { stroke: none; }
+.hint-code__edge { fill: none; stroke: var(--hc-mid); stroke-width: 1.5px; stroke-linejoin: round; }
+.hint-code__label { font: 700 40px var(--font-cyber); letter-spacing: 6px; fill: var(--hc-ink); text-anchor: middle; dominant-baseline: central; }
+/* 2026-11-12: 로그인 배지는 ACCESS 틀 오른쪽 아래 꺾쇠 장식(.hud-access-corner, 지움) 자리 — 그 장식의 오른쪽·아래 끝(틀 안쪽 28·26px)에 맞춘다. */
+.login > .hint-slot--login { right: 52px; bottom: 50px; }
+
+/* 보안 절차 단계 그림 + 숫자 칸 암호 입력창(보안 파일): 힌트는 창 밖, 화면 우하단에 크게 둔다(화면 키보드 호스트 기준). */
+.hint-slot.hint-slot--outside { top: auto; left: auto; right: 28px; bottom: 28px; width: 340px; transform: none; z-index: 90; } /* 화면 키보드(z 80)보다 위 */
+/* 창 밖(화면 키보드 호스트)에 그린 힌트는 놓인 화면의 테마색을 물려받지 못한다 — 메인 데이터베이스와 같은 흰색 */
+.hint-code.hint-slot--outside:not(.hint-slot--dlg-transmit) { --hc-tint: #ffffff; }
+/* 창 안 힌트가 있는 암호 입력창(알렉스 잠금 줄 등): 힌트를 창의 흐름에 넣어 입력칸(과 디버그 버튼·안내) 아래 오른쪽에 둔다.
+   내용이 늘어나면 힌트가 밀려 내려가고 창이 커진다 — 입력칸과 겹치지 않는다. */
+.code-dialog > .hint-slot--dlg-password { position: relative; inset: auto; flex: none; align-self: flex-end; margin: -6px 26px 24px 0; }
+
+/* 에바 뇌파 장치: 배지는 창 밖 화면 우하단(hint-slot--outside, 2026-11-15) — 창 안 여백은 두지 않는다. */
+
+/* 노아 바탕화면 우하단(2026-11-14): 바탕화면 판(.desk) 오른쪽 아래 구석. */
+.desk > .hint-slot--desk { right: 24px; bottom: 24px; width: 240px; z-index: 6; }
+
+/* 화면 키보드가 올라와 있는 동안(2026-11-14): 배지는 키보드 호스트로 옮겨 와 키보드 윗변 바로 위 오른쪽에 앉는다(HintCode.tsx LiftableBadge).
+   키보드 높이는 호스트의 --skb-h. 오른쪽 키보드(보안 파일 암호창·큐브)는 가운데 높이에 떠 있어 구석이 비므로 화면 우하단 그대로. */
+.skb-host > .hint-slot.hint-slot--above-kb { position: absolute; top: auto; left: auto; transform: none; right: 24px; bottom: calc(var(--skb-h, 0px) + 16px); width: 240px; z-index: 90; animation: hint-lift-in 200ms ease both; }
+.skb-host:has([data-side-kb]) > .hint-slot.hint-slot--above-kb { bottom: 28px; width: 340px; }
+@keyframes hint-lift-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 아직 힌트폰에 넣지 않은 코드(2026-11-16, HintCode.tsx data-unseen): 네온 — 선·글자가 네온관처럼 밝게 타오르고(인물색),
+   빛 번짐이 숨 쉬듯 커졌다 작아지며, 가끔 형광등처럼 깜빡인다. 빛줄기가 판을 훑는다.
+   번짐(drop-shadow)은 배지(가로 170~270px) 하나에만 건다 — 화면 전체에 깔리는 블러·블렌드는 쓰지 않는다. */
+.hint-code[data-unseen] {
+  --hc-neon: color-mix(in oklab, var(--hc-tint) 70%, #fff);
+  animation: hc-neon 2.4s ease-in-out infinite, hc-tube 7s steps(1) infinite;
+}
+.hint-code[data-unseen] :is(.hint-code__edge, .hint-code__inner, .hint-code__cell) { stroke: var(--hc-neon); opacity: 1; }
+.hint-code[data-unseen] .hint-code__edge { stroke-width: 2.5px; }
+.hint-code[data-unseen] .hint-code__bracket { stroke: #fff; }
+.hint-code[data-unseen] :is(.hint-code__ch, .hint-code__label) { fill: #fff; }
+.hint-code__shine { animation: hc-shine 2.6s cubic-bezier(0.45, 0, 0.3, 1) infinite; transform: skewX(-20deg); }
+@keyframes hc-neon {
+  0%, 100% { filter: drop-shadow(0 0 2px var(--hc-neon)) drop-shadow(0 0 8px var(--hc-tint)) drop-shadow(0 0 20px var(--hc-tint)) drop-shadow(0 0 42px var(--hc-tint)); }
+  50% { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px var(--hc-tint)) drop-shadow(0 0 36px var(--hc-tint)) drop-shadow(0 0 80px var(--hc-tint)); }
+}
+/* 형광등 깜빡임: 7초에 두 번, 아주 짧게 어두워진다 */
+@keyframes hc-tube { 0%, 100% { opacity: 1; } 31% { opacity: 0.35; } 32% { opacity: 1; } 33.5% { opacity: 0.5; } 34.5% { opacity: 1; } 78% { opacity: 0.4; } 79% { opacity: 1; } }
+@keyframes hc-shine { 0% { transform: translateX(0) skewX(-20deg); } 55%, 100% { transform: translateX(1420px) skewX(-20deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .hint-code[data-unseen] { animation: none; filter: drop-shadow(0 0 3px var(--hc-neon)) drop-shadow(0 0 14px var(--hc-tint)) drop-shadow(0 0 32px var(--hc-tint)); }
+  .hint-code[data-unseen] .hint-code__shine { animation: none; }
+}

@@ -1,0 +1,180 @@
+{
+  "name": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "m-name",
+      "m-whou"
+    ]
+  },
+  "verify": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "m-verify",
+      "m-verify-eva"
+    ]
+  },
+  "alone": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "m-none",
+      "m-last"
+    ]
+  },
+  "lever": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "m-lever"
+    ]
+  },
+  "tile-security": {
+    "dx": 160,
+    "dy": 44,
+    "width": 140,
+    "seen": [
+      "m-kybd-tile"
+    ]
+  },
+  "dlg-password+out": {
+    "dx": 6,
+    "dy": 3,
+    "width": 290,
+    "seen": [
+      "m-kybd-pw"
+    ]
+  },
+  "login": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "l-alex",
+      "l-alex-kb",
+      "l-ophelia",
+      "l-ophelia-kb",
+      "l-noah",
+      "l-noah-kb",
+      "l-eva",
+      "l-eva-kb",
+      "l-lily",
+      "l-lily-kb"
+    ]
+  },
+  "login+kb": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "l-alex-kb",
+      "l-ophelia-kb",
+      "l-noah-kb",
+      "l-eva",
+      "l-lily-kb",
+      "l-eva-kb"
+    ]
+  },
+  "desk": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "a-desk",
+      "o-desk-hide",
+      "o-desk",
+      "n-desk",
+      "e-desk"
+    ]
+  },
+  "dlg-doc-comm-log": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "a-desk",
+      "a-comm"
+    ]
+  },
+  "dlg-password": {
+    "dx": 11,
+    "dy": -41,
+    "seen": [
+      "a-pw-kb",
+      "a-comm",
+      "a-pw"
+    ]
+  },
+  "report": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "o-report-kb",
+      "o-report-sgmt-kb",
+      "o-report-hide",
+      "o-report-hide-kb",
+      "o-report",
+      "o-desk",
+      "o-report-sgmt"
+    ]
+  },
+  "dlg-transmit": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "e-transmit-kb",
+      "e-transmit"
+    ]
+  },
+  "dlg-password+kb": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "a-pw"
+    ]
+  },
+  "dlg-password+kb+out": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "a-pw",
+      "a-pw-kb"
+    ]
+  },
+  "report+kb": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "o-report-hide-kb",
+      "o-report-kb",
+      "o-report-sgmt-kb",
+      "o-report-sgmt"
+    ]
+  },
+  "dlg-cube-program": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "n-cube"
+    ]
+  },
+  "dlg-transmit+kb": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "e-transmit"
+    ]
+  },
+  "dlg-transmit+out": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "e-transmit",
+      "e-transmit-kb"
+    ]
+  },
+  "dlg-transmit+kb+out": {
+    "dx": 0,
+    "dy": 0,
+    "seen": [
+      "e-transmit-kb"
+    ]
+  }
+}

@@ -1,0 +1,864 @@
+{
+ "alex:comm2-opened": {
+  "dialogue": "dlg.alex-comm2",
+  "room": "alex",
+  "doc": "comm",
+  "section": null,
+  "lines": [
+   {
+    "files": [
+     "dialogue/cast/eva/10-14.mp3"
+    ],
+    "ms": 1600,
+    "para": "c2-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-15.mp3"
+    ],
+    "ms": 2125,
+    "para": "c2-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-16.mp3"
+    ],
+    "ms": 2885,
+    "para": "c2-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-17.mp3"
+    ],
+    "ms": 2125,
+    "para": "c2-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-18.mp3"
+    ],
+    "ms": 1600,
+    "para": "c2-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-19.mp3"
+    ],
+    "ms": 3075,
+    "para": "c2-2"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_10-21.wav"
+    ],
+    "ms": 2030,
+    "para": "c2-3"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-22.mp3"
+    ],
+    "ms": 1840,
+    "para": "c2-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-23.mp3"
+    ],
+    "ms": 4785,
+    "para": "c2-4"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_10-24.wav"
+    ],
+    "ms": 2125,
+    "para": "c2-5"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_10-25.wav"
+    ],
+    "ms": 3265,
+    "para": "c2-6"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-26.mp3"
+    ],
+    "ms": 1600,
+    "para": "c2-7"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-27.mp3"
+    ],
+    "ms": 4025,
+    "para": "c2-7"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_10-28.wav"
+    ],
+    "ms": 1935,
+    "para": "c2-8"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_10-29.wav"
+    ],
+    "ms": 1840,
+    "para": "c2-8"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-30.mp3"
+    ],
+    "ms": 1745,
+    "para": "c2-9"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-31.mp3"
+    ],
+    "ms": 2220,
+    "para": "c2-9"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_10-32.wav"
+    ],
+    "ms": 3740,
+    "para": "c2-10"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_10-33.wav"
+    ],
+    "ms": 2315,
+    "para": "c2-10"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-34.mp3"
+    ],
+    "ms": 1600,
+    "para": "c2-11"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_10-35.wav"
+    ],
+    "ms": 2030,
+    "para": "c2-12"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_10-36.wav"
+    ],
+    "ms": 2790,
+    "para": "c2-12"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-37.mp3"
+    ],
+    "ms": 1600,
+    "para": "c2-13"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_10-38.wav"
+    ],
+    "ms": 1600,
+    "para": "c2-14"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-39.mp3"
+    ],
+    "ms": 1600,
+    "para": "c2-15"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-40.mp3"
+    ],
+    "ms": 2125,
+    "para": "c2-16"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-41.mp3"
+    ],
+    "ms": 2410,
+    "para": "c2-17"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-42.mp3"
+    ],
+    "ms": 2030,
+    "para": "c2-17"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/10-43.mp3"
+    ],
+    "ms": 1600,
+    "para": "c2-18"
+   }
+  ]
+ },
+ "alex:play-comm1": {
+  "dialogue": "dlg.alex-comm1",
+  "room": "alex",
+  "doc": "comm",
+  "section": null,
+  "lines": [
+   {
+    "files": [
+     "dialogue/cast/alex/2-02.mp3"
+    ],
+    "ms": 2125,
+    "para": "c1-1"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_2-03.wav"
+    ],
+    "ms": 1600,
+    "para": "c1-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-04.mp3"
+    ],
+    "ms": 2505,
+    "para": "c1-3"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-05.mp3"
+    ],
+    "ms": 4975,
+    "para": "c1-3"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-06.mp3"
+    ],
+    "ms": 2315,
+    "para": "c1-3"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_2-07.wav"
+    ],
+    "ms": 1600,
+    "para": "c1-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-08.mp3"
+    ],
+    "ms": 1600,
+    "para": "c1-5"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-09.mp3"
+    ],
+    "ms": 5545,
+    "para": "c1-5"
+   },
+   {
+    "files": [],
+    "ms": 3000,
+    "para": "c1-5"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-10.mp3"
+    ],
+    "ms": 1600,
+    "para": "c1-7"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_2-11.wav"
+    ],
+    "ms": 1840,
+    "para": "c1-8"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-12.mp3"
+    ],
+    "ms": 2410,
+    "para": "c1-9"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-13.mp3"
+    ],
+    "ms": 3075,
+    "para": "c1-9"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-14.mp3"
+    ],
+    "ms": 2600,
+    "para": "c1-9"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_2-15.wav"
+    ],
+    "ms": 2695,
+    "para": "c1-10"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-16.mp3"
+    ],
+    "ms": 1745,
+    "para": "c1-11"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-17.mp3"
+    ],
+    "ms": 1600,
+    "para": "c1-11"
+   },
+   {
+    "files": [
+     "dialogue/omega/OMG_2-18.wav"
+    ],
+    "ms": 1600,
+    "para": "c1-12"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-19.mp3"
+    ],
+    "ms": 2505,
+    "para": "c1-13"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-20.mp3"
+    ],
+    "ms": 1650,
+    "para": "c1-13"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-21.mp3"
+    ],
+    "ms": 1600,
+    "para": "c1-14"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-22.mp3"
+    ],
+    "ms": 3170,
+    "para": "c1-15"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-23.mp3"
+    ],
+    "ms": 3170,
+    "para": "c1-16"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-24.mp3"
+    ],
+    "ms": 2125,
+    "para": "c1-17"
+   },
+   {
+    "files": [
+     "dialogue/cast/alex/2-25.mp3"
+    ],
+    "ms": 4785,
+    "para": "c1-18"
+   },
+   {
+    "files": [],
+    "ms": 1800,
+    "para": "c1-19"
+   }
+  ]
+ },
+ "eva:play-memo": {
+  "dialogue": "dlg.eva-memo",
+  "room": "eva",
+  "doc": "memo",
+  "section": null,
+  "lines": [
+   {
+    "files": [
+     "dialogue/cast/eva/6-02.mp3"
+    ],
+    "ms": 2790,
+    "para": "em-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-03.mp3"
+    ],
+    "ms": 2410,
+    "para": "em-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-05.mp3"
+    ],
+    "ms": 4310,
+    "para": "em-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-06.mp3"
+    ],
+    "ms": 4975,
+    "para": "em-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-07.mp3"
+    ],
+    "ms": 2790,
+    "para": "em-3"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-08.mp3"
+    ],
+    "ms": 1935,
+    "para": "em-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-09.mp3"
+    ],
+    "ms": 4500,
+    "para": "em-5"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-10.mp3"
+    ],
+    "ms": 3835,
+    "para": "em-6"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-11.mp3"
+    ],
+    "ms": 4785,
+    "para": "em-6"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-12.mp3"
+    ],
+    "ms": 2790,
+    "para": "em-6"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-13.mp3"
+    ],
+    "ms": 2600,
+    "para": "em-7"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-14.mp3"
+    ],
+    "ms": 3930,
+    "para": "em-7"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-15.mp3"
+    ],
+    "ms": 3550,
+    "para": "em-8"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-16.mp3"
+    ],
+    "ms": 4215,
+    "para": "em-8"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/6-17.mp3"
+    ],
+    "ms": 5450,
+    "para": "em-9"
+   }
+  ]
+ },
+ "noah:play-memo": {
+  "dialogue": "dlg.noah-memo",
+  "room": "noah",
+  "doc": "memo",
+  "section": null,
+  "lines": [
+   {
+    "files": [
+     "dialogue/cast/noah/4-02.mp3"
+    ],
+    "ms": 3835,
+    "para": "nm-1"
+   }
+  ]
+ },
+ "noah:play-memo-early": {
+  "dialogue": "dlg.noah-early",
+  "room": "noah",
+  "doc": "memo",
+  "section": null,
+  "lines": [
+   {
+    "files": [
+     "dialogue/cast/noah/4-03.mp3"
+    ],
+    "ms": 4785,
+    "para": "nm-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/4-04.mp3"
+    ],
+    "ms": 2125,
+    "para": "nm-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/4-05.mp3"
+    ],
+    "ms": 1600,
+    "para": "nm-3"
+   },
+   {
+    "files": [],
+    "ms": 4500,
+    "para": "nm-3"
+   }
+  ]
+ },
+ "ophelia:play-hidden": {
+  "dialogue": "dlg.noah-hidden",
+  "room": "ophelia",
+  "doc": "report",
+  "section": "noah-hidden",
+  "lines": [
+   {
+    "files": [
+     "dialogue/cast/noah/5-01.mp3"
+    ],
+    "ms": 2980,
+    "para": "nh-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-02.mp3"
+    ],
+    "ms": 2600,
+    "para": "nh-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-03.mp3"
+    ],
+    "ms": 3075,
+    "para": "nh-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-04.mp3"
+    ],
+    "ms": 1840,
+    "para": "nh-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-05.mp3"
+    ],
+    "ms": 3265,
+    "para": "nh-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-06.mp3"
+    ],
+    "ms": 3645,
+    "para": "nh-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-07.mp3"
+    ],
+    "ms": 2695,
+    "para": "nh-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-08.mp3"
+    ],
+    "ms": 2695,
+    "para": "nh-3"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-09.mp3"
+    ],
+    "ms": 4215,
+    "para": "nh-3"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-10.mp3"
+    ],
+    "ms": 3075,
+    "para": "nh-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-11.mp3"
+    ],
+    "ms": 2600,
+    "para": "nh-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-12.mp3"
+    ],
+    "ms": 4880,
+    "para": "nh-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-13.mp3"
+    ],
+    "ms": 3645,
+    "para": "nh-5"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-14.mp3"
+    ],
+    "ms": 3075,
+    "para": "nh-5"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-15.mp3"
+    ],
+    "ms": 3550,
+    "para": "nh-6"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-16.mp3"
+    ],
+    "ms": 3550,
+    "para": "nh-6"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-17.mp3"
+    ],
+    "ms": 2505,
+    "para": "nh-7"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-18.mp3"
+    ],
+    "ms": 2125,
+    "para": "nh-8"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/5-19.mp3"
+    ],
+    "ms": 4120,
+    "para": "nh-9"
+   }
+  ]
+ },
+ "lily:play-last-record": {
+  "dialogue": "dlg.last-record",
+  "room": "lily",
+  "doc": "last-record",
+  "section": null,
+  "lines": [
+   {
+    "files": [
+     "dialogue/cast/eva/7-03.mp3"
+    ],
+    "ms": 1600,
+    "para": "lr-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-04.mp3"
+    ],
+    "ms": 3835,
+    "para": "lr-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-05.mp3"
+    ],
+    "ms": 4595,
+    "para": "lr-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-06.mp3"
+    ],
+    "ms": 4215,
+    "para": "lr-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-07.mp3"
+    ],
+    "ms": 4690,
+    "para": "lr-1"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-08.mp3"
+    ],
+    "ms": 6115,
+    "para": "lr-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-09.mp3"
+    ],
+    "ms": 5165,
+    "para": "lr-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-10.mp3"
+    ],
+    "ms": 5735,
+    "para": "lr-2"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-11.mp3"
+    ],
+    "ms": 3740,
+    "para": "lr-3"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-12.mp3"
+    ],
+    "ms": 3170,
+    "para": "lr-3"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-13.mp3"
+    ],
+    "ms": 6210,
+    "para": "lr-3"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-14.mp3"
+    ],
+    "ms": 4310,
+    "para": "lr-3"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-15.mp3"
+    ],
+    "ms": 2695,
+    "para": "lr-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-16.mp3"
+    ],
+    "ms": 2125,
+    "para": "lr-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-17.mp3"
+    ],
+    "ms": 2315,
+    "para": "lr-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/noah/7-18.mp3"
+    ],
+    "ms": 2600,
+    "para": "lr-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-19.mp3"
+    ],
+    "ms": 1650,
+    "para": "lr-4"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-20.mp3"
+    ],
+    "ms": 2980,
+    "para": "lr-5"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-21.mp3"
+    ],
+    "ms": 3170,
+    "para": "lr-5"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-22.mp3"
+    ],
+    "ms": 2315,
+    "para": "lr-5"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-23.mp3"
+    ],
+    "ms": 2315,
+    "para": "lr-5"
+   },
+   {
+    "files": [
+     "dialogue/cast/eva/7-24.mp3"
+    ],
+    "ms": 2315,
+    "para": "lr-5"
+   }
+  ]
+ }
+}

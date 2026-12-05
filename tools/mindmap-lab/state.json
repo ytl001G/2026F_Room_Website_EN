@@ -1,0 +1,176 @@
+{
+ "version": 1,
+ "page": {
+  "printW": 408,
+  "ruler": false
+ },
+ "filmSize": {
+  "w": 143,
+  "h": 87
+ },
+ "look": {
+  "mode": "film",
+  "opacity": 0.9
+ },
+ "ops": [
+  {
+   "id": 1,
+   "type": "text",
+   "text": "글자",
+   "x": 474.2315527568729,
+   "y": 8.286161879895541,
+   "size": 53.029411764705884,
+   "rot": 0,
+   "font": "Nanum Pen Script",
+   "color": "#111111"
+  },
+  {
+   "id": 2,
+   "type": "text",
+   "text": "글자",
+   "x": 852.3049516203347,
+   "y": 298.233816618031,
+   "size": 53.029411764705884,
+   "rot": 0,
+   "font": "Nanum Pen Script",
+   "color": "#111111"
+  },
+  {
+   "id": 6,
+   "type": "text",
+   "text": "글자",
+   "x": 1747.3528243442574,
+   "y": 1061.524364134823,
+   "size": 53.029411764705884,
+   "rot": 0,
+   "font": "Nanum Pen Script",
+   "color": "#111111"
+  },
+  {
+   "id": 7,
+   "type": "text",
+   "text": "글자",
+   "x": 1654.258390339116,
+   "y": 865.00799124765,
+   "size": 53.029411764705884,
+   "rot": 0,
+   "font": "Nanum Pen Script",
+   "color": "#111111"
+  },
+  {
+   "id": 8,
+   "type": "text",
+   "text": "글자",
+   "x": 2752.4653722861603,
+   "y": 970.5654863897826,
+   "size": 53.029411764705884,
+   "rot": 0,
+   "font": "Nanum Pen Script",
+   "color": "#111111"
+  }
+ ],
+ "films": {
+  "obsid": {
+   "on": true,
+   "x": 150.79174934725842,
+   "y": 43.699112271540486,
+   "rot": 0,
+   "flip": false,
+   "locked": false,
+   "placed": true
+  },
+  "voluta": {
+   "on": false,
+   "x": 210,
+   "y": 148.5,
+   "rot": 0,
+   "flip": false,
+   "locked": false
+  },
+  "lucia": {
+   "on": false,
+   "x": 210,
+   "y": 148.5,
+   "rot": 0,
+   "flip": false,
+   "locked": false
+  },
+  "thalass": {
+   "on": false,
+   "x": 210,
+   "y": 148.5,
+   "rot": 0,
+   "flip": false,
+   "locked": false
+  },
+  "nivis": {
+   "on": true,
+   "x": 258.3839686684073,
+   "y": 195.10120104438639,
+   "rot": 130.5,
+   "flip": false,
+   "locked": false,
+   "placed": true
+  },
+  "celest": {
+   "on": true,
+   "x": 361.68292428198436,
+   "y": 70.49446475195823,
+   "rot": -61.10000000000002,
+   "flip": false,
+   "locked": false,
+   "placed": true
+  },
+  "igna": {
+   "on": false,
+   "x": 210,
+   "y": 148.5,
+   "rot": 0,
+   "flip": false,
+   "locked": false
+  },
+  "aetra": {
+   "on": true,
+   "x": 213.82480417754567,
+   "y": 210.49028720626637,
+   "rot": -107.80000000000001,
+   "flip": false,
+   "locked": false,
+   "placed": true
+  }
+ },
+ "sheets": {
+  "1": {
+   "joined": false,
+   "x": 210,
+   "y": 148.5,
+   "rot": 0,
+   "flip": false
+  },
+  "2": {
+   "joined": false,
+   "x": 210,
+   "y": 148.5,
+   "rot": 0,
+   "flip": false
+  }
+ },
+ "order": [
+  "voluta",
+  "lucia",
+  "thalass",
+  "igna",
+  "obsid",
+  "celest",
+  "aetra",
+  "nivis"
+ ],
+ "tool": {
+  "penMm": 0.8,
+  "eraseMm": 4,
+  "color": "#111111",
+  "font": "Nanum Pen Script",
+  "textMm": 9
+ },
+ "nextId": 9
+}

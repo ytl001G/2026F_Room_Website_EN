@@ -1,0 +1,72 @@
+/* All geometry lives in preserve-3d containers. Never flatten them with opacity/filter. */
+.tablet-dialog[data-kind='cube-program'] { width: 720px; }
+.tablet-dialog[data-kind='cube-program'] .mn-dialog__body { padding: 0; overflow: visible; }
+.cube-program { position: relative; padding: 8px 24px 20px; outline: none; background: radial-gradient(ellipse at 50% 42%, color-mix(in oklab, var(--c-noah) 9%, #101013), transparent 78%); }
+.cube-scene { position: relative; height: 360px; perspective: 950px; perspective-origin: 50% 45%; }
+.cube-camera, .cube-orbit, .cube-layer, .cube-cubie { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
+.cube-camera { left: 50%; top: 48%; transform: rotateX(-24deg) rotateY(-32deg); }
+.cube-orbit { animation: cube-orbit 32s linear infinite; }
+.cube-layer[data-turning='true'] { animation: cube-layer-turn 260ms cubic-bezier(.32, .02, .22, 1) both; }
+.cube-face { position: absolute; left: -33px; top: -33px; width: 66px; height: 66px; border: 1px solid #3a3d40; border-radius: 7px; background: #17191b; backface-visibility: hidden; }
+.cube-sticker { position: absolute; inset: 5px; border-radius: 4px; background: var(--sticker); box-shadow: inset 0 1px 2px #ffffff75, inset 0 -2px 3px #00000030; border: 1px solid #00000028; }
+.cube-sticker::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(135deg, #ffffff17, transparent 45%, #00000016); }
+.cube-ground { position: absolute; width: 250px; height: 34px; left: calc(50% - 125px); bottom: 12px; border-radius: 50%; background: radial-gradient(ellipse, color-mix(in oklab, var(--c-noah) 18%, transparent), transparent 72%); }
+.cube-progress { display: flex; justify-content: center; align-items: center; gap: 18px; height: 32px; }
+.cube-progress__dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--rt-line); background: transparent; transition: background .12s, box-shadow .12s; }
+.cube-progress__dot[data-filled='true'] { background: var(--c-noah); border-color: var(--c-noah); box-shadow: 0 0 10px color-mix(in oklab, var(--c-noah) 60%, transparent); }
+.cube-program[data-phase='wrong'] .cube-progress__dot { border-color: var(--np-error); }
+.cube-program[data-phase='complete'] .cube-progress__dot { box-shadow: 0 0 14px color-mix(in oklab, var(--c-noah) 80%, transparent); }
+.cube-status { min-height: 24px; margin: 10px 0 0; text-align: center; color: var(--rt-text-dim); font: 14px/24px var(--np-font); }
+@keyframes cube-orbit { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes cube-layer-turn { from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); } to { transform: var(--cube-turn); } }
+
+/* 큐브를 누르면(data-keys) 창이 넓어지며 큐브가 왼쪽으로 비켜나고, 오른쪽에 영문자 키보드가 나온다(2026-11-12). */
+.tablet-dialog[data-kind='cube-program'] { transition: width 340ms cubic-bezier(.2, .8, .2, 1); }
+.tablet-dialog[data-kind='cube-program']:has(.cube-program[data-keys]) { width: 1180px; }
+.cube-program { display: flex; align-items: center; }
+.cube-main { flex: 1 1 auto; min-width: 0; }
+.cube-keys { flex: none; width: 0; overflow: hidden; opacity: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  transition: width 340ms cubic-bezier(.2, .8, .2, 1), opacity 240ms ease 80ms; }
+.cube-program[data-keys] .cube-keys { width: 452px; opacity: 1; }
+.cube-keys__row { display: flex; gap: 6px; justify-content: center; }
+.cube-keys .cube-key { width: 40px; height: 54px; font-size: 20px; border-color: color-mix(in oklab, var(--c-noah) 40%, transparent); background: color-mix(in oklab, var(--c-noah) 8%, transparent); }
+.cube-keys .cube-key:active:not(:disabled) { background: color-mix(in oklab, var(--c-noah) 28%, transparent); }
+.cube-keys .cube-key:disabled { opacity: 0.45; }
+
+/* 2026-11-12 미리보기: 키보드는 창 밖 화면 오른쪽, 창은 왼쪽으로. 둘 다 크게. */
+.tablet-dialog[data-kind='cube-program'] { width: 760px; transition: width 340ms cubic-bezier(.2, .8, .2, 1), transform 340ms cubic-bezier(.2, .8, .2, 1); }
+.tablet-dialog[data-kind='cube-program']:has(.cube-program[data-keys]) { width: 600px; }
+/* 창(600)+사이(24)+키보드(약 565)를 화면 가운데에 한 묶음으로 둔다: 창 중심은 -294.5px, 키보드는 가운데 +29.5px에서 시작. 화면이 좁으면(--cube-fit < 1) 한 묶음이 같이 줄어든다. */
+.cube-key-scope[data-keys] .tablet-dialog[data-kind='cube-program'] { transform: translateX(calc(-294.5px * var(--cube-fit, 1))) scale(var(--cube-fit, 1)); }
+.cube-scene { height: 440px; }
+.cube-camera { scale: 1.22; }
+.cube-key-scope .cube-keys {
+  position: absolute; z-index: 30; left: calc(50% + 29.5px * var(--cube-fit, 1)); top: 50%; transform-origin: left center; transform: translate(24px, -50%) scale(var(--cube-fit, 1));
+  width: auto; padding: 22px 20px; gap: 10px; overflow: visible;
+  border: 1px solid color-mix(in oklab, var(--c-noah) 35%, transparent); border-radius: 14px;
+  background: color-mix(in oklab, var(--c-noah) 6%, #0d0d10);
+  opacity: 0; pointer-events: none; transition: opacity 240ms ease 120ms, transform 340ms cubic-bezier(.2, .8, .2, 1);
+}
+.cube-key-scope[data-keys] .cube-keys { width: auto; opacity: 1; pointer-events: auto; transform: translate(0, -50%) scale(var(--cube-fit, 1)); }
+.cube-keys__row { gap: 7px; }
+.cube-keys .cube-key { width: 46px; height: 64px; font-size: 24px; }
+/* 힌트 배지: 창 안이 아니라 화면 오른쪽 아래 구석(키보드가 열리기 전후 모두). 창 안 배지는 숨긴다. */
+.tablet-dialog[data-kind='cube-program'] .hint-slot { display: none; }
+.cube-key-scope > .hint-slot.cube-hint { position: absolute; z-index: 30; right: 24px; bottom: 24px; top: auto; left: auto; width: 240px; }
+
+/* 2026-11-12 미리보기: 사이버네틱 큐브 — 각진(모서리 깎은) 칸, 어두운 인물색 바탕 + 가는 밝은 테두리, 광택 없음. */
+.cube-face { border-radius: 0; border: 1px solid #23272b; background: #07080a; box-shadow: inset 0 0 0 1px #000; }
+.cube-sticker {
+  --cut: 9px;
+  inset: 4px; border: 0; border-radius: 0; box-shadow: none;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background: color-mix(in oklab, var(--sticker) 78%, #000);
+}
+.cube-sticker::after {
+  --cut2: 8.4px;
+  inset: 1.6px; border-radius: 0;
+  clip-path: polygon(var(--cut2) 0, 100% 0, 100% calc(100% - var(--cut2)), calc(100% - var(--cut2)) 100%, 0 100%, 0 var(--cut2));
+  background: linear-gradient(160deg, color-mix(in oklab, var(--sticker) 40%, #050608), color-mix(in oklab, var(--sticker) 22%, #050608));
+}
+/* 큐브 아래 그림자(바닥 빛) 없음 */
+.cube-ground { display: none; }

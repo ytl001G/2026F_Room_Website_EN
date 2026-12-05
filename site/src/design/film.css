@@ -1,0 +1,126 @@
+/* 릴리의 고백 영상(ConfessionFilm) — 낡은 필름으로 돌려 보는 기억: 검은 종이에 그린 파스텔 그림 위로 먼지 점이 툭툭 떴다 사라지고, 연갈색 세로 스크래치가 지나가고,
+   입자·깜박임·가장자리 그늘·살짝 흔들림. 모두 transform·opacity만 움직인다(iPad WebKit에서 가볍게). 메인 화면 위 전체(이름 치환 몽타주와 같은 층). */
+.film {
+  --film-scratch: #c9a26b;
+  position: absolute; inset: 0; z-index: 40; overflow: hidden; background: var(--np-bg); pointer-events: none;
+  animation: film-in 900ms ease-out both;
+}
+.film[data-ending] { animation: film-out var(--film-end) ease-in both; }
+@keyframes film-in { from { opacity: 0; } }
+@keyframes film-out { to { opacity: 0; } }
+
+/* 프레임 전체가 반 픽셀쯤만 떨린다(필름이 영사기 안에서 덜컹이는 것 — 눈에 거슬리지 않게 아주 약하게). */
+.film__frame { position: absolute; inset: -6px; animation: film-weave 0.6s steps(1) infinite; transition: opacity 1.4s ease; }
+.film[data-dim] .film__frame { opacity: 0.28; } /* 노아의 "이제 다 알았지?" 전 정적: 화면이 어두워진다 */
+@keyframes film-weave {
+  0% { transform: translate(0, 0); } 25% { transform: translate(-0.3px, 0.5px); } 50% { transform: translate(0.3px, -0.3px); } 75% { transform: translate(0, 0.4px); }
+}
+/* 노아의 덧칠(5번)에서만 떨림이 조금 더 크다(진폭 약 1.3배, 빈도 그대로 — 여유 6px 안에서 움직인다). */
+.film[data-scene="5"] .film__frame { animation-name: film-weave-5; }
+@keyframes film-weave-5 {
+  0% { transform: translate(0, 0); } 25% { transform: translate(-0.4px, 0.65px); } 50% { transform: translate(0.4px, -0.4px); } 75% { transform: translate(0, 0.5px); }
+}
+/* 고백 영상이 떠 있는 동안은 좌상단 비아 상징을 숨긴다(그림을 가린다). */
+[data-film] .vea-orb { display: none; }
+.film__scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: opacity; }
+/* 장면 사이 crossfade: 앞 장면은 밑에 그대로 두고 새 장면이 그 위로 서서히 떠오른다. */
+.film__stage-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* 새벽: 잠시 손을 잡고 가만히 섰다가(--recede-hold) 다섯이 손을 놓고 서로에게서 옆으로 멀어진다 — 크기는 그대로, 몸(.film__part 다섯 띠)이 저마다 --tx·--ty만큼 옮겨 가고(땅 높이를 따라 발이 붙어 있다),
+   팔(.film__part 여덟)은 제 몸과 같이 옮겨 가며 어깨를 축으로 몸 쪽으로 조금 내려오고(--rot) 살짝 준다(--len).
+   끝으로 갈수록 해에서 번지는 새벽빛(.film__haze)이 화면을 덮어 밝고 흐릿해진다. transform·opacity만 쓴다. 시간은 서버 cue(--recede-ms·--recede-hold). */
+.film__part { position: absolute; will-change: transform; }
+.film__front { position: absolute; }
+.film__haze { position: absolute; inset: 0; opacity: 0; pointer-events: none; will-change: opacity;
+  background: radial-gradient(ellipse 78% 66% at 50% 77%, rgb(255 247 230 / 0.98) 0%, rgb(255 229 192 / 0.78) 26%, rgb(255 208 170 / 0.42) 56%, rgb(255 204 178 / 0.2) 100%); }
+.film__stage--recede .film__part { animation: film-spread var(--recede-ms) cubic-bezier(0.32, 0.18, 0.4, 1) var(--recede-hold, 0ms) both; } /* 천천히 벌어지기 시작해, 끝으로 갈수록 더디게 */
+.film__stage--recede .film__haze { animation: film-haze var(--recede-ms) ease-in var(--recede-hold, 0ms) both; }
+.film__stage--done .film__haze { animation: none; opacity: var(--recede-haze); }
+@keyframes film-haze { 0%, 25% { opacity: 0; } 100% { opacity: var(--recede-haze); } }
+.film__stage--done .film__part { animation: none; transform: translate(var(--tx), var(--ty)) rotate(var(--rot, 0deg)) scaleY(var(--len, 1)); }
+@keyframes film-spread { from { transform: translate(0, 0) rotate(0deg) scaleY(1); } to { transform: translate(var(--tx), var(--ty)) rotate(var(--rot, 0deg)) scaleY(var(--len, 1)); } }
+.film__scene--in { animation: film-scene-in var(--film-fade) ease-in-out both; }
+@keyframes film-scene-in { from { opacity: 0; } }
+
+/* 필름 입자: 노이즈 한 장을 크게 깔고 몇 단계로 옮겨 다닌다. */
+.film__grain {
+  position: absolute; inset: -50%; opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .91 0 0 0 0 .96 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: film-grain 0.5s steps(1) infinite;
+}
+@keyframes film-grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-7%, 4%); } 40% { transform: translate(5%, -6%); } 60% { transform: translate(-3%, -9%); } 80% { transform: translate(8%, 3%); }
+}
+
+/* 먼지 점(점점): 점·얼룩·머리카락이 그려진 세 장이 서로 다른 박자로 한두 프레임씩 툭툭 떴다 사라지며, 뜰 때마다 자리가 바뀐다.
+   (한 장을 크게 깔고 transform만 바꾼다 — 레이어를 새로 그리지 않는다.) */
+.film__dust { position: absolute; inset: -25%; z-index: 2; background-size: 66.7% 66.7%; background-position: center; background-repeat: no-repeat; opacity: 0; }
+.film__dust--a { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720' preserveAspectRatio='none'%3E%3Cg fill='%23b9b4c4'%3E%3Ccircle cx='180' cy='140' r='2.2'/%3E%3Ccircle cx='930' cy='250' r='1.6'/%3E%3Ccircle cx='420' cy='520' r='1.9'/%3E%3Ccircle cx='640' cy='96' r='1.3'/%3E%3Ccircle cx='1150' cy='470' r='1.7'/%3E%3Ccircle cx='304' cy='384' r='1.4'/%3E%3Ccircle cx='1046' cy='604' r='2'/%3E%3C/g%3E%3C/svg%3E"); animation: film-dust-a 1.3s steps(1) infinite; }
+.film__dust--b { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720' preserveAspectRatio='none'%3E%3Cg fill='%23fff1d2'%3E%3Ccircle cx='240' cy='600' r='1.8'/%3E%3Ccircle cx='840' cy='120' r='2.2'/%3E%3Ccircle cx='1020' cy='420' r='1.5'/%3E%3Ccircle cx='520' cy='300' r='1.3'/%3E%3Ccircle cx='90' cy='330' r='1.6'/%3E%3Ccircle cx='704' cy='562' r='1.9'/%3E%3C/g%3E%3C/svg%3E"); animation: film-dust-b 1.9s steps(1) infinite; }
+.film__dust--c { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720' preserveAspectRatio='none'%3E%3Cg fill='%23d8d2e0'%3E%3Ccircle cx='980' cy='160' r='2.4'/%3E%3Ccircle cx='360' cy='230' r='1.4'/%3E%3Ccircle cx='560' cy='640' r='1.8'/%3E%3Ccircle cx='1200' cy='320' r='1.2'/%3E%3Ccircle cx='760' cy='300' r='1.6'/%3E%3Ccircle cx='210' cy='460' r='1.4'/%3E%3C/g%3E%3C/svg%3E"); animation: film-dust-c 2.7s steps(1) infinite; }
+@keyframes film-dust-a {
+  0% { opacity: 0.50; transform: translate(0, 0); } 7% { opacity: 0; } 24% { opacity: 0.47; transform: translate(-14%, 9%) rotate(180deg); } 31% { opacity: 0; }
+  52% { opacity: 0.50; transform: translate(11%, -12%) scale(-1, 1); } 58% { opacity: 0; } 77% { opacity: 0.44; transform: translate(6%, 14%) rotate(90deg); } 84% { opacity: 0; }
+}
+@keyframes film-dust-b {
+  0% { opacity: 0; } 14% { opacity: 0.44; transform: translate(9%, 6%); } 20% { opacity: 0; } 43% { opacity: 0.47; transform: translate(-12%, -8%) rotate(180deg); } 49% { opacity: 0; }
+  70% { opacity: 0.41; transform: translate(-4%, 13%) scale(1, -1); } 75% { opacity: 0; } 92% { opacity: 0.44; transform: translate(13%, -3%); } 97% { opacity: 0; }
+}
+@keyframes film-dust-c {
+  0% { opacity: 0; } 30% { opacity: 0.47; transform: translate(-8%, -10%); } 34% { opacity: 0; } 66% { opacity: 0.44; transform: translate(12%, 8%) rotate(180deg); } 71% { opacity: 0; }
+}
+
+/* 연갈색 세로 스크래치: 세 줄이 화면을 가로질러 흘러가며 가늘게 떨린다. */
+.film__scratch { position: absolute; inset: 0; z-index: 3; }
+.film__scratch::before, .film__scratch::after, .film__scratch i {
+  content: ''; position: absolute; top: -5%; bottom: -5%; left: 0; width: 2px; background: var(--film-scratch); opacity: 0;
+}
+.film__scratch::before { animation: film-scratch-a 2.6s linear infinite; }
+.film__scratch::after { width: 1.5px; animation: film-scratch-b 3.8s linear infinite; }
+.film__scratch i { width: 3px; background: color-mix(in oklab, var(--film-scratch) 70%, white); animation: film-scratch-c 5.3s linear infinite; }
+@keyframes film-scratch-a {
+  0% { transform: translateX(22vw); opacity: 0; } 6% { opacity: 0.28; } 46% { transform: translateX(31vw); opacity: 0.23; } 52% { opacity: 0; }
+  53% { transform: translateX(80vw); } 60% { opacity: 0.26; } 100% { transform: translateX(71vw); opacity: 0; }
+}
+@keyframes film-scratch-b {
+  0% { transform: translateX(63vw); opacity: 0; } 10% { opacity: 0.25; } 44% { transform: translateX(56vw); opacity: 0.20; } 48% { opacity: 0; }
+  49% { transform: translateX(10vw); } 58% { opacity: 0.23; } 100% { transform: translateX(19vw); opacity: 0; }
+}
+@keyframes film-scratch-c {
+  0%, 62% { transform: translateX(44vw); opacity: 0; } 64% { opacity: 0.30; } 70% { transform: translateX(46vw); opacity: 0.11; } 72% { opacity: 0.28; } 80% { transform: translateX(48vw); opacity: 0; }
+}
+
+/* 영사기 불빛이 고르지 않아 밝기가 잘게 깜박인다. */
+.film__flicker { position: absolute; inset: 0; z-index: 4; background: var(--np-ink); opacity: 0; animation: film-flicker 0.42s steps(1) infinite; }
+@keyframes film-flicker { 0% { opacity: 0.04; } 30% { opacity: 0; } 55% { opacity: 0.06; } 80% { opacity: 0.02; } }
+.film__vignette { position: absolute; inset: 0; z-index: 5; background: radial-gradient(ellipse at center, transparent 48%, rgb(0 0 0 / 0.7) 100%); }
+
+/* 화면 네 귀의 꺾쇠(게임 패널의 계기판 틀). */
+.film__hud { position: absolute; inset: 0; z-index: 7; width: 100%; height: 100%; fill: none; stroke: var(--np-line); stroke-width: 2; }
+.film__hud path { vector-effect: non-scaling-stroke; }
+
+/* 14-28이 시작할 때: 노아의 간섭 — 초록 지지직이 화면 전체를 덮었다 걷힌다. */
+.film__static {
+  position: absolute; inset: -20%; z-index: 8;
+  background-image:
+    repeating-linear-gradient(0deg, rgb(98 249 143 / 0.28) 0 2px, transparent 2px 5px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .98 0 0 0 0 .45 0 0 0 1.8 -.5'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-color: rgb(6 30 14 / 0.6);
+  animation: film-static 1.4s steps(1) both, film-static-jitter 0.12s steps(1) 12;
+}
+@keyframes film-static { 0% { opacity: 1; } 55% { opacity: 0.85; } 70% { opacity: 0.4; } 82% { opacity: 0.7; } 100% { opacity: 0; } }
+@keyframes film-static-jitter { 0% { transform: translate(0, 0); } 33% { transform: translate(-4%, 3%); } 66% { transform: translate(3%, -5%); } }
+
+/* 움직임 줄이기 설정이어도 끄지 않는다 — 먼지·스크래치·깜박임이 이 연출의 내용이다(행사장 기기 설정에 따라 효과가 사라지지 않게). */
+
+
+/* 엔딩 자막(EndingSubtitle, 메인): 줄이 끝나면 글을 남긴 채 서서히 사라지고, 다음 줄은 서서히 나타난다. 고백 영상·엔딩 화면 위에 뜬다. */
+.end-sub {
+  /* 화면 틀(StageFrame — 높이 720, 폭 960~1560) 안에서 그린다: fixed는 크기를 맞추는 틀 기준이라 폭도 틀의 %로 잡는다(tools/subtitle-lab이 같은 값으로 줄바꿈을 잰다). */
+  position: fixed; left: 50%; bottom: 5%; z-index: 60; width: max-content; max-width: 88%; transform: translateX(-50%);
+  padding: 10px 22px; border-radius: 10px; background: rgb(0 0 0 / 0.62);
+  font: 400 26px/1.45 var(--font-cyber-ko); color: #fff; text-align: center; /* 한글·영문 모두 Orbit */ word-break: keep-all; pointer-events: none;
+  opacity: 0; transition: opacity 0.8s ease;
+}
+.end-sub[data-visible] { opacity: 1; transition-duration: 0.35s; }
+.end-sub__line { margin: 0; animation: end-sub-in 0.45s ease both; }
+@keyframes end-sub-in { from { opacity: 0; } to { opacity: 1; } }

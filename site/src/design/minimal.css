@@ -1,0 +1,322 @@
+/* 최소 디자인 — 따로 그린 화면이 없는 컴포넌트용.
+   로그인 화면과 같은 검정 바탕 + 인물색(--rt-*) 가는 선·글자(2026-11-12). */
+.mn-screen {
+  position: relative;
+  width: var(--np-screen-w);
+  height: var(--np-screen-h);
+  overflow: hidden;
+  box-sizing: border-box;
+  background: var(--rt-bg);
+  color: var(--rt-text);
+  font-family: var(--np-font);
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.mn-screen--black { background: #000; color: var(--rt-text); }
+.mn-standby-indicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border: 2px solid #b9c8ce;
+  border-top-color: transparent;
+  border-radius: 50%;
+  color: #b9c8ce;
+  box-shadow: 0 3px 22px rgb(185 200 206 / 13%);
+  animation: mn-standby-breathe 1.3s ease-in-out infinite alternate; /* 밝아졌다 어두워졌다(한 번 오가는 데 2.6초, 2026-11-16) */
+}
+.mn-standby-indicator::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 2px;
+  height: 17px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+@keyframes mn-standby-breathe {
+  from { opacity: 0.22; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .mn-standby-indicator { animation: none; opacity: 0.9; } }
+.mn-title { font-size: 28px; font-weight: 600; margin: 0; color: var(--rt-on); letter-spacing: 0.04em; }
+.mn-text { font-size: 18px; margin: 0; white-space: pre-line; }
+.mn-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.mn-input {
+  border: 1px solid var(--rt-hud);
+  background: transparent;
+  color: var(--rt-on);
+  font: inherit;
+  font-size: 18px;
+  padding: 8px 12px;
+  min-width: 280px;
+}
+.mn-btn {
+  border: 1px solid var(--rt-hud);
+  background: var(--rt-wash);
+  color: var(--rt-on);
+  font: inherit;
+  font-size: 16px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.mn-btn:hover:not(:disabled) { background: var(--rt-on); color: var(--rt-bezel); }
+.mn-btn:disabled { color: var(--rt-line); border-color: var(--rt-faint); cursor: default; background: transparent; }
+.mn-box { border: 1px solid var(--rt-line); padding: 12px 16px; }
+.mn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mn-list li { display: flex; gap: 12px; align-items: center; }
+.mn-list button { flex: 1; text-align: left; display: flex; gap: 12px; align-items: center; }
+
+/* 아이콘: 정사각형 + 텍스트 */
+.mn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rt-line);
+  background: var(--rt-wash);
+  color: var(--rt-on);
+  font-size: 12px;
+  flex: none;
+}
+
+/* 색 단서 칸 */
+.mn-swatch { width: 48px; height: 48px; border: 1px solid var(--rt-line); }
+
+/* 다이얼로그 */
+.mn-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 4, 6, 0.55);
+  z-index: 20;
+  /* 문서·창이 열려 있으면 뒤 화면을 확실히 흐리고 살짝 어둡게(2026-11-10 플레이테스트). 문서 창·암호창·큐브·보고서 바인더·‘뇌파 장치’가 같은 값을 쓴다. */
+  -webkit-backdrop-filter: var(--overlay-blur);
+  backdrop-filter: var(--overlay-blur);
+}
+.mn-dialog {
+  background: radial-gradient(ellipse at 50% 30%, var(--rt-wash), transparent 75%), var(--rt-bg);
+  color: var(--rt-text);
+  border: 1px solid var(--rt-line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 5px var(--rt-bezel), inset 0 0 0 6px var(--rt-faint), 0 24px 60px -12px rgba(0, 0, 0, 0.7);
+  min-width: 480px;
+  max-width: 900px;
+  max-height: 600px;
+  display: flex;
+  flex-direction: column;
+}
+.mn-dialog__head { display: flex; align-items: center; gap: 12px; padding: 18px 22px 12px; border-bottom: 1px solid var(--rt-faint); }
+.mn-dialog__title { font-size: 18px; font-weight: 600; margin: 0; flex: 1; color: var(--rt-on); letter-spacing: 0.06em; }
+.mn-dialog__body { padding: 18px 22px; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.mn-dialog__foot { padding: 12px 22px 18px; border-top: 1px solid var(--rt-faint); display: flex; gap: 8px; justify-content: flex-end; }
+
+
+/* 안전 모드 현황판 */
+.mn-panel { border: 1px solid var(--rt-line); background: var(--rt-panel); color: var(--rt-text); padding: 12px 16px; }
+.mn-panel h3 { margin: 0 0 8px; font-size: 18px; }
+.mn-panel ul { list-style: none; margin: 0; padding: 0; }
+.mn-panel li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.mn-panel li[data-current='true'] { font-weight: 700; }
+.mn-panel__dot { width: 12px; height: 12px; border: 1px solid var(--rt-hud); flex: none; }
+
+/* 연출 토스트 */
+.mn-toast { position: absolute; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 30; border: 1px solid var(--rt-line); background: var(--rt-bezel); color: var(--rt-on); padding: 6px 12px; font-size: 14px; }
+
+/* 대사 재생 중(서버 ui.lock) 상호작용 차단 오버레이. 자막은 Player가 그린다. 잠긴 동안 다이얼로그 버튼은 숨긴다. */
+.mn-busy { position: absolute; inset: 0; z-index: 40; background: none; cursor: default; } /* 대사 중 누름만 막는다 — 플레이어 화면 밝기는 바꾸지 않는다(2026-11-15) */
+.mn-busy--clear { background: none; cursor: default; } /* 입장 직후 서버 잠금이 닿기 전: 누름만 막고 밝기는 그대로 */
+.game { position: relative; width: var(--np-screen-w); height: var(--np-screen-h); }
+
+/* 화면 틀(StageFrame): 뷰포트를 꽉 채우고, 논리 캔버스(높이 720·폭은 화면 비율)를 배율만큼 키워 가운데에 놓는다.
+   --np-screen-w/h는 틀 루트의 인라인 스타일이 덮어쓴다. 여백 색은 틀이 지금 화면의 배경에서 읽는다. */
+.stage-frame { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; background: #000; }
+.stage-frame[data-fit='parent'] { position: relative; inset: auto; width: 100%; height: 100%; }
+.stage-frame__canvas { position: absolute; left: 50%; top: 50%; transform-origin: center center; }
+
+/* 디버그 모드: 구석 배지 + 테스트 버튼 줄(플레이 화면에는 없다) */
+.mn-debug-badge { position: absolute; right: 8px; top: 8px; z-index: 70; padding: 2px 8px; border-radius: 3px; background: var(--np-error); color: #1a0806;
+  font: 700 12px/16px var(--np-font-mono); letter-spacing: 0.12em; opacity: 0.85; pointer-events: none; }
+.mn-debug { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border: 1px dashed var(--np-error); }
+.mn-debug::before { content: 'DEBUG'; font: 700 11px/1 var(--np-font-mono); letter-spacing: 0.1em; color: var(--np-error); }
+.mn-debug .mn-btn { font-size: 14px; padding: 5px 10px; }
+
+/* 암호 입력: 오답이면 빨간 테두리 + 흔들림, 정답이면 초록으로 바뀌며 자물쇠가 풀린다(CSS만). 같은 오답이 이어져도 다시 흔들리도록 이름이 둘이다. */
+.mn-pw[data-status='wrong'] .mn-input { border-color: var(--np-error) !important; box-shadow: 0 0 0 1px var(--np-error); }
+.mn-pw[data-status='wrong'][data-shake='a'] .mn-pw__fields { animation: mn-shake-a 360ms ease-in-out; }
+.mn-pw[data-status='wrong'][data-shake='b'] .mn-pw__fields { animation: mn-shake-b 360ms ease-in-out; }
+.mn-pw[data-status='ok'] .mn-input { border-color: var(--np-ok) !important; box-shadow: 0 0 0 1px var(--np-ok); background: color-mix(in srgb, var(--np-ok) 14%, transparent); }
+.mn-pw__ok { display: inline-flex; align-items: center; gap: 6px; color: var(--np-ok); font-weight: 700; animation: mn-pw-ok 420ms ease-out both; }
+.mn-pw__ok svg { width: 22px; height: 26px; overflow: visible; }
+.mn-pw__ok path { transform-box: view-box; transform-origin: 90px 64px; animation: mn-pw-shackle 420ms ease-out both; }
+@keyframes mn-shake-a { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes mn-shake-b { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes mn-pw-ok { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes mn-pw-shackle { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+/* 보안 절차 단계 그림 자리(그림 파일이 없을 때): 눈에 띄지 않는 틀 */
+.mn-pw__image { align-self: flex-start; min-width: 220px; min-height: 120px; display: grid; place-items: center; border: 1px solid var(--rt-line); background: var(--rt-panel); color: var(--rt-text-dim); font-size: 14px; letter-spacing: 0.1em; }
+.mn-pw__image img { display: block; max-width: 520px; max-height: 260px; }
+/* 노아 이중 칸 표식: 위로 휘는 화살표 · 다섯 색 띠 */
+.mn-pw__mark { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; font-size: 20px; line-height: 1; color: var(--rt-text-dim); }
+.mn-pw__rainbow { display: inline-block; width: 44px; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--c-alex) 0 20%, var(--c-lily) 20% 40%, var(--c-ophelia) 40% 60%, var(--c-noah) 60% 80%, var(--c-eva) 80% 100%); }
+
+/* 레버 연결 상태 칩 */
+.mn-lever__link { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* 레버 화면(2026-11-14): 왼쪽 레버 그림 · 오른쪽 안내(메인 컴퓨터 글꼴). */
+.mm-lever { display: flex; flex-direction: row; align-items: center; justify-content: center; padding: 40px 72px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.mm-lever__panel { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.mm-lever__eyebrow { margin: 0; font: 600 14px/1 var(--font-cyber); letter-spacing: 0.32em; color: var(--rt-text-dim); }
+.mm-lever__title { margin: 0; font: 700 48px/1.15 var(--font-cyber-ko); letter-spacing: 0.04em; color: var(--rt-on); }
+/* 엔딩 레버 제목 『행성·탈출』의 「탈출」 ↔ 「노아의 방주」(2026-11-16): 너비는 「탈출」이 잡고(제목은 『행성·탈출』 기준 가운데) 「노아의 방주」는 같은 왼쪽에서 겹쳐 오른쪽으로 넘친다 — 줄이 흔들리지 않는다.
+   짧게 바꿔 보이고, 노아가 말하는 동안은 「노아의 방주」 고정. 번짐 없음. */
+.lever-ark { display: inline; }
+.lever-ark > span { white-space: nowrap; display: inline-block; }
+.lever-ark__ark { display: none !important; color: var(--c-noah); }
+/* 노아가 말하는 동안(data-noah)은 내내 「노아의 방주」(2026-11-16). 그 밖의 엔딩부에서는 가끔 잠깐(data-flash, LeverScreen useArkFlicker) 짧게 흔들리며 「노아의 방주」. 평소에는 「탈출」. */
+.lever-ark[data-noah='true'] > .lever-ark__escape,
+.lever-ark[data-flash='true'] > .lever-ark__escape { display: none; } /* 감춘 쪽은 뺀다 — font-size 0이면 글자 간격(letter-spacing)이 남아 빈칸이 생겼다(영문 줄) */
+.lever-ark[data-noah='true'] > .lever-ark__ark,
+.lever-ark[data-flash='true'] > .lever-ark__ark { display: inline-block !important; }
+.lever-ark:is([data-flash='true'], [data-noah='true']) > .lever-ark__ark { animation: lever-ark-jitter 90ms steps(2) infinite; } /* 노아가 말하는 동안도 떨린다(2026-11-16) */
+/* 엔딩 설계도 레버 줄 끝 절(DocumentDialog ArkClause, 2026-11-16): 지직일 때만 초록 「우주선의 전원을 꺼 버릴 거다.」 — 떨린다. */
+.ark-clause__noah { display: none; color: var(--c-noah); }
+.ark-clause[data-on] > .ark-clause__escape { display: none; }
+.ark-clause[data-on] > .ark-clause__noah { display: inline-block; animation: lever-ark-jitter 90ms steps(2) infinite; }
+@keyframes lever-ark-jitter { 0% { transform: translate(-2px, 1px) skewX(-6deg); } 50% { transform: translate(2px, -1px) skewX(4deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lever-ark[data-flash='true'] > span { animation: none; } }
+.mm-lever__state { margin: 4px 0 6px; font: 400 22px/1.55 var(--font-mono); letter-spacing: 0.02em; word-break: keep-all; }
+.mm-lever[data-stage='final'] .mm-lever__state { color: #f2f2f2; } /* 엔딩부 안내는 흰색(2026-11-16) */
+/* 지직일 때만 노아의 말투(LeverScreen NOAH_TEXT) — 노아 초록, 「노아의 방주」 글자와 같은 흔들림. */
+.mm-lever[data-stage='final'] .mm-lever__state[data-noah='true'] { color: var(--c-noah); }
+.mm-lever__eva { display: inline-block; color: var(--c-eva); animation: lever-ark-jitter 90ms steps(2) infinite; } /* 에바 차례(노아 세 번마다 한 번): 파랑, 같은 흔들림 */
+.mm-lever__state[data-noah='true'] .mm-lever__noah { display: inline-block; animation: lever-ark-jitter 90ms steps(2) infinite; } /* 노아가 말하는 동안에도 떨린다 */
+.mm-lever { position: relative; }
+/* 좌상단 작은 레버 연결 표시(2026-11-15): 점 + 짧은 글. 번짐 없음. */
+.mm-lever__conn { position: absolute; left: 28px; top: 24px; margin: 0; display: inline-flex; align-items: center; gap: 8px; font: 600 15px/1 var(--font-ui); color: var(--np-ok); }
+.mm-lever__conn[data-on='false'] { color: var(--np-error); }
+.mm-lever__dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+/* 비아 소개 뒤 예·아니오(VeaChoice): 비아 V·이름(z-index 60·80) 위, 아래쪽에. */
+/* 2026-11-15: 한 줄에 하나씩 '>예' / '>아니요' — 단말 선택지처럼 글자만(상자 없음). 고른 줄(화살표·마우스)은 진하게, 나머지는 옅게. */
+.mm-vea-choice { position: absolute; left: 0; right: 0; top: 60%; z-index: 85; display: grid; justify-content: center; justify-items: start; /* 묶음은 가운데, 줄마다 ">"는 왼쪽에 맞춘다 */ gap: 14px; }
+.mm-vea-choice__opt { display: inline-flex; gap: 16px; min-width: 200px; padding: 6px 14px; border: 0; background: none; color: var(--c-vea); opacity: 0.6; font: 700 44px/1.25 var(--font-ui); text-align: left; cursor: pointer; } /* 바로 위 비아 V와 같은 글꼴 계열 */
+.mm-vea-choice__opt[data-selected] { opacity: 1; }
+.mm-vea-choice__opt:disabled { opacity: 0.35; cursor: default; }
+/* 선택지가 떠 있는 동안 비아(물결·원·V를 담은 덮개 .fx-vea-intro, 바탕 없음)는 위로 조금 비켜 작아진다(2026-11-15 — 좌상단까지 보내는 것보다 이게 낫다, -24%는 너무 위). */
+.game:has(.mm-vea-choice) .fx-vea-intro { translate: 0 -15%; scale: 0.5; } /* 전환(모핑)은 fx.css .fx-vea-intro에 — 걷힐 때도 되돌아오며 움직인다 */
+/* 수동활성 화면 레버(LeverSlider): 오른쪽에 세로 홈 + 손잡이. */
+.mm-lever:has(.mm-lever__manual) { gap: 88px; }
+.mm-lever__manual { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-left: 88px; border-left: 1px solid var(--rt-line); }
+.mm-lever__hint { margin: 0; font: 400 15px/1.4 var(--font-mono); color: var(--rt-text-dim); }
+.lever-slider { display: flex; gap: 14px; }
+.lever-slider__track { position: relative; width: 92px; height: 300px; border: 1px solid var(--rt-line); border-radius: 16px; background: var(--rt-panel); touch-action: none; cursor: grab; }
+.lever-slider__groove { position: absolute; left: 50%; top: 22px; bottom: 22px; width: 8px; margin-left: -4px; border-radius: 4px; background: #050507; box-shadow: inset 0 0 0 1px var(--rt-faint); }
+.lever-slider__tick { position: absolute; left: 14px; right: 14px; height: 1px; background: var(--rt-faint); }
+.lever-slider__knob { position: absolute; left: 8px; right: 8px; height: 52px; display: grid; place-items: center; border: 1px solid var(--rt-hud); border-radius: 11px; background: linear-gradient(#2c2a35, #1a1920); transition: top 0.4s cubic-bezier(0.3, 1.35, 0.5, 1); outline: none; -webkit-tap-highlight-color: transparent; }
+.lever-slider__knob:focus-visible { border-color: var(--rt-on); }
+.lever-slider__knob[data-dragging] { transition: none; cursor: grabbing; }
+.lever-slider__grip { width: 40px; height: 14px; background: repeating-linear-gradient(to bottom, var(--rt-hud) 0 2px, transparent 2px 6px); }
+.lever-slider__labels { position: relative; width: 44px; height: 300px; margin: 0; padding: 0; list-style: none; }
+.lever-slider__labels li { position: absolute; left: 0; transform: translateY(-50%); font: 400 16px/1 var(--font-mono); color: var(--rt-text-dim); transition: color 0.3s ease; }
+.lever-slider__labels li[data-on='true'] { color: var(--rt-on); }
+.mm-lever[data-stage='final'] .lever-slider__labels li[data-pos='down'][data-on='true'] { color: var(--np-ok); }
+.mn-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px; border: 2px solid currentColor; border-radius: 999px; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.mn-chip::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.mn-chip[data-on='true'] { color: var(--np-ok); }
+.mn-chip[data-on='false'] { color: var(--np-error); }
+.mn-chip[data-on='false']::before { animation: fx-blink 1.2s steps(1) infinite; }
+
+.game[data-busy='true'] .mn-dialog button,
+.game[data-busy='true'] .np-dialog button { display: none; }
+
+/* 5색 글자 칸(ColorBoxes) */
+.mn-letters { display: flex; gap: 12px; }
+.mn-letter {
+  width: 64px;
+  height: 80px;
+  border: 4px solid var(--rt-on); /* 색은 인라인 borderColor가 덮어쓴다 */
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+.mn-letter:focus { outline: 2px solid var(--rt-on); outline-offset: 3px; }
+.mn-letter:disabled { background: transparent; opacity: 0.6; }
+
+/* ALONE·LOVE 칸 옆의 입력 버튼: 메인 컴퓨터 제출 화살표(.mm-go)와 같은 그림 + "입력". 칸 높이(80px)에 맞춘다. */
+.mn-alone-row { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+.mn-submit {
+  display: inline-flex; align-items: center; gap: 10px; height: 80px; margin: 0; padding: 0 26px 0 22px; border: 1.5px solid var(--rt-on); border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06); color: var(--rt-on); font: 500 24px/1 var(--font-ui); letter-spacing: 0.08em; cursor: pointer; transition: background 150ms ease, color 150ms ease;
+}
+.mn-submit svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mn-submit:hover:not(:disabled), .mn-submit:focus-visible { background: var(--rt-on); color: var(--rt-bezel); outline: 0; }
+.mn-submit:active:not(:disabled) { transform: translateY(1px); }
+.mn-submit:disabled { color: var(--rt-line); border-color: var(--rt-faint); cursor: default; }
+.mn-alone-row .mn-love { margin: 16px 0 0; }
+
+/* 레버 위치 표시 */
+.mn-lever { display: flex; align-items: center; gap: 16px; margin: 12px 0; }
+.mn-lever__track { position: relative; width: 12px; height: 120px; border: 1px solid var(--rt-hud); background: transparent; }
+.mn-lever__knob { position: absolute; left: -9px; width: 28px; height: 18px; background: var(--rt-on); transition: top 0.4s ease; top: calc(50% - 9px); }
+.mn-lever[data-position='up'] .mn-lever__knob { top: -9px; }
+.mn-lever[data-position='down'] .mn-lever__knob { top: calc(100% - 9px); }
+.mn-lever__labels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-between; height: 120px; font-size: 14px; color: var(--rt-text-dim); }
+.mn-lever__labels li[data-on='true'] { color: var(--rt-on); font-weight: 700; }
+.mn-screen[data-armed='false'] .mn-lever { opacity: 0.4; }
+
+/* ALONE → LOVE (클라이맥스) */
+.mn-love { display: flex; align-items: flex-end; gap: 10px; margin: 16px 0; outline: none; }
+.mn-love:focus-visible { outline: 2px dashed var(--rt-on); outline-offset: 8px; }
+.mn-love__cell {
+  width: 56px; max-width: 56px; overflow: hidden; text-align: center;
+  font-size: 44px; font-weight: 700; line-height: 1.3; color: #f2f2f2;
+  border-bottom: 4px solid var(--cell, #f2f2f2);
+  transition: max-width 0.8s ease, opacity 0.8s ease, margin 0.8s ease, color 0.8s ease, border-color 0.8s ease;
+}
+/* A 소멸: 자리는 그대로 두고 흐려지기만 한다(남은 글자가 다시 정렬되며 움직이지 않게) */
+.mn-love__cell[data-gone='true'] { opacity: 0; }
+/* 입력 차단(lock-input): 칸이 붉어진다 */
+.mn-love[data-locked='true'] .mn-love__cell:not([data-gray='true']) { color: var(--rt-wrong); border-bottom-color: var(--rt-wrong); }
+/* N 회색: 글자는 남고 밑줄만 주황 */
+.mn-love__cell[data-gray='true'] { color: #6c6a72; border-bottom-color: #ff8a00; }
+.mn-love__v {
+  margin-left: 28px; padding: 0 8px; font-size: 44px; font-weight: 900; line-height: 1.3;
+  color: #ff8a00; user-select: none; animation: mn-love-in 0.8s ease-out both;
+}
+.mn-love__v[data-ready='true'] { cursor: grab; text-shadow: 0 0 14px #ff8a00; animation: mn-love-ready 1.2s ease-in-out infinite; }
+@keyframes mn-love-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+/* V의 변형(morph-out V→VEA→EVA, morph-back EVA→VEA→V): 글자 V·E·A가 자리(--v-at)로 미끄러지고, 없는 글자는 작아지며 사라진다. 단어 폭은 글자 수만큼. */
+.mn-love__word { position: relative; display: inline-block; vertical-align: bottom; height: 1.3em; width: calc(var(--v-n, 1) * var(--v-slot, 1em)); transition: width 0.5s ease; }
+.mn-love__vch { position: absolute; left: 0; top: 0; width: var(--v-slot, 1em); text-align: center;
+  transform: translateX(calc(var(--v-at, 0) * var(--v-slot, 1em))); transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.4s ease; }
+.mn-love__vch::before { content: attr(data-ch); }
+.mn-love__vch[data-shown='false'] { opacity: 0; transform: translateX(calc(var(--v-at, 0) * var(--v-slot, 1em))) scale(0.3); }
+.mn-love__vch[data-ch='V'] { z-index: 1; }
+
+/* LOVE 완성 조작(끌어 놓기·탭) */
+.mn-love__v { background: none; border: 0; font-family: inherit; touch-action: none; position: relative; z-index: 2; transition: transform 0.25s ease; }
+.mn-love__v:disabled { cursor: default; }
+.mn-love__v[data-dragging='true'] { transition: none; cursor: grabbing; }
+.mn-love__v[data-held='true'] { outline: 2px dashed #ff8a00; outline-offset: 4px; }
+@keyframes mn-love-ready { 50% { text-shadow: 0 0 26px #ff8a00; } }
+.mn-love__cell[data-target='true'] { cursor: pointer; animation: mn-love-target 0.9s ease-in-out infinite; }
+@keyframes mn-love-target { 50% { border-bottom-color: #ffb866; } }
+.mn-love__cell[data-placed='true'] { color: #ff8a00; border-bottom-color: #ff8a00; }
+/* 완성: 글자들이 밝게 빛난다 */
+.mn-love[data-glow='true'] .mn-love__cell { text-shadow: 0 0 18px #ff8a00, 0 0 36px #ffd699; animation: mn-love-glow 1s ease-out both; }
+@keyframes mn-love-glow { from { filter: brightness(1); } 40% { filter: brightness(1.8); } to { filter: brightness(1.2); } }
+/* 낭독 문서: 아직 읽지 않은 글은 자리를 지킨 채 숨긴다(game/voiceReveal — 한 줄씩 대사에 맞춰). */
+.voice-rest, [data-voice='hidden'] { visibility: hidden; }

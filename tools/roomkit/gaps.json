@@ -1,0 +1,55 @@
+{
+  "dlg.alex-comm2": {
+    "4": 130
+  },
+  "dlg.alex2-after": {
+    "7": 2750
+  },
+  "dlg.alex2-comm": {
+    "1": 1130,
+    "2": 270
+  },
+  "dlg.alex2-enter": {
+    "2": 1250,
+    "3": 1250,
+    "4": 150
+  },
+  "dlg.ending-escape-2": {
+    "16": 910,
+    "21": 1080
+  },
+  "dlg.ending-planet-2": {
+    "3": 790
+  },
+  "dlg.eva2-code-prompt": {
+    "0": 410
+  },
+  "dlg.eva2-file": {
+    "1": 1040
+  },
+  "dlg.lily2-confession": {
+    "19": 2430,
+    "23": 950
+  },
+  "dlg.lily2-enter": {
+    "1": 860,
+    "5": 650
+  },
+  "dlg.love-scene": {
+    "7": 1160,
+    "12": 1010,
+    "18": 210
+  },
+  "dlg.noah2-enter": {
+    "7": 1420
+  },
+  "dlg.project-intro.alex": {
+    "0": 200
+  },
+  "dlg.project-intro.ophelia": {
+    "0": 200
+  },
+  "dlg.vea-intro-rest": {
+    "1": 7900
+  }
+}

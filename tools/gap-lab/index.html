@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대사 타임라인 편집기</title>
+<style>
+  :root { --bg:#14161a; --panel:#1c1f25; --line:#2b2f37; --text:#e6e8ec; --dim:#8b91a0; --accent:#ff9a3c; --gap:#4aa3ff; --pause:#b58cff; --ok:#6fd08c; --bad:#ff6b6b;
+    --c-vea:#ff9a3c; --c-lily:#f06ea9; --c-ophelia:#b58cff; --c-eva:#429eff; --c-alex:#7bd88f; --c-noah:#5fd0c4; --c-sys:#9aa3b2; --c-gov:#c7a6a6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+  header { padding:14px 22px 4px; } h1 { margin:0; font-size:19px; }
+  header p { margin:3px 0 0; color:var(--dim); font-size:12.5px; max-width:1150px; }
+  main { display:grid; grid-template-columns:270px 1fr; gap:14px; padding:10px 22px 24px; align-items:start; }
+  @media (max-width:900px){ main{ grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-width:0; }
+  .panel h2 { margin:0 0 8px; font-size:12px; letter-spacing:.04em; color:var(--dim); font-weight:600; }
+  .btn { background:#262a32; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:5px 11px; font:inherit; font-size:13px; cursor:pointer; }
+  .btn:hover { background:#2d323c; } .btn:disabled { opacity:.4; cursor:default; }
+  .btn--accent { background:var(--accent); color:#1b1206; border-color:var(--accent); font-weight:700; } .btn--accent:hover { background:#ffab5c; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .small { font-size:12px; color:var(--dim); }
+  label.check { display:flex; align-items:center; gap:5px; cursor:pointer; font-size:12.5px; color:var(--dim); }
+  #side { max-height:calc(100vh - 170px); overflow:auto; padding-right:4px; }
+  .grp { margin:12px 0 4px; font-size:12px; color:var(--dim); position:sticky; top:0; background:var(--panel); padding:3px 0; z-index:1; }
+  .dl { display:block; width:100%; text-align:left; background:none; border:1px solid transparent; border-radius:8px; padding:5px 8px; color:var(--text); font:inherit; cursor:pointer; }
+  .dl:hover { background:#232730; } .dl.is-sel { background:#2a2218; border-color:var(--accent); }
+  .dl small { display:block; color:var(--dim); font-size:11.5px; } .dl .mod { color:var(--accent); margin-left:4px; } .dl .bk { color:var(--bad); margin-left:4px; font-size:11px; }
+  .total { font-variant-numeric:tabular-nums; color:var(--dim); }
+  #msg { font-size:12.5px; color:var(--dim); } #msg.ok { color:var(--ok); } #msg.err { color:var(--bad); }
+  #tl { position:relative; margin-top:10px; border:1px solid var(--line); border-radius:10px; background:#101216; display:grid; grid-template-columns:84px 1fr; overflow:hidden; }
+  #labels { border-right:1px solid var(--line); background:#15181d; }
+  #labels div { height:64px; display:flex; align-items:center; padding:0 8px; font-size:12px; font-weight:600; border-bottom:1px solid #20242b; } #labels div.ruler { height:26px; color:var(--dim); font-weight:400; }
+  #scroll { overflow-x:auto; position:relative; } #canvas { position:relative; }
+  .ruler-row { height:26px; border-bottom:1px solid var(--line); position:relative; cursor:pointer; background:#15181d; }
+  .tick { position:absolute; top:0; bottom:0; border-left:1px solid #2d323c; font-size:10.5px; color:var(--dim); padding-left:3px; pointer-events:none; } .tick.minor { border-left-color:#22262d; }
+  .track { height:64px; position:relative; border-bottom:1px solid #20242b; }
+  .clip { position:absolute; top:5px; height:54px; border-radius:7px; overflow:hidden; border:1.5px solid var(--c, #888); background:color-mix(in oklab, var(--c, #888) 22%, #14161a); cursor:grab; user-select:none; touch-action:none; }
+  .clip.is-fixed { cursor:default; } .clip.is-sel { box-shadow:0 0 0 2px #fff6; } .clip.is-now { box-shadow:0 0 0 2px var(--accent); }
+  .clip.is-overlap { background:color-mix(in oklab, var(--c, #888) 34%, #14161a); }
+  .clip canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .clip .txt { position:absolute; left:9px; top:2px; right:9px; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000; pointer-events:none; }
+  .clip .sil { position:absolute; top:0; bottom:0; background:#ffffff12; pointer-events:none; }
+  .clip .fade { position:absolute; top:0; bottom:0; background:#000a; pointer-events:none; } .clip .fade.in { left:0; clip-path:polygon(0 0,100% 0,0 100%); } .clip .fade.out { right:0; clip-path:polygon(0 0,100% 0,100% 100%); }
+  .clip .fade.auto { background:#2a1a00bb; }
+  .clip .grip { position:absolute; top:0; bottom:0; width:7px; cursor:ew-resize; background:#fff3; z-index:2; } .clip .grip:hover { background:#fff8; } .clip .grip.l { left:0; } .clip .grip.r { right:0; }
+  .clip .fh { position:absolute; top:1px; width:9px; height:9px; border-radius:50%; background:#fff; border:1.5px solid #000a; cursor:ew-resize; z-index:3; transform:translateX(-50%); opacity:.55; } .clip:hover .fh, .clip.is-sel .fh { opacity:1; }
+  .clip--pause { background:repeating-linear-gradient(135deg,#232035 0 6px,#1b1928 6px 12px); border-style:dashed; --c:var(--pause); cursor:default; }
+  .clip--pause .grip { background:var(--pause); opacity:.6; } .clip--pause .grip:hover { opacity:1; }
+  .seam { position:absolute; top:-1px; font-size:10.5px; padding:0 4px; border-radius:0 0 6px 6px; background:#0008; color:var(--gap); pointer-events:none; font-variant-numeric:tabular-nums; z-index:3; } .seam.neg { color:var(--accent); }
+  #head { position:absolute; top:0; bottom:0; width:2px; background:var(--accent); pointer-events:none; z-index:4; box-shadow:0 0 6px var(--accent); }
+  #insp { margin-top:10px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#171a20; } #insp input { width:78px; background:#15171c; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:3px 6px; font:inherit; text-align:right; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } th { text-align:left; color:var(--dim); font-weight:600; font-size:12px; padding:4px 6px; }
+  td { padding:4px 6px; border-top:1px solid var(--line); vertical-align:middle; } td input[type=number] { width:88px; background:#15171c; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:3px 6px; font:inherit; text-align:right; }
+  td.st { font-size:12px; } .st .ok{color:var(--ok)} .st .ov{color:var(--accent)}
+  .empty { color:var(--dim); padding:30px 10px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>대사 타임라인 편집기</h1>
+  <p>2부 대사의 줄을 시간축에서 끌어 간격을 정합니다. 간격 값은 <b>실제로 들리는 간격</b>(앞 줄의 끝 무음 + 뒤 줄의 앞 무음 + 추가 대기)입니다. <b>클립 가운데</b>를 끌면 간격 조절(왼쪽으로 끌면 겹침), <b>클립 양 끝</b>을 끌면 실제로 줄이고(앞뒤 깎기), <b>위쪽 흰 점</b>을 끌면 페이드 인·아웃입니다. 말소리가 겹치면 자동으로 크로스페이드를 겁니다. 간격을 늘이기만 하면 "저장"(<code>gaps.json</code>), 줄이거나 겹치면 "음원으로 굽기"로 서버의 음원을 다시 만듭니다(굽기 전 데이터는 <code>tools/gap-lab/backups/</code>에 남습니다).</p>
+</header>
+<main>
+  <section class="panel"><h2>대사 (전환부·2부)</h2><label class="check"><input type="checkbox" id="withTransition" checked> 전환부 포함</label><label class="check"><input type="checkbox" id="withEnding"> 엔딩(클라이맥스) 포함</label><div id="side"></div></section>
+  <section class="panel" id="main"><div class="empty">왼쪽에서 대사를 고르세요.</div></section>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const NAMES = { alex:'알렉스', ophelia:'오펠리아', noah:'노아', eva:'에바', lily:'릴리', main:'메인', p2:'2부 공통', vea:'비아', closed:'창 닫음', idle:'방치', phone:'힌트폰', end:'엔딩', lever:'레버', love:'LOVE', skip:'건너뛰기' };
+const WHO = { vea:'비아', lily:'릴리', ophelia:'오펠리아', eva:'에바', alex:'알렉스', noah:'노아', sys:'시스템', gov:'오메가', empty:'정적' };
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const fmt = (ms) => (ms / 1000).toFixed(2) + '초';
+const sgn = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+const r10 = (n) => Math.round(n / 10) * 10;
+
+let items = [], saved = {}, g = {}, ed = {}, sel = null, selLine = -1, ctx = null, pps = 110;
+const buffers = new Map(), decoded = new Map(), peaksCache = new Map();
+const store = { get(k) { try { return JSON.parse(localStorage.getItem('gaplab.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('gaplab.' + k, JSON.stringify(v)); } catch {} } };
+
+// ── 실행 취소·다시 실행 ──
+let history = [], future = [], lastPushAt = 0;
+const snap = () => JSON.stringify({ g, ed });
+function pushHistory() { const s0 = snap(); if (history.at(-1) === s0) return; history.push(s0); if (history.length > 200) history.shift(); future = []; lastPushAt = Date.now(); updUndo(); }
+function dropIfUnchanged() { if (history.at(-1) === snap()) { history.pop(); updUndo(); } }
+function restoreSnap(str) { ({ g, ed } = JSON.parse(str)); if (sel) { place(); table(); insp(); } side(); updUndo(); persist(); }
+function undo() { if (!history.length) return; future.push(snap()); restoreSnap(history.pop()); }
+function redo() { if (!future.length) return; history.push(snap()); restoreSnap(future.pop()); }
+function updUndo() { const u = $('undoBtn'), r = $('redoBtn'); if (u) u.disabled = !history.length; if (r) r.disabled = !future.length; }
+let persistT = 0; function persist() { clearTimeout(persistT); persistT = setTimeout(() => store.set('draft', { g, ed }), 250); }
+
+// ── 모델 ──
+// g[key][줄] : 줄 사이 "클립 가장자리 간격"(음수=겹침). 화면·표에 보이는 값은 여기에 앞 줄 끝 무음과 뒤 줄 앞 무음을 더한 "들리는 간격"이다.
+const ZERO = { ti: 0, to: 0, fi: 0, fo: 0 };
+const edOf = (d, l) => ed[d.key]?.[l.i] ?? ZERO;
+const setEd = (d, l, patch) => { const m = (ed[d.key] ??= {}); const n = { ...edOf(d, l), ...patch }; for (const k of Object.keys(n)) n[k] = Math.max(0, r10(n[k])); if (!n.ti && !n.to && !n.fi && !n.fo) delete m[l.i]; else m[l.i] = n; if (!Object.keys(m).length) delete ed[d.key]; };
+const rawDur = (d, l) => d.audio?.[l.i]?.durationMs ?? l.authoredMs;
+const sil = (d, l) => d.sil?.[l.i] ?? { leadMs: 0, tailMs: 0 };
+const DEFAULT_AUD = 400; // 말하는 줄 사이 기본 들리는 간격(ms) — 원본 무음이 이보다 짧으면 모자란 만큼 추가 대기가 기본값이다
+const base = (d, l) => (l.pause ? l.authoredMs : (d.sil && hasSeam(d, l.i) ? Math.max(0, DEFAULT_AUD - naturalAud(d, l.i)) : 0));
+const val = (d, l) => g[d.key]?.[l.i] ?? base(d, l);
+const hasSeam = (d, i) => i < d.lines.length - 1 && !d.lines[i].pause && !d.lines[i + 1].pause;
+const clen = (d, l) => (l.pause ? val(d, l) : Math.max(50, rawDur(d, l) - edOf(d, l).ti - edOf(d, l).to));
+const gapVal = (d, k) => { const l = d.lines[k]; return Math.max(val(d, l), -(clen(d, l) - 50)); };
+const remTail = (d, l) => Math.max(0, sil(d, l).tailMs - edOf(d, l).to), remLead = (d, l) => Math.max(0, sil(d, l).leadMs - edOf(d, l).ti);
+const aud = (d, k) => gapVal(d, k) + remTail(d, d.lines[k]) + remLead(d, d.lines[k + 1]);       // 들리는 간격
+const naturalAud = (d, k) => sil(d, d.lines[k]).tailMs + sil(d, d.lines[k + 1]).leadMs;            // 원본 그대로의 간격
+function setVal(d, l, ms) {
+  const m = (g[d.key] ??= {}); ms = r10(ms);
+  if (l.pause && ms === base(d, l)) delete m[l.i]; else m[l.i] = ms;
+  if (!Object.keys(m).length) delete g[d.key];
+}
+function setAud(d, k, v) { setVal(d, d.lines[k], v - remTail(d, d.lines[k]) - remLead(d, d.lines[k + 1])); }
+function layout(d) {
+  let t = 0; const out = [];
+  d.lines.forEach((l, k) => { const len = clen(d, l); out.push({ l, start: t, len }); t += len; if (hasSeam(d, k)) t += gapVal(d, k); });
+  return { clips: out, end: Math.max(...out.map((c) => c.start + c.len), 0) };
+}
+// 실제 적용되는 페이드: 직접 정한 값 + 말소리가 겹치면 겹친 길이만큼 크로스페이드, 한 클립 안에서 합이 길이를 넘지 않게
+const xfade = () => $('xfade')?.checked !== false;
+function fades(d, k) {
+  const l = d.lines[k], e = edOf(d, l), len = clen(d, l); let fi = e.fi, fo = e.fo, autoIn = 0, autoOut = 0;
+  if (xfade() && k > 0 && hasSeam(d, k - 1) && aud(d, k - 1) < 0) { autoIn = -aud(d, k - 1); fi = Math.max(fi, autoIn); }
+  if (xfade() && hasSeam(d, k) && aud(d, k) < 0) { autoOut = -aud(d, k); fo = Math.max(fo, autoOut); }
+  fi = Math.min(fi, len); fo = Math.min(fo, len);
+  if (fi + fo > len) { const s = len / (fi + fo); fi *= s; fo *= s; }
+  return { fi, fo, autoIn, autoOut };
+}
+const needBake = (d) => Boolean(ed[d.key]) || d.lines.some((l, i) => hasSeam(d, i) && val(d, l) < 0);
+function posOnly(src) { // gaps.json에 저장할 값: 정적 길이(원래와 다른 것), 그리고 굽지 않는 대사의 (양수) 추가 대기 — 기본값(400ms 맞춤)도 포함
+  const o = {};
+  for (const d of items) {
+    const m = {}, bake = needBake(d), own = src[d.key] ?? {};
+    d.lines.forEach((l, i) => {
+      if (l.pause) { if (own[i] !== undefined) m[i] = own[i]; return; }
+      if (bake || !hasSeam(d, i)) return;
+      const v = own[i] ?? base(d, l); if (v > 0) m[i] = v;
+    });
+    if (Object.keys(m).length) o[d.key] = m;
+  }
+  return o;
+}
+const dirtyPos = () => JSON.stringify(posOnly(g)) !== JSON.stringify(saved);
+
+// ── 목록 ──
+function side() {
+  const withEnd = $('withEnding').checked, withTr = $('withTransition').checked; const groups = new Map();
+  for (const d of items.filter((x) => x.phase === 'part2' || (withEnd && x.phase === 'ending') || (withTr && x.phase === 'transition'))) { const gk = (d.phase === 'transition' ? '전환부 · ' : '') + d.room; (groups.get(gk) ?? groups.set(gk, []).get(gk)).push(d); }
+  const el = $('side'); el.replaceChildren();
+  for (const [room, ds] of groups) {
+    const h = document.createElement('div'); h.className = 'grp'; h.textContent = room.startsWith('전환부 · ') ? '전환부 · ' + (NAMES[room.slice(6)] ?? room.slice(6)) : (NAMES[room] ?? room); el.appendChild(h);
+    for (const d of ds) {
+      const b = document.createElement('button'); b.className = 'dl' + (sel === d ? ' is-sel' : ''); b.innerHTML = '<span></span><small></small>';
+      b.firstChild.textContent = d.name.replace(/^.*? — /, ''); if (g[d.key] || ed[d.key]) b.firstChild.insertAdjacentHTML('beforeend', '<span class="mod">●</span>'); if (needBake(d)) b.firstChild.insertAdjacentHTML('beforeend', '<span class="bk">굽기 필요</span>');
+      b.lastChild.textContent = `${d.key} · ${d.lines.length}줄`; b.addEventListener('click', () => select(d)); el.appendChild(b);
+    }
+  }
+}
+async function select(d) {
+  stop(); sel = d; selLine = -1; side(); $('main').innerHTML = '<div class="empty">음원을 불러오는 중…</div>';
+  try {
+    if (!d.audio) { d.audio = await (await fetch('/api/audio?key=' + encodeURIComponent(d.key))).json(); if (d.audio.error) throw new Error(d.audio.error); }
+    d.sil = await Promise.all(d.audio.map((a) => (a.fileKey ? fetch('/api/silence?k=' + encodeURIComponent(a.fileKey)).then((r) => r.json()) : null)));
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+  } catch (e) { $('main').innerHTML = `<div class="empty">불러오기 실패: ${esc(String(e.message))}</div>`; return; }
+  if (sel !== d) return;
+  build();
+  d.audio.forEach((a) => { if (a.fileKey) bufferFor(a.fileKey).then(() => { if (sel === d) place(); }).catch((e) => msg('음원 해독 실패: ' + e.message, 'err')); });
+}
+async function bufferFor(k) {
+  if (!buffers.has(k)) buffers.set(k, fetch('/api/file?k=' + encodeURIComponent(k)).then((r) => { if (!r.ok) throw new Error('음원 받기 실패'); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((buf) => { decoded.set(k, buf); return buf; }));
+  return buffers.get(k);
+}
+function peaksOf(k, buf) {
+  if (!peaksCache.has(k)) { const ch = buf.getChannelData(0), n = Math.ceil(buf.duration * 200), out = new Float32Array(n), step = ch.length / n; for (let i = 0; i < n; i++) { let m = 0; for (let j = Math.floor(i * step), e = Math.min(ch.length, Math.floor((i + 1) * step)); j < e; j++) { const v = Math.abs(ch[j]); if (v > m) m = v; } out[i] = m; } peaksCache.set(k, out); }
+  return peaksCache.get(k);
+}
+
+// ── 화면 ──
+let clipEls = [], seamEls = [], headEl = null;
+function build() {
+  const d = sel; const rows = [];
+  for (const l of d.lines) { const r = l.pause ? 'empty' : l.who; if (!rows.includes(r)) rows.push(r); }
+  $('main').innerHTML = `<div class="row"><b>${esc(d.name)}</b><span class="small">${d.key}</span></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn btn--accent" id="playBtn">▶ 재생</button><button class="btn" id="stopBtn">⏹</button>
+      <span class="small">시간 확대</span><button class="btn" id="zOut">−</button><input type="range" id="zoom" min="0" max="100" step="1" style="width:110px"><button class="btn" id="zIn">＋</button><button class="btn" id="zFit">맞춤</button><span class="small" id="zVal"></span>
+      <label class="check"><input type="checkbox" id="ripple" checked> 뒤 줄도 같이 이동</label>
+      <label class="check"><input type="checkbox" id="xfade" checked> 겹치면 자동 크로스페이드</label>
+      <label class="check"><input type="checkbox" id="snap" checked> 0에 붙이기</label>
+      <span class="total" id="total"></span></div>
+    <div class="row" style="margin-top:8px"><button class="btn btn--accent" id="saveBtn">저장 (gaps.json)</button><button class="btn btn--accent" id="bakeBtn">음원으로 굽기…</button><button class="btn" id="restoreBtn">굽기 전으로 복원…</button>
+      <button class="btn" id="undoBtn" title="실행 취소 (⌘/Ctrl+Z)">↶ 실행 취소</button><button class="btn" id="redoBtn" title="다시 실행 (⇧⌘/Ctrl+Z)">↷ 다시</button><button class="btn" id="resetBtn">이 대사 원래대로</button><span id="msg"></span></div>
+    <div id="tl"><div id="labels"><div class="ruler">시간</div>${rows.map((r) => `<div style="color:var(--c-${r === 'empty' ? 'sys' : r}, var(--text))">${WHO[r] ?? r}</div>`).join('')}</div>
+      <div id="scroll"><div id="canvas"><div class="ruler-row" id="ruler"></div>${rows.map(() => '<div class="track"></div>').join('')}<div id="head"></div></div></div></div>
+    <div id="insp"></div><h2 style="margin-top:14px">간격 표 (들리는 간격)</h2><div id="tbl"></div>`;
+  const tracks = [...$('canvas').querySelectorAll('.track')]; headEl = $('head'); clipEls = []; seamEls = [];
+  d.lines.forEach((l, k) => {
+    const el = document.createElement('div'); el.dataset.k = k;
+    if (l.pause) { el.className = 'clip clip--pause'; el.innerHTML = '<span class="txt" style="color:var(--pause)">정적</span><span class="grip r"></span>'; el.querySelector('.grip').addEventListener('pointerdown', (e) => dragPause(e, k)); }
+    else {
+      el.className = 'clip'; el.style.setProperty('--c', `var(--c-${l.who}, #888)`);
+      el.innerHTML = `<canvas></canvas><span class="sil lead"></span><span class="sil tail"></span><span class="fade in"></span><span class="fade out"></span><span class="txt">${esc(l.text)}</span><span class="grip l"></span><span class="grip r"></span><span class="fh in"></span><span class="fh out"></span>`;
+      el.addEventListener('pointerdown', (e) => { selectLine(k); dragClip(e, k); }); el.addEventListener('dblclick', () => start(layout(d).clips[k].start));
+      el.querySelector('.grip.l').addEventListener('pointerdown', (e) => dragTrim(e, k, 'ti')); el.querySelector('.grip.r').addEventListener('pointerdown', (e) => dragTrim(e, k, 'to'));
+      el.querySelector('.fh.in').addEventListener('pointerdown', (e) => dragFade(e, k, 'fi')); el.querySelector('.fh.out').addEventListener('pointerdown', (e) => dragFade(e, k, 'fo'));
+    }
+    tracks[rows.indexOf(l.pause ? 'empty' : l.who)].appendChild(el); clipEls.push(el);
+    if (hasSeam(d, k)) { const s = document.createElement('div'); s.className = 'seam'; tracks[rows.indexOf(d.lines[k + 1].who)].appendChild(s); seamEls[k] = s; }
+  });
+  $('zoom').value = zoomToSlider(pps); $('zoom').oninput = () => zoomTo(sliderToZoom(Number($('zoom').value)));
+  $('zIn').onclick = () => zoomTo(pps * 1.4); $('zOut').onclick = () => zoomTo(pps / 1.4);
+  $('zFit').onclick = () => { zoomTo(($('scroll').clientWidth - 40) / Math.max(500, layout(d).end) * 1000, 0); $('scroll').scrollLeft = 0; };
+  $('scroll').addEventListener('wheel', (e) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomTo(pps * Math.exp(-e.deltaY * 0.01), e.clientX - $('scroll').getBoundingClientRect().left); }, { passive: false });
+  $('playBtn').onclick = () => (playing ? stop() : start(0)); $('stopBtn').onclick = stop; $('saveBtn').onclick = save; $('bakeBtn').onclick = bakeNow; $('restoreBtn').onclick = restoreLast;
+  $('undoBtn').onclick = undo; $('redoBtn').onclick = redo; $('xfade').onchange = () => { place(); table(); };
+  $('resetBtn').onclick = () => { pushHistory(); delete g[d.key]; delete ed[d.key]; side(); place(); table(); insp(); persist(); };
+  $('ruler').addEventListener('pointerdown', (e) => { const r = $('ruler').getBoundingClientRect(); start(Math.max(0, (e.clientX - r.left) / pps * 1000)); });
+  updUndo(); place(); table(); insp();
+}
+function selectLine(k) { selLine = k; clipEls.forEach((el, i) => el.classList.toggle('is-sel', i === k)); insp(); }
+
+const PPS_MIN = 10, PPS_MAX = 1500;
+const sliderToZoom = (v) => PPS_MIN * Math.pow(PPS_MAX / PPS_MIN, v / 100);
+const zoomToSlider = (p) => Math.round(Math.log(p / PPS_MIN) / Math.log(PPS_MAX / PPS_MIN) * 100);
+function zoomTo(next, anchorX) {
+  const sc = $('scroll'); next = Math.min(PPS_MAX, Math.max(PPS_MIN, next)); if (!sc || Math.abs(next - pps) < 0.01) return;
+  const ax = anchorX ?? sc.clientWidth / 2; const t = (sc.scrollLeft + ax) / pps; pps = next; place(); sc.scrollLeft = t * pps - ax; $('zoom').value = zoomToSlider(pps);
+}
+const STEPS = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30];
+function place() {
+  const d = sel; if (!d) return; const lay = layout(d); $('canvas').style.width = Math.max(900, lay.end / 1000 * pps + 120) + 'px';
+  const ruler = $('ruler'); ruler.replaceChildren();
+  const major = STEPS.find((x) => x * pps >= 70) ?? 30, minorN = 5, minor = major / minorN, decimals = major >= 1 ? 0 : major >= 0.1 ? 1 : major >= 0.01 ? 2 : 3, frag = document.createDocumentFragment();
+  for (let n = 0; n * minor <= lay.end / 1000 + 3; n++) { const t = document.createElement('div'); const isMajor = n % minorN === 0; t.className = 'tick' + (isMajor ? '' : ' minor'); t.style.left = n * minor * pps + 'px'; if (isMajor) t.textContent = (n * minor).toFixed(decimals) + 's'; frag.appendChild(t); }
+  ruler.appendChild(frag); $('zVal').textContent = `${Math.round(pps)}px/초 · 눈금 ${major >= 1 ? major + '초' : Math.round(major * 1000) + 'ms'}`;
+  lay.clips.forEach(({ l, start, len }, k) => {
+    const el = clipEls[k]; const w = Math.max(4, len / 1000 * pps); el.style.left = start / 1000 * pps + 'px'; el.style.width = w + 'px';
+    el.classList.toggle('is-fixed', l.pause || k === 0 || d.lines[k - 1].pause); el.classList.toggle('is-sel', k === selLine);
+    if (l.pause) return;
+    const e = edOf(d, l), s = sil(d, l), f = fades(d, k), key = d.audio[l.i]?.fileKey, buf = decoded.get(key);
+    el.querySelector('.lead').style.cssText = `left:0;width:${remLead(d, l) / 1000 * pps}px`; el.querySelector('.tail').style.cssText = `right:0;width:${remTail(d, l) / 1000 * pps}px`;
+    const fin = el.querySelector('.fade.in'), fout = el.querySelector('.fade.out'); fin.style.width = f.fi / 1000 * pps + 'px'; fout.style.width = f.fo / 1000 * pps + 'px';
+    fin.classList.toggle('auto', f.autoIn > e.fi); fout.classList.toggle('auto', f.autoOut > e.fo);
+    el.querySelector('.fh.in').style.left = Math.max(5, f.fi / 1000 * pps) + 'px'; el.querySelector('.fh.out').style.left = Math.min(w - 5, w - f.fo / 1000 * pps) + 'px';
+    el.classList.toggle('is-overlap', (k > 0 && hasSeam(d, k - 1) && aud(d, k - 1) < 0) || (hasSeam(d, k) && aud(d, k) < 0));
+    if (buf) drawWave(el.querySelector('canvas'), peaksOf(key, buf), buf.duration * 1000, e.ti, rawDur(d, l) - e.to, w);
+  });
+  d.lines.forEach((l, k) => { const s = seamEls[k]; if (!s) return; const v = aud(d, k); s.style.left = lay.clips[k + 1].start / 1000 * pps + 'px'; s.textContent = v; s.className = 'seam' + (v < 0 ? ' neg' : ''); });
+  $('total').textContent = `총 길이 ≈ ${fmt(lay.end)}`; refresh(); persist();
+}
+function drawWave(cv, peaks, totalMs, fromMs, toMs, wCss) {
+  const w = Math.max(4, Math.round(wCss)), h = 54; cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.55)';
+  for (let x = 0; x < w; x++) { const ms = fromMs + (x / w) * (toMs - fromMs); const a = peaks[Math.min(peaks.length - 1, Math.max(0, Math.floor(ms / totalMs * peaks.length)))]; const hh = Math.max(1, a * (h - 16)); c.fillRect(x, (h + 8) / 2 - hh / 2, 1, hh); }
+}
+function seamLabel(d, k) {
+  const v = aud(d, k), nat = naturalAud(d, k);
+  if (v < 0) return `<span class="ov">말소리 겹침 ${-v}ms → 크로스페이드(굽기 필요)</span>`;
+  if (gapVal(d, k) < 0 || edOf(d, d.lines[k]).to || edOf(d, d.lines[k + 1]).ti) return `<span class="ov">원본(${nat})보다 줄임 → 굽기 필요</span>`;
+  return v > nat ? `<span class="ok">원본(${nat})보다 +${v - nat}ms 대기</span>` : '<span class="ok">원본 그대로</span>';
+}
+function table() {
+  const d = sel; if (!d) return; let html = '<table><tr><th>구간</th><th>자막</th><th>간격(ms)</th><th>상태</th></tr>';
+  d.lines.forEach((l, k) => {
+    if (l.pause) html += `<tr data-k="${k}"><td>정적 (줄 ${l.i})</td><td class="small">원래 ${l.authoredMs}ms</td><td><input type="number" step="10" min="0" value="${val(d, l)}" data-k="${k}"></td><td class="st"><span class="ok">정적 길이</span></td></tr>`;
+    else if (hasSeam(d, k)) html += `<tr data-k="${k}"><td>${l.i} → ${d.lines[k + 1].i}</td><td class="small">${esc(l.text.slice(0, 22))} → ${esc(d.lines[k + 1].text.slice(0, 22))}</td><td><input type="number" step="10" value="${aud(d, k)}" data-k="${k}"></td><td class="st">${seamLabel(d, k)}</td></tr>`;
+  });
+  $('tbl').innerHTML = html + '</table>';
+  $('tbl').querySelectorAll('input').forEach((inp) => { const k = Number(inp.dataset.k), l = d.lines[k];
+    inp.addEventListener('focus', () => pushHistory());
+    inp.addEventListener('input', () => { if (inp.value !== '' && inp.value !== '-') { if (Date.now() - lastPushAt > 700) pushHistory(); lastPushAt = Date.now(); if (l.pause) setVal(d, l, Number(inp.value)); else setAud(d, k, Math.max(-(clen(d, l) - 50), Number(inp.value))); place(); tableStates(); side(); } });
+    inp.addEventListener('change', () => { inp.value = l.pause ? val(d, l) : aud(d, k); dropIfUnchanged(); }); });
+}
+function tableStates() { const d = sel; $('tbl').querySelectorAll('tr[data-k]').forEach((tr) => { const k = Number(tr.dataset.k); if (hasSeam(d, k)) tr.querySelector('.st').innerHTML = seamLabel(d, k); }); }
+function insp() {
+  const d = sel, el = $('insp'); if (!el) return; const k = selLine, l = d?.lines[k];
+  if (!l || l.pause) { el.innerHTML = '<span class="small">클립을 누르면 앞뒤 깎기와 페이드를 숫자로 고칠 수 있습니다.</span>'; return; }
+  const e = edOf(d, l), s = sil(d, l);
+  el.innerHTML = `<div class="row"><b>${l.i}번</b><span class="small">${esc(l.text.slice(0, 40))} · 원본 ${fmt(rawDur(d, l))} (앞 무음 ${s.leadMs}ms·뒤 무음 ${s.tailMs}ms)</span></div>
+    <div class="row" style="margin-top:6px">앞 깎기 <input type="number" min="0" step="10" data-f="ti" value="${e.ti}"> 뒤 깎기 <input type="number" min="0" step="10" data-f="to" value="${e.to}"> 페이드 인 <input type="number" min="0" step="10" data-f="fi" value="${e.fi}"> 페이드 아웃 <input type="number" min="0" step="10" data-f="fo" value="${e.fo}"> <span class="small">ms</span> <button class="btn" id="inspReset">이 줄 초기화</button> <span class="small">남는 길이 ${fmt(clen(d, l))}</span></div>`;
+  el.querySelectorAll('input').forEach((inp) => { inp.addEventListener('focus', () => pushHistory());
+    inp.addEventListener('input', () => { if (inp.value === '') return; if (Date.now() - lastPushAt > 700) pushHistory(); lastPushAt = Date.now(); setEdChecked(d, l, inp.dataset.f, Number(inp.value)); place(); table(); side(); });
+    inp.addEventListener('change', () => { insp(); dropIfUnchanged(); }); });
+  $('inspReset').onclick = () => { pushHistory(); delete ed[d.key]?.[l.i]; if (ed[d.key] && !Object.keys(ed[d.key]).length) delete ed[d.key]; place(); table(); insp(); side(); };
+}
+function setEdChecked(d, l, f, v) {
+  const e = edOf(d, l), raw = rawDur(d, l); let nv = Math.max(0, v);
+  if (f === 'ti') nv = Math.min(nv, raw - e.to - 50); if (f === 'to') nv = Math.min(nv, raw - e.ti - 50); if (f === 'fi' || f === 'fo') nv = Math.min(nv, clen(d, l));
+  setEd(d, l, { [f]: nv });
+}
+function refresh() {
+  const d = sel; if (!d) return; const nb = needBake(d), dp = dirtyPos();
+  $('saveBtn').disabled = !dp; $('bakeBtn').disabled = !nb; $('bakeBtn').textContent = nb ? '음원으로 굽기… ●' : '음원으로 굽기…';
+  if (!$('msg').classList.contains('ok') && !$('msg').classList.contains('err')) msg(nb ? '줄이기·겹침·페이드가 있어 "음원으로 굽기"가 필요합니다(저장만으로는 게임에 반영되지 않습니다)' : dp ? '저장하지 않은 변경이 있습니다' : '', '');
+}
+function msg(t, c = '') { const m = $('msg'); if (m) { m.textContent = t; m.className = c; } }
+
+// ── 끌기 ──
+const snapZero = (v) => ($('snap').checked && Math.abs(v) < 40 ? 0 : v);
+function drag(e, onMove, onEnd) {
+  e.preventDefault(); e.stopPropagation(); pushHistory(); const x0 = e.clientX, el = e.currentTarget; try { el.setPointerCapture(e.pointerId); } catch {}
+  const move = (ev) => onMove((ev.clientX - x0) / pps * 1000); const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); dropIfUnchanged(); table(); insp(); onEnd?.(); };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+}
+function dragClip(e, k) {
+  const d = sel, l = d.lines[k]; if (k === 0 || d.lines[k - 1].pause) return;
+  const prev = d.lines[k - 1], gB = gapVal(d, k - 1), gA = hasSeam(d, k) ? gapVal(d, k) : null, ripple = $('ripple').checked; $('msg').className = '';
+  e.currentTarget.style.cursor = 'grabbing'; const cur = e.currentTarget;
+  drag(e, (dx) => { let nv = snapZero(gB + dx); nv = Math.max(-(clen(d, prev) - 50), Math.min(20000, nv)); setVal(d, prev, nv); if (!ripple && gA !== null) setVal(d, l, gA - (gapVal(d, k - 1) - gB)); place(); tableStates(); side(); }, () => { cur.style.cursor = ''; });
+}
+function dragPause(e, k) {
+  const d = sel, l = d.lines[k], v0 = val(d, l); drag(e, (dx) => { setVal(d, l, Math.max(0, Math.min(10000, v0 + dx))); place(); side(); });
+}
+function dragTrim(e, k, f) {
+  const d = sel, l = d.lines[k], e0 = edOf(d, l)[f], raw = rawDur(d, l), other = edOf(d, l)[f === 'ti' ? 'to' : 'ti'], ripple = $('ripple').checked;
+  const gPrev = k > 0 && hasSeam(d, k - 1) ? gapVal(d, k - 1) : null, gNext = hasSeam(d, k) ? gapVal(d, k) : null;
+  drag(e, (dx) => {
+    const nv = Math.max(0, Math.min(raw - other - 50, r10(f === 'ti' ? e0 + dx : e0 - dx))); const delta = nv - e0; setEd(d, l, { [f]: nv });
+    if (f === 'ti' && gPrev !== null) setVal(d, d.lines[k - 1], gPrev + delta);
+    if (f === 'to' && !ripple && gNext !== null) setVal(d, l, gNext + delta);
+    place(); tableStates(); side();
+  });
+}
+function dragFade(e, k, f) {
+  const d = sel, l = d.lines[k], f0 = edOf(d, l)[f]; drag(e, (dx) => { setEdChecked(d, l, f, f0 + (f === 'fi' ? dx : -dx)); place(); side(); });
+}
+
+// ── 저장 / 굽기 / 복원 ──
+async function save() {
+  try {
+    const r = await fetch('/api/gaps', { method: 'POST', body: JSON.stringify(posOnly(g)) }); const j = await r.json(); if (j.error) throw new Error(j.error);
+    saved = JSON.parse(JSON.stringify(j.gaps)); msg(`저장했습니다(${j.saved}곳). 서버에 반영하려면 테마 적용(node tools/roomkit/author.mjs)이 필요합니다.`, 'ok'); refresh(); side();
+  } catch (e) { msg('저장 실패: ' + e.message, 'err'); }
+}
+function buildPlan(d) {
+  const lay = layout(d), slots = []; let groupEnd = 0;
+  d.lines.forEach((l, k) => {
+    const c = lay.clips[k]; if (l.pause) { groupEnd = 0; return; }
+    const e = edOf(d, l), f = fades(d, k), next = d.lines[k + 1]; groupEnd = Math.max(groupEnd, c.start + c.len);
+    const sliceEnd = next && !next.pause ? lay.clips[k + 1].start : groupEnd;
+    slots.push({ i: l.i, start: Math.round(c.start), trimIn: e.ti, trimOut: e.to, fadeIn: Math.round(f.fi), fadeOut: Math.round(f.fo), sliceStart: Math.round(c.start), sliceEnd: Math.round(sliceEnd) });
+  });
+  return { slots };
+}
+async function bakeNow() {
+  const d = sel; if (!d || !needBake(d)) return; const plan = buildPlan(d);
+  if (!confirm(`서버의 이 대사(${d.key}) 음원 ${plan.slots.length}개를 새로 만들어 올립니다.\n줄 구조·자막·연출 신호는 그대로이고, 음원과 길이만 바뀝니다.\n굽기 전 데이터는 tools/gap-lab/backups/에 남기며 "굽기 전으로 복원"으로 되돌릴 수 있습니다.\n\n진행할까요?`)) return;
+  msg('음원을 만들고 올리는 중…'); $('bakeBtn').disabled = true;
+  try {
+    const r = await fetch('/api/bake', { method: 'POST', body: JSON.stringify({ key: d.key, plan }) }); const j = await r.json(); if (j.error) throw new Error(j.error);
+    for (const i of Object.keys(g[d.key] ?? {})) if (!d.lines[i].pause) delete g[d.key][i]; if (g[d.key] && !Object.keys(g[d.key]).length) delete g[d.key];
+    delete ed[d.key]; saved = JSON.parse(JSON.stringify(j.gaps)); history = []; future = []; d.audio = null; persist(); await select(d); msg(`음원 ${j.baked.length}개를 올렸습니다. 백업: ${j.backup}`, 'ok');
+  } catch (e) { msg('굽기 실패: ' + e.message, 'err'); refresh(); }
+}
+async function restoreLast() {
+  const d = sel; if (!d) return; const list = await (await fetch('/api/backups?key=' + encodeURIComponent(d.key))).json();
+  if (!list.length) { msg('이 대사의 백업이 없습니다', 'err'); return; }
+  if (!confirm(`가장 최근 백업(${list[0]})으로 이 대사 음원을 되돌립니다.\n(굽기 때 gaps.json에서 뺀 추가 대기는 되돌아오지 않습니다.)\n\n진행할까요?`)) return;
+  try { const r = await fetch('/api/restore', { method: 'POST', body: JSON.stringify({ key: d.key, file: list[0] }) }); const j = await r.json(); if (j.error) throw new Error(j.error); d.audio = null; await select(d); msg('복원했습니다', 'ok'); } catch (e) { msg('복원 실패: ' + e.message, 'err'); }
+}
+
+// ── 재생 ──
+let playing = null;
+async function start(fromMs) {
+  const d = sel; if (!d) return; stop(); await ctx.resume(); await Promise.all(d.audio.map((a) => a.fileKey && bufferFor(a.fileKey)));
+  const lay = layout(d), token = {}, now = ctx.currentTime + 0.08, sources = [];
+  lay.clips.forEach(({ l, start: s, len }, k) => {
+    if (l.pause || s + len <= fromMs) return; const buf = decoded.get(d.audio[l.i]?.fileKey); if (!buf) return;
+    const e = edOf(d, l), f = fades(d, k), src = ctx.createBufferSource(), gn = ctx.createGain(); src.buffer = buf; src.connect(gn); gn.connect(ctx.destination);
+    const when = now + Math.max(0, (s - fromMs) / 1000), skip = Math.max(0, (fromMs - s) / 1000), T1 = when + (len / 1000 - skip);
+    gn.gain.setValueAtTime(f.fi > 0 && skip < f.fi / 1000 ? skip / (f.fi / 1000) : 1, when);
+    if (f.fi > 0 && skip < f.fi / 1000) gn.gain.linearRampToValueAtTime(1, when + (f.fi / 1000 - skip));
+    if (f.fo > 0) { const t0 = Math.max(when, T1 - f.fo / 1000); gn.gain.setValueAtTime(skip > len / 1000 - f.fo / 1000 ? Math.max(0, (T1 - when) / (f.fo / 1000)) : 1, t0); gn.gain.linearRampToValueAtTime(0, T1); }
+    src.start(when, e.ti / 1000 + skip, len / 1000 - skip); sources.push(src);
+  });
+  playing = { token, sources }; $('playBtn').textContent = '⏸ 정지';
+  const tick = () => { if (!playing || playing.token !== token) return; const t = fromMs + (ctx.currentTime - now) * 1000; headEl.style.left = t / 1000 * pps + 'px'; clipEls.forEach((el, k) => el.classList.toggle('is-now', !d.lines[k].pause && lay.clips[k].start <= t && t < lay.clips[k].start + lay.clips[k].len)); if (t > lay.end + 100) stop(); else requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+function stop() { if (playing) { for (const s of playing.sources) { try { s.stop(); } catch {} } playing = null; } clipEls.forEach((el) => el.classList.remove('is-now')); const b = $('playBtn'); if (b) b.textContent = '▶ 재생'; }
+document.addEventListener('keydown', (e) => {
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (e.ctrlKey && e.code === 'KeyY') { e.preventDefault(); redo(); return; }
+  if (e.code === 'Space' && !/INPUT|BUTTON|TEXTAREA/.test(document.activeElement.tagName) && sel) { e.preventDefault(); playing ? stop() : start(0); }
+});
+$('withEnding').addEventListener('change', side);
+$('withTransition').addEventListener('change', side);
+window.addEventListener('pagehide', () => store.set('draft', { g, ed }));
+window.addEventListener('beforeunload', (e) => { if (dirtyPos() || Object.keys(ed).length) { e.preventDefault(); e.returnValue = ''; } });
+
+const j = await (await fetch('/api/dialogues')).json();
+items = j.items; saved = JSON.parse(JSON.stringify(j.gaps)); g = JSON.parse(JSON.stringify(saved));
+const draft = store.get('draft'); if (draft && (Object.keys(draft.ed ?? {}).length || JSON.stringify(draft.g ?? {}) !== JSON.stringify(g))) { g = draft.g ?? g; ed = draft.ed ?? {}; }
+side();
+const want = new URLSearchParams(location.search).get('sel'); if (want) { const d = items.find((x) => x.key === want); if (d) await select(d); }
+</script>
+</body>
+</html>

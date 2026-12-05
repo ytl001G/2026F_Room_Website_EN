@@ -1,0 +1,618 @@
+/*
+ * 오펠리아 제온 연구 보고서 바인더 · 에바 ‘뇌파 장치’ 파일 (디자인 PDF tablet.pdf 11–14쪽).
+ * 크기는 논리 화면(높이 720, 폭 960–1560 = --np-screen-w) 기준 px. 오펠리아 보고서는 날짜마다 한 장을 쓴다.
+ * 색: 로그인 화면과 같은 검정 바탕 + 인물색(--rt-*) — 바인더·장은 어두운 판, 선·색인은 인물색(2026-11-12). 자리·치수는 PDF 그대로.
+ */
+.report-overlay { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  /* 바인더 뒤 바탕화면은 다른 문서 창과 같이 흐리게(2026-11-10 플레이테스트). */
+  background: var(--overlay-dim); -webkit-backdrop-filter: var(--overlay-blur); backdrop-filter: var(--overlay-blur); }
+.report-dialog { position: relative; }
+/* 넘김 버튼이 포커스를 받을 때 화면 밖 키보드까지 무대가 스크롤되지 않게 한다. */
+.skb-host:has(.ophelia-report) { overflow: clip; }
+.report-dialog__type, .report-book__status, .report-tab__label, .report-password-panel__desc {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+.report-book {
+  --rt-tint: var(--c-ophelia);
+  --rb-cover: color-mix(in oklab, var(--rt-tint) 9%, #101013);
+  --rb-inner: color-mix(in oklab, var(--rt-tint) 6%, #0e0e11);
+  --rb-accent: var(--rt-tint);
+  --rb-green: var(--c-noah);
+  --rb-blue: var(--c-eva);
+  --rb-index-tint: var(--rt-tint);
+  --rb-cream: color-mix(in oklab, var(--rb-index-tint) 24%, #17171b);
+  --rb-page: color-mix(in oklab, var(--rt-tint) 3%, #17171b);
+  --rb-stack: #1c1c21;
+  --rb-stack-2: #202026;
+  --rb-ink: var(--rt-text);
+  --rb-muted: var(--rt-text-dim);
+  --rb-wrong: var(--rt-wrong);
+  --rb-select: color-mix(in oklab, var(--rt-tint) 26%, #17171b);
+  --rb-clue-yellow: var(--c-ophelia);
+  --rb-clue-green: var(--c-noah);
+  /* 보고서 글씨: 오펠리아 손글씨(본문·라벨·입력칸), 노아가 끼어든 글은 노아 손글씨. */
+  --rb-hand: var(--font-hand-ophelia);
+  /* 바인더 치수: 높이는 화면 높이에 고정, 장 폭은 화면 폭에 따라 340–380. */
+  --rb-h: 594px;
+  --rb-top: 56px;
+  --rb-page-h: 484px;
+  --rb-page-w: clamp(340px, calc((var(--np-screen-w, 1280px) - 290px) / 2), 380px);
+  --rb-gap: 4px;
+  --rb-pad-l: 44px;
+  --rb-pad-r: 34px;
+  --rb-spread-w: calc(var(--rb-page-w) * 2 + var(--rb-gap) + var(--rb-pad-l) + var(--rb-pad-r));
+  --rb-tab-w: 46px;
+  --rb-tab-h: 276px;
+  position: relative;
+  width: var(--rb-spread-w);
+  height: var(--rb-h);
+  color: var(--rb-ink);
+  font-family: var(--rb-hand);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── 바인더 몸통·손잡이 ── */
+.report-binder {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: var(--rb-spread-w); transform: translateX(-50%);
+  background: var(--rb-inner); border-radius: 18px 0 18px 18px; box-shadow: inset 0 0 0 1px var(--rt-line), 0 20px 70px rgba(0, 0, 0, .6);
+}
+.ophelia-report {
+  --rb-index-tint: var(--c-ophelia);
+  --rb-joint-stripe: linear-gradient(135deg, var(--rb-index-tint) 50%, var(--rb-blue) 50%);
+  --rb-pad-r: var(--rb-pad-l);
+  --rb-cover-w: calc(var(--rb-spread-w) / 2);
+  --rb-turn-duration: 520ms;
+  --rb-turn-ease: cubic-bezier(.45, 0, .35, 1);
+}
+.ophelia-report[data-tone='noah'] { --rt-tint: var(--c-noah); }
+.ophelia-report[data-tone='eva'] { --rt-tint: var(--c-eva); --rb-index-tint: var(--c-eva); }
+/* 닫힌 책의 중심과 펼친 책의 중심을 같은 자리에 맞춘다. 두 판의 너비는 고정이다. */
+.ophelia-report .report-binder {
+  left: 0; transform: translateX(0); background: none; box-shadow: none;
+  touch-action: pan-y;
+  transition: transform var(--rb-turn-duration) var(--rb-turn-ease);
+}
+.ophelia-report[data-view='cover'] .report-binder { transform: translateX(calc(var(--rb-cover-w) / -2)); touch-action: none; }
+/* 드래그 책(useDragBook): 끌거나 눌러도 포커스 테두리·탭 하이라이트가 뜨지 않는다. 키보드 포커스(:focus-visible)만 보인다. */
+.ophelia-report .report-binder, .ophelia-report .report-binder * { -webkit-tap-highlight-color: transparent; }
+.ophelia-report .report-binder:focus, .ophelia-report .report-binder :focus:not(:focus-visible) { outline: none; }
+
+.report-binder__tab {
+  position: absolute; left: calc(100% - 1px); top: 0; z-index: 2; width: var(--rb-tab-w); height: var(--rb-tab-h);
+  background: var(--rb-inner); border-radius: 0 40px 34px 0; box-shadow: inset -1px 0 0 var(--rt-line), inset 0 1px 0 var(--rt-line), inset 0 -1px 0 var(--rt-line);
+}
+/* 손잡이 아래가 몸통으로 오목하게 이어진다. */
+.report-binder__tab::after {
+  content: ''; position: absolute; left: 0; top: 100%; width: 30px; height: 30px;
+  background: radial-gradient(circle at 100% 100%, transparent 29.5px, var(--rb-inner) 30px);
+}
+.report-binder__stickers { position: absolute; top: 72px; right: 6px; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
+/* 색인 스티커: 종이 끝에 붙은 크림색 띠 + 손잡이 위 색 끝. 누르면 그 구역으로 넘긴다. */
+.report-tab {
+  --tab-color: var(--rb-index-tint);
+  position: relative; display: block; width: 92px; height: 26px; padding: 0; border: 0; border-radius: 1px; cursor: pointer;
+  background: linear-gradient(90deg, var(--rb-cream) 0 calc(100% - 41px), var(--tab-color) calc(100% - 41px) 100%);
+  box-shadow: none; transform: rotate(-.8deg); transition: transform .18s ease, filter .18s ease;
+}
+.report-tab > .report-padlock {
+  position: absolute; top: 5px; right: 12px; width: 14px; height: 16px;
+  stroke: #fff; stroke-width: 4.8; filter: drop-shadow(0 0 1px #533a00);
+}
+.report-tab:nth-child(2n) { transform: rotate(.5deg); }
+.report-tab[data-tone='noah'] { --tab-color: var(--rb-green); }
+.report-tab[data-tone='eva'] { --tab-color: var(--rb-blue); }
+.report-tab[data-section='joint'] {
+  background: var(--rb-joint-stripe) right / 41px 100% no-repeat, var(--rb-cream);
+}
+.report-tab[aria-current='page'] { transform: translateX(5px) rotate(-.8deg); }
+.report-tab:not([aria-current='page']):not(:disabled):hover { filter: brightness(1.04); }
+.report-tab:focus-visible { outline: 2px solid var(--rb-ink); outline-offset: 2px; }
+.report-tab:disabled { cursor: default; }
+
+.report-binder__close {
+  position: absolute; left: 22px; top: 18px; z-index: 6; width: 36px; height: 36px; padding: 7px; border: 0; background: none;
+  color: var(--rb-ink); cursor: pointer;
+}
+.report-binder__tab > .report-binder__close {
+  top: 14px; left: 50%; transform: translateX(-50%);
+}
+.report-binder__close svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.report-binder__close:disabled { opacity: .3; cursor: default; }
+.report-binder__close:focus-visible, .report-arrow:focus-visible { outline: 2px solid var(--rb-ink); outline-offset: 1px; border-radius: 6px; }
+
+/* 표지 앞면과 첫 장이 놓인 안쪽 판을 한 축으로 돌린다. */
+.report-cover {
+  position: absolute; inset-block: 0; left: 50%; z-index: 4; width: var(--rb-cover-w);
+  transform: perspective(2000px) rotateY(-180deg);
+  transform-origin: left center; transform-style: preserve-3d;
+  transition: transform var(--rb-turn-duration) var(--rb-turn-ease);
+}
+.ophelia-report[data-view='cover'] .report-cover { transform: perspective(2000px) rotateY(0deg); }
+.report-cover__face, .report-board {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: 18px 0 18px 18px;
+}
+.report-cover__face {
+  background: radial-gradient(ellipse at 50% 42%, var(--rt-wash), transparent 70%), var(--rb-cover);
+  box-shadow: inset 0 0 0 1px var(--rt-line), inset 0 0 0 7px var(--rt-bezel), inset 0 0 0 8px var(--rt-faint);
+}
+.report-board { background: var(--rb-inner); box-shadow: inset 0 0 0 1px var(--rt-line), 0 20px 70px rgba(0, 0, 0, .6); }
+.report-cover__back { transform: rotateY(180deg); border-radius: 18px 0 0 18px; }
+.report-board--right { left: 50%; border-radius: 0 0 18px 0; }
+.report-board__title {
+  position: absolute; top: 18px; left: var(--rb-pad-l); margin: 0;
+  color: var(--rt-on); font: 500 17px/1.3 var(--rb-hand);
+}
+.report-board__page {
+  position: absolute; top: var(--rb-top); left: var(--rb-pad-l);
+  display: grid; isolation: isolate;
+  grid-template: var(--rb-page-h) / var(--rb-page-w);
+}
+.report-board--right .report-board__page { left: calc(var(--rb-gap) / 2); }
+.report-board__page > [data-slot] { grid-area: 1 / 1; }
+
+/* An inside sheet has a front and a back, with the spine between the live pages. */
+.report-turn {
+  --rb-turn-inset: calc(var(--rb-gap) / 2);
+  --rb-leaf-angle: -180deg;
+  --rb-leaf-duration: 460ms;
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  animation: report-turn-handoff var(--rb-leaf-duration) step-end both;
+}
+.report-turn[data-moving='left'] { --rb-leaf-angle: 180deg; }
+.report-turn__leaf, .report-turn__stationary { position: absolute; top: var(--rb-top); height: var(--rb-page-h); }
+.report-turn__leaf {
+  left: 50%; z-index: 1; width: calc(var(--rb-page-w) + var(--rb-turn-inset));
+  transform-origin: left center; transform-style: preserve-3d;
+  animation: report-turn-leaf var(--rb-leaf-duration) var(--rb-turn-ease) both;
+}
+.report-turn[data-moving='left'] .report-turn__leaf { left: auto; right: 50%; transform-origin: right center; }
+.report-turn__stationary { right: calc(50% + var(--rb-turn-inset)); width: var(--rb-page-w); }
+.report-turn[data-moving='left'] .report-turn__stationary { right: auto; left: calc(50% + var(--rb-turn-inset)); }
+.report-turn__face { position: absolute; inset: 0 0 0 var(--rb-turn-inset); }
+/* WebKit(Player)은 스크롤 영역처럼 따로 합성되는 자식 층에는 부모의 backface-visibility를 적용하지 않아, 장 글이 거울상으로 잠깐 비쳤다(2026-11-14). 자식까지 건다. */
+.report-turn__face, .report-turn__face * { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.report-turn__face--back { inset: 0 var(--rb-turn-inset) 0 0; transform: rotateY(180deg); }
+/* backface-visibility만 믿으면 WebKit(Player)에서 넘어간 뒤 거꾸로 된 앞면(b장)이 c장 위에 겹쳐 0.5초쯤 떨려 보였다(2026-11-14). 장이 90도를 지나는 순간(= 이징 cubic-bezier(.45,0,.35,1)에서 진행 0.5가 되는 시간 ≈ 전체의 40%)에 앞면을 끄고 뒷면을 켠다. 이징을 바꾸면 이 비율도 다시 구한다. */
+.report-turn__face--front { animation: report-face-front var(--rb-leaf-duration) step-end both; }
+.report-turn__face--back { animation: report-face-back var(--rb-leaf-duration) step-end both; }
+@keyframes report-face-front { 0% { opacity: 1; } 40% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes report-face-back { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 1; } }
+.report-turn[data-moving='left'] .report-turn__face--front { inset: 0 var(--rb-turn-inset) 0 0; }
+.report-turn[data-moving='left'] .report-turn__face--back { inset: 0 0 0 var(--rb-turn-inset); }
+/* 들리는 장 밑(새 오른쪽 자리)은 빈 장이 덮고 있다가, 장이 90도를 지난 뒤부터 서서히 걷힌다. 새 왼쪽(장 뒷면 글)은 돌아오는 동안 그대로 보이고, 두 새 장은 handoff 직전에 함께 또렷해진다(2026-11-13 — 오른쪽이 먼저, 왼쪽이 나중에 보이던 것). opacity만 움직여 WebKit에서도 가볍다. */
+.report-turn::before {
+  content: ''; position: absolute; top: var(--rb-top); height: var(--rb-page-h);
+  left: calc(50% + var(--rb-turn-inset)); width: var(--rb-page-w);
+  background: var(--rb-page); box-shadow: inset 0 0 0 1px var(--rt-faint);
+  animation: report-turn-reveal var(--rb-leaf-duration) linear both;
+}
+.report-turn[data-moving='left']::before { left: auto; right: calc(50% + var(--rb-turn-inset)); }
+@keyframes report-turn-reveal {
+  0%, 45% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes report-turn-leaf {
+  from { transform: perspective(2000px) rotateY(0deg); }
+  94%, 100% { transform: perspective(2000px) rotateY(var(--rb-leaf-angle)); }
+}
+/* Reveal both live sheets in the same frame, before React removes the turning layer. */
+@keyframes report-turn-handoff {
+  from { visibility: visible; }
+  94%, 100% { visibility: hidden; }
+}
+
+.report-cover__label {
+  position: absolute; left: 50%; margin: 0; transform: translateX(-50%);
+  color: var(--rt-on); text-align: center; white-space: nowrap;
+}
+.report-cover__label--title {
+  top: 174px; padding: 0 12px 17px; border-bottom: 1px solid var(--rb-accent);
+  font: 600 29px/1.3 var(--rb-hand);
+}
+.report-cover__label--name {
+  top: 382px;
+  color: var(--rb-muted); font: 400 17px/1.4 var(--rb-hand);
+}
+.report-cover__next { position: absolute; right: 8px; bottom: 10px; }
+/* 시안(2026-11-14): 표지 드래그 유도. 입력 장의 손가락(.report-password-panel__drag-icon)과 같은 모양이 표지 오른쪽 끝에서 왼쪽으로 쓸고, 'lift'는 그동안 표지 끝이 살짝 들린다. transform·opacity만 움직인다. 켜는 쪽은 ReportBookViewer의 coverHint(기본 꺼짐). */
+.report-cover__hint {
+  position: absolute; right: 22px; top: 74%; width: 44px; height: 44px; pointer-events: none; opacity: 0;
+  color: var(--rt-on); fill: var(--rb-cover); stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  animation: report-cover-hint 1.6s ease-out .6s infinite both;
+}
+.report-cover__hint .report-drag-trail { fill: none; opacity: .65; }
+.report-book[data-hint='lift'] .report-cover { animation: report-cover-lift 1.6s cubic-bezier(.4, 0, .2, 1) .6s infinite both; }
+/* 끌기로 보이게(2026-11-14): 손가락이 눌러 잡고(조금 작아짐) → 일정하게 왼쪽 위로 끌고 → 놓고 바로 사라진다. 2026-11-15: 끌기·사라짐을 빠르게, 나머지는 쉰다. */
+@keyframes report-cover-hint {
+  0% { opacity: 0; transform: translateX(10px) rotate(-28deg) scale(1); }
+  5% { opacity: 1; transform: translateX(0) rotate(-28deg) scale(1); }
+  9% { opacity: 1; transform: translateX(0) rotate(-28deg) scale(.86); animation-timing-function: linear; }
+  37% { opacity: 1; transform: translate(-150px, -20px) rotate(-28deg) scale(.86); }
+  40% { opacity: 1; transform: translate(-150px, -20px) rotate(-28deg) scale(1); }
+  46%, 100% { opacity: 0; transform: translate(-150px, -20px) rotate(-28deg) scale(1); }
+}
+.report-cover__trail {
+  /* 끄는 동안 손가락 뒤로 실제 선택 상자처럼 테두리가 다 있는 상자가 커진다(2026-11-15). 오른쪽 아래(손가락 출발점)에 붙어 크기만 자란다. */
+  position: absolute; right: 54px; bottom: calc(26% - 12px); width: 0; height: 0; box-sizing: border-box; pointer-events: none; opacity: 0;
+  border: 1.5px solid var(--rt-on); border-radius: 13px;
+  animation: report-cover-trail 1.6s .6s infinite both;
+}
+@keyframes report-cover-trail {
+  0%, 8% { opacity: 0; width: 0; height: 0; animation-timing-function: linear; }
+  9% { opacity: 1; width: 0; height: 0; animation-timing-function: linear; }
+  37% { opacity: 1; width: 150px; height: 20px; }
+  46%, 100% { opacity: 0; width: 150px; height: 20px; }
+}
+@keyframes report-cover-lift {
+  0%, 9% { transform: perspective(2000px) rotateY(0deg); }
+  37% { transform: perspective(2000px) rotateY(-9deg); }
+  46%, 100% { transform: perspective(2000px) rotateY(0deg); }
+}
+
+
+/* ── 펼친 두 장 ── */
+.report-spread {
+  position: absolute; top: var(--rb-top); left: var(--rb-pad-l); z-index: 1; display: grid; isolation: isolate;
+  grid-template-columns: var(--rb-page-w) var(--rb-page-w); grid-template-rows: var(--rb-page-h); column-gap: var(--rb-gap);
+}
+.brain-file .report-spread { animation: report-fade-in .32s ease-out; }
+.report-spread > [data-slot='left'] { grid-area: 1 / 1; }
+.report-spread > [data-slot='right'] { grid-area: 1 / 2; }
+/* 장 뒤에 비스듬히 겹친 종이(쌓인 장). */
+.report-spread__stack { position: relative; z-index: 0; }
+.report-spread__stack::before, .report-spread__stack::after { content: ''; position: absolute; inset: 0; background: var(--rb-stack); }
+.report-spread__stack[data-slot='left']::before { transform: translate(-12px, 6px) rotate(-1.6deg); }
+.report-spread__stack[data-slot='left']::after { transform: translate(-4px, -9px) rotate(.9deg); background: var(--rb-stack-2); }
+.report-spread__stack[data-slot='right']::before { transform: translate(14px, 18px) rotate(2.2deg); }
+.report-spread__stack[data-slot='right']::after { transform: translate(3px, -13px) rotate(-1deg); background: var(--rb-stack-2); }
+
+.report-sheet {
+  position: relative; z-index: 1; box-sizing: border-box; min-width: 0; height: var(--rb-page-h); padding: 30px 28px 62px 26px;
+  background: var(--rb-page); box-shadow: inset 0 0 0 1px var(--rt-faint); animation: report-sheet-next .24s ease-out;
+}
+.report-sheet[data-direction='previous'] { animation-name: report-sheet-previous; }
+.report-sheet--blank, .report-sheet--lock, .ophelia-report .report-sheet { animation: none; }
+/* 다른 장을 보는 동안 잠금 장(입력칸)은 마운트된 채 숨는다. */
+.report-sheet--offstage { display: none; }
+.report-sheet--measure { position: absolute; left: 0; top: 0; z-index: -1; width: var(--rb-page-w); visibility: hidden; pointer-events: none; animation: none; }
+.report-sheet__host { position: relative; }
+.report-book__measure { position: absolute; left: 0; top: 0; height: auto !important; overflow: visible !important; visibility: hidden; }
+
+/* 장 본문: 긴 날짜 기록은 장 안에서 스크롤한다. */
+.report-sheet__flow {
+  height: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: stretch;
+  font: 400 17px/1.28 var(--rb-hand); color: var(--rb-ink); word-break: keep-all; overflow-wrap: anywhere;
+}
+.report-sheet__flow, .report-sheet__flow * { -webkit-user-select: text; user-select: text; }
+.ophelia-report .report-sheet__flow[data-reading-scroll] { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.ophelia-report .report-sheet__flow:not([data-reading-scroll]) { overflow: clip; }
+.ophelia-report .report-sheet__flow, .ophelia-report .report-sheet__flow * {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+/* The narrow strip beside the selection surface can still scroll long text on touch screens. */
+/* 단서를 고르는 장: 장 어디서든 상자 드래그(useReportGestures) — 글 덩어리 밖 여백에서도. */
+.ophelia-report .report-sheet[data-reveal-on-select] { cursor: crosshair; touch-action: none; }
+.ophelia-report [data-reveal-on-select] .report-sheet__flow {
+  --rb-selection-gutter: 12px;
+  position: relative; margin-right: calc(-1 * var(--rb-selection-gutter));
+}
+.report-sheet__flow > *, .report-sheet__selectable > * { flex: none; margin: 0; }
+.report-sheet__flow > .report-sheet__selectable {
+  display: flex; flex-direction: column;
+  margin-right: var(--rb-selection-gutter); touch-action: none; cursor: crosshair;
+}
+/* 선택 가능한 글이 펼쳐져 있으면 책 전체가 사각형 선택 판이다(여백·맞은쪽에서 시작해도 된다). 글 스크롤 칸은 제 touch-action을 쓴다. */
+.ophelia-report .report-binder:has(.report-sheet:is([data-slot='left'], [data-slot='right']) .report-sheet__selectable) { touch-action: none; cursor: crosshair; }
+.report-selection-box {
+  /* 책(binder) 안의 맨 위 — 쪽·화살표·탭·닫기(최대 z 6)·넘김 장 위에 그린다. */
+  position: absolute; z-index: 30; pointer-events: none; box-sizing: border-box; min-width: 1px; min-height: 1px;
+  /* 3D로 돌린 표지(합성 레이어) 위에 겹친다: 제 레이어로 올려 끄는 동안 책 본문을 다시 그리지 않게 한다. */
+  left: 0; top: 0; will-change: transform;
+}
+.report-selection-box, .report-password-panel__input {
+  border: 1.5px solid var(--rt-on); border-radius: 13px; background: transparent;
+}
+.report-selection-box[data-tone='noah'] { border-color: var(--c-noah); } /* 노아 잠금 뒤 최·적·해 쪽(useReportGestures) */
+.report-entry__date {
+  align-self: flex-start; margin: 42px 0 0 -3px; padding: 0 10px 6px 3px;
+  font: 400 17px/1.3 var(--rb-hand); color: var(--rb-ink);
+  background: linear-gradient(var(--rb-accent), var(--rb-accent)) left bottom / 100% 2px no-repeat;
+}
+.report-entry__date[data-joint] {
+  background: var(--rb-joint-stripe) left bottom / 100% 2px no-repeat, var(--rb-joint-stripe);
+  background-clip: padding-box, text;
+  color: transparent;
+}
+.report-entry__date[data-hand='noah'] { font-family: var(--font-hand-noah); background-image: linear-gradient(var(--rb-green), var(--rb-green)); }
+.report-sheet__flow .report-paragraph { margin-top: 19px; font: inherit; white-space: pre-line; }
+.report-sheet__flow .report-entry__date + .report-paragraph { margin-top: 19px; }
+.report-sheet__flow > :first-child, .report-sheet__selectable > :first-child { margin-top: 0; }
+/* 노아 손글씨는 같은 크기에서 글자가 작아 보여 조금 키운다(PDF 14쪽 비율). */
+.report-sheet__flow .record-noah-font { font-family: var(--font-hand-noah); font-size: 1.08em; }
+/* 노아의 숨겨진 기록(오펠리아 보고서의 noah-hidden 구역): 대사가 작아 읽기 힘들다는 의견으로 더 키운다(2026-11-14). 다른 노아 손글씨(메모 등)는 그대로. */
+.report-sheet[data-section='noah-hidden'] .record-noah-font { font-size: 1.05em; } /* 1.32em은 1·2장이 장 밖으로 잘렸다 — 장 높이에 맞게 다시 줄임(2026-11-14) */
+/* 손글씨 글꼴에는 굵은 면이 없다: 합성 굵기 대신 테두리로 굵게(글자 폭이 그대로라 장 나누기가 흔들리지 않는다). */
+.report-sheet__flow strong { font-weight: 400; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.report-meta { display: flex; flex-direction: column; gap: 1px; padding-bottom: 9px; border-bottom: 1px dashed var(--rt-line); font-size: 13.5px; color: var(--rb-muted); }
+.report-meta > p { margin: 0; }
+
+/* 제48행성일(노아가 끼어든 글): 노아 글씨, 잉크는 그대로. 숨겨진 기록(noah): 노아 글씨 + 초록 잉크. */
+.report-paragraph[data-variant='intrusion'] { font-style: normal; }
+.report-sheet__flow .report-paragraph[data-variant='noah'] { color: var(--c-noah); }
+.report-closing-spread {
+  position: absolute;
+  inset: var(--rb-top) var(--rb-pad-l) auto;
+  z-index: 4;
+  height: var(--rb-page-h);
+  justify-content: center;
+  align-items: center;
+  padding-inline: 28px;
+  text-align: center;
+  pointer-events: none;
+}
+.ophelia-report .report-sheet__flow:not([data-reading-scroll]) { gap: 14px; }
+.ophelia-report .report-sheet__flow:not([data-reading-scroll]) > .report-paragraph { margin-top: 0; }
+.report-sheet__flow .report-paragraph[data-variant='noah'] strong {
+  font-size: 1.45em;
+  -webkit-text-stroke: 0;
+}
+/* 공동 연구 기록 끝의 ‘옮겨짐’: 장 가운데 찍힌 파란 도장. */
+.report-sheet__flow:has(> [data-variant='moved']) { position: relative; }
+.report-sheet__flow .report-paragraph[data-variant='moved'] {
+  position: absolute; top: 50%; left: 50%; width: max-content; margin: 0; padding: 8px 20px;
+  white-space: nowrap;
+  border: 2px solid var(--rb-blue); border-radius: 6px;
+  color: var(--rb-blue); font: 700 26px/1.25 var(--font-ui); letter-spacing: .32em; text-indent: .32em;
+  box-shadow: inset 0 0 0 2px var(--rb-page), inset 0 0 0 3px color-mix(in srgb, var(--rb-blue) 70%, transparent);
+  transform: translate(-50%, -50%) rotate(-4deg); opacity: .92;
+}
+
+/* 낭독 강조: 비아 주황, 노아 기록 음성은 초록. 자리를 바꾸지 않는다(배경·그림자만). */
+.report-paragraph { --report-hl: var(--c-vea); border-radius: 2px; transition: background-color .25s ease, box-shadow .25s ease; }
+.report-paragraph[data-tone='noah'] { --report-hl: var(--c-noah); }
+.report-sheet__flow .report-paragraph[data-highlight='true'] {
+  background: color-mix(in srgb, var(--report-hl) 20%, transparent);
+  box-shadow: -7px 0 0 color-mix(in srgb, var(--report-hl) 20%, transparent), 4px 0 0 color-mix(in srgb, var(--report-hl) 20%, transparent);
+}
+
+/* 숨은 글자 단서: 선택(드래그)했을 때만 겨자/초록으로 드러난다(평소엔 본문과 같다). */
+.report-clue { color: inherit; font: inherit; }
+.report-clue[data-clue-color='yellow'] { --rb-clue: var(--rb-clue-yellow); }
+.report-clue[data-clue-color='green'] { --rb-clue: var(--rb-clue-green); }
+.report-clue:is([data-selected='true'], [data-area-selected]) {
+  color: var(--rb-clue); background: var(--rb-select);
+  box-shadow: -1px 0 var(--rb-select), 1px 0 var(--rb-select); -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.report-sheet__flow::selection, .report-sheet__flow *::selection { background: var(--rb-select); color: var(--rb-ink); }
+.report-sheet__flow .report-clue::selection { color: var(--rb-clue); }
+
+/* 장 아래 화살표 */
+.report-arrow { display: grid; place-items: center; width: 46px; height: 40px; padding: 0; border: 0; background: none; color: var(--rb-ink); cursor: pointer; }
+.report-arrow svg { width: 32px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* 드래그 책(오펠리아 보고서·노아 기록·에바 뇌파 장치)은 장 아래 삼각형 화살표를 그리지 않는다(2026-11-15) — 넘기기는 밀기·탭으로. */
+.ophelia-report .report-arrow { display: none; }
+.report-arrow:disabled { opacity: .16; cursor: default; }
+.report-arrow[data-attention='true']:not(:disabled) { color: var(--c-vea); animation: report-nudge 1.1s ease-in-out infinite; }
+.report-arrow--previous[data-attention='true']:not(:disabled) { animation-name: report-nudge-back; }
+/* 노아 하손 비공개 기록 1·2장: 글이 짧아 장이 꽉 차게 키운다(넘기기 버튼이 장 밖이라 아래 여백도 줄인다). */
+/* data-page는 넘기는 동안의 복사본에서 지워지므로 남아 있는 data-source-page로 고른다(넘길 때도 같은 크기). */
+.report-sheet:is([data-source-page='noah-1'], [data-source-page='noah-2']) { padding-bottom: 30px; }
+.report-sheet:is([data-source-page='noah-1'], [data-source-page='noah-2']) .report-sheet__flow { font-size: 22px; }
+/* 넘기기 버튼은 장 아래(바인더 아래 여백)에 둔다 — 장 안 글을 가리지 않게. */
+.report-spread__prev { position: absolute; left: 14px; top: calc(100% + 8px); z-index: 3; }
+.report-spread__next { position: absolute; right: 14px; top: calc(100% + 8px); z-index: 3; }
+
+/* ── 잠금 장: 자물쇠 + 둥근 입력칸 ── */
+.report-lock { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 108px; }
+.report-padlock { width: 30px; height: 36px; }
+.report-padlock { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.report-padlock__shackle { transition: d .3s ease; }
+
+.report-password-panel {
+  /* 노아 메모의 가짜 입력칸(FakeInput)처럼 바인더 밖에서도 같은 모양이 되도록 색을 여기서도 정한다. */
+  --rb-ink: var(--rt-on);
+  --rb-muted: var(--rt-text-dim);
+  --rb-wrong: var(--rt-wrong);
+  --rb-green: var(--c-noah);
+  --rb-input-focus: var(--c-ophelia);
+  display: flex; flex-direction: column; align-items: center; box-sizing: border-box; width: 100%;
+  color: var(--rb-ink); font-family: var(--font-hand-ophelia);
+}
+.report-password-panel[data-tone='noah'] {
+  --rt-tint: var(--c-noah);
+  --rb-input-focus: var(--c-noah);
+}
+/* 2부 공동 연구 보고서(오펠리아·에바)를 여는 칸(2026-11-15): 기본은 오펠리아 노랑(테두리·포커스·정답), 손 아이콘과 자물쇠 고리만 에바 파랑. */
+.report-password-panel[data-tone='joint'] { --rb-input-focus: var(--c-ophelia); --rb-green: var(--c-ophelia); }
+.report-password-panel[data-tone='joint']:not([data-status='wrong']):not([data-status='ok']) .report-password-panel__input { border-color: var(--c-ophelia); }
+.report-password-panel[data-tone='joint'] .report-password-panel__drag-icon { color: var(--c-eva); }
+/* 자물쇠: 몸통(네모)은 노랑, 고리는 파랑 — 정답으로 열릴 때도 그대로(2026-11-15). */
+.report-password-panel[data-tone='joint'] > .report-padlock rect { stroke: var(--c-ophelia); }
+.report-password-panel[data-tone='joint'] > .report-padlock .report-padlock__shackle { stroke: var(--c-eva); }
+.report-password-panel > .report-padlock { width: 30px; height: 36px; margin-bottom: 26px; }
+.report-password-panel__linked {
+  display: inline-flex; align-items: center; gap: 6px; margin: -12px 0 14px; padding: 4px 12px 4px 9px; border-radius: 999px;
+  background: var(--c-noah-soft); color: var(--c-noah); font: 600 12.5px/1.2 var(--font-ui);
+}
+.report-chain { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.report-password-panel__form { position: relative; width: 100%; max-width: 300px; margin: 0; border-radius: 13px; container-type: inline-size; }
+.report-password-panel__input {
+  display: block; box-sizing: border-box; width: 100%; height: 44px; margin: 0; padding: 0 44px;
+  color: var(--rb-ink); font: 400 19px/1 var(--font-hand-ophelia); letter-spacing: .08em; text-align: center; outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.report-password-panel__input[data-align-hangul],
+.report-password-panel__input:placeholder-shown { padding-bottom: 4px; }
+.report-password-panel__input::placeholder { color: var(--rb-muted); opacity: 1; }
+.report-password-panel__input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rb-input-focus) 55%, transparent); }
+/* 1부 입력칸이 포커스되면 테두리 빛이 밝아졌다 어두워졌다 한다(2026-11-15). 입력칸에는 그리기 애니메이션이 걸려 있어 감싼 form에 건다. 정답·오답 표시 중에는 그 색을 둔다. */
+.report-password-panel:not([data-status='wrong']):not([data-status='ok']) .report-password-panel__input:focus { box-shadow: none; }
+.report-password-panel:not([data-status='wrong']):not([data-status='ok']) .report-password-panel__form:focus-within { animation: report-focus-pulse 1.6s ease-in-out infinite; }
+@keyframes report-focus-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rb-input-focus) 40%, transparent); }
+  50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rb-input-focus) 75%, transparent); }
+}
+.report-password-panel__input:disabled { opacity: .45; }
+.report-password-panel__drag-icon {
+  position: absolute; right: -27.3px; bottom: -27.5px; width: 36px; height: 36px; pointer-events: none;
+  transform: rotate(-28deg); fill: var(--rt-bg); stroke: currentColor; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.report-password-panel[data-tone='noah'] .report-password-panel__drag-icon { color: var(--c-noah); }
+.report-password-panel__drag-icon .report-drag-trail { fill: none; opacity: .65; }
+/* 입력칸이 손가락으로 끌어 그리듯 생긴다(2026-11-14): 입력 장이 보일 때마다 한 번(0.5초). 칸은 왼쪽에서 오른쪽으로 드러나고 손가락이 그 끝을 따라가 제자리에 선다. 1부 입력칸 한정 — 공동 연구(2부)는 제외. */
+/* 장을 넘기는 동안(--rb-leaf-duration 460ms)에는 그리지 않고 다 넘어간 뒤 시작한다(2026-11-14 — 넘기는 중에 돌아 안 보였다). 기다리는 동안은 칸이 숨어 있다. */
+.report-lock { --rb-draw-delay: .5s; }
+/* 실제 선택 상자처럼 그린다(2026-11-15): 테두리가 다 있는 상자가 왼쪽 위 모서리에서 손가락을 따라 커지고, 다 커지면 진짜 입력칸으로 바뀐다. 작은 상자 하나의 크기만 움직인다. */
+.report-lock[data-draw] .report-password-panel:not([data-tone='joint']) .report-password-panel__form::after {
+  content: ''; position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: none;
+  border: 1.5px solid var(--rt-on); border-radius: 13px; opacity: 0;
+}
+.report-lock[data-draw='a'] .report-password-panel:not([data-tone='joint']) .report-password-panel__form::after { animation: report-draw-box-a .5s cubic-bezier(.4, 0, .2, 1) var(--rb-draw-delay) both; }
+.report-lock[data-draw='b'] .report-password-panel:not([data-tone='joint']) .report-password-panel__form::after { animation: report-draw-box-b .5s cubic-bezier(.4, 0, .2, 1) var(--rb-draw-delay) both; }
+.report-lock[data-draw='a'] .report-password-panel:not([data-tone='joint']) .report-password-panel__input { animation: report-draw-a .5s step-end var(--rb-draw-delay) both; }
+.report-lock[data-draw='b'] .report-password-panel:not([data-tone='joint']) .report-password-panel__input { animation: report-draw-b .5s step-end var(--rb-draw-delay) both; }
+.report-lock[data-draw='a'] .report-password-panel:not([data-tone='joint']) .report-password-panel__drag-icon { animation: report-finger-a .5s cubic-bezier(.4, 0, .2, 1) var(--rb-draw-delay) both; }
+.report-lock[data-draw='b'] .report-password-panel:not([data-tone='joint']) .report-password-panel__drag-icon { animation: report-finger-b .5s cubic-bezier(.4, 0, .2, 1) var(--rb-draw-delay) both; }
+@keyframes report-draw-a { from { opacity: 0; } to { opacity: 1; } }
+@keyframes report-draw-b { from { opacity: 0; } to { opacity: 1; } }
+@keyframes report-draw-box-a { from { width: 0; height: 0; opacity: 1; } 99.9% { width: 100%; height: 100%; opacity: 1; } to { width: 100%; height: 100%; opacity: 0; } }
+@keyframes report-draw-box-b { from { width: 0; height: 0; opacity: 1; } 99.9% { width: 100%; height: 100%; opacity: 1; } to { width: 100%; height: 100%; opacity: 0; } }
+/* 손가락은 transform으로만 움직인다(2026-11-14 — right를 움직이면 iPad에서 끊겼다). 손가락 끝이 칸 왼쪽 위 모서리(폭 100cqw, 높이 44px 위)에서 출발해 오른쪽 아래 모서리에 선다. right/bottom은 -28도 돌린 끝이 모서리에 오게 잰 값 — 상자를 대각선으로 그리듯(2026-11-15). */
+@keyframes report-finger-a { from { transform: translate(-100cqw, -44px) rotate(-28deg); } to { transform: rotate(-28deg); } }
+@keyframes report-finger-b { from { transform: translate(-100cqw, -44px) rotate(-28deg); } to { transform: rotate(-28deg); } }
+.report-password-panel__submit {
+  position: absolute; right: 5px; top: 50%; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 9px;
+  background: none; color: var(--rb-ink); opacity: .5; cursor: pointer; transform: translateY(-50%);
+}
+.report-password-panel__submit svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.report-password-panel__submit:hover:not(:disabled), .report-password-panel__submit:focus-visible { opacity: 1; }
+.report-password-panel__submit:disabled { opacity: .2; cursor: default; }
+.report-password-panel__result { margin: 12px 0 0; font: 400 15px/1.4 var(--font-hand-ophelia); color: var(--rb-wrong); text-align: center; animation: report-fade-in .18s ease-out; }
+.report-password-panel__result[data-result='already'], .report-password-panel__result[data-result='locked'] { color: var(--rb-muted); }
+.report-password-panel[data-status='wrong'] .report-password-panel__input { border-color: var(--rb-wrong); background: color-mix(in srgb, var(--rb-wrong) 14%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rb-wrong) 28%, transparent); }
+.report-password-panel[data-shake='a'] .report-password-panel__form { animation: report-shake-a .36s ease-in-out; }
+.report-password-panel[data-shake='b'] .report-password-panel__form { animation: report-shake-b .36s ease-in-out; }
+.report-password-panel[data-status='ok'] .report-padlock { color: var(--rb-green); }
+.report-password-panel[data-status='ok'] .report-password-panel__input { border-color: var(--rb-green); background: color-mix(in srgb, var(--rb-green) 16%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rb-green) 28%, transparent); animation: report-ok-blink 0.3s ease-in-out 3 both; }
+@keyframes report-ok-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.report-password-panel .mn-debug { margin-top: 14px; font-family: var(--font-ui); }
+
+/* ── 숨겨진 기록 해금 글리치(초록) ── */
+.report-book__glitch {
+  position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; overflow: hidden;
+  background: rgba(14, 22, 16, .9); color: var(--c-noah); font: 700 20px var(--font-mono); letter-spacing: .12em;
+}
+.report-book__glitch::before, .report-book__glitch::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.report-book__glitch::before { background: repeating-linear-gradient(0deg, transparent 0 8px, rgba(67, 160, 71, .24) 8px 10px); animation: report-glitch-lines .9s steps(3) both; }
+.report-book__glitch::after { background: linear-gradient(transparent 25%, rgba(67, 160, 71, .35) 25% 29%, transparent 29% 62%, rgba(67, 160, 71, .2) 62% 66%, transparent 66%); animation: report-glitch-slices .9s steps(3) both; }
+
+/* 대사 재생 중(서버 ui.lock): 자리는 그대로 두고 버튼만 숨긴다. */
+.game[data-busy='true'] .report-dialog button { visibility: hidden; }
+
+@keyframes report-sheet-next { from { opacity: .35; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+@keyframes report-sheet-previous { from { opacity: .35; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes report-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes report-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+@keyframes report-nudge-back { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
+@keyframes report-shake-a { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes report-shake-b { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes report-glitch-lines { 0% { transform: translateY(-12px); } 100% { transform: translateY(12px); } }
+@keyframes report-glitch-slices { 0% { transform: translateX(-20px); } 50% { transform: translateX(20px); } 100% { transform: translateX(0); } }
+
+/* ── 에바 ‘뇌파 장치’ 파일: 같은 바인더, 에바 파랑 ── */
+.report-book[data-tone='eva'] {
+  --rt-tint: var(--c-eva);
+  --rb-hand: var(--font-hand-eva);
+}
+.brain-file .report-sheet__flow { display: flex; flex-direction: column; }
+.brain-file__block { display: flex; flex-direction: column; flex: none; }
+.brain-file__block + .brain-file__block { margin-top: 16px; }
+.brain-file .report-entry__date { margin-top: 0; font-weight: 700; }
+.brain-file .report-entry__date + .report-paragraph { margin-top: 14px; }
+.brain-file .report-paragraph { margin: 0; font: inherit; white-space: pre-line; }
+.brain-file .report-paragraph + .report-paragraph { margin-top: 14px; }
+/* 첫 장(에바의 비공개 메모): 소제목·본문 모두 에바 파랑. */
+.brain-file .report-paragraph[data-ink='eva'],
+.brain-file__memo-head {
+  color: var(--c-eva-memo);
+}
+.brain-file .report-paragraph strong { font-weight: inherit; -webkit-text-stroke: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+/* 둘째 장 맨 위 왼쪽 ‘공동연구’ 라벨. */
+.brain-file__label { margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px dashed var(--rt-line); text-align: left; font: 700 17px/1.3 var(--rb-hand); color: var(--rb-muted); letter-spacing: .04em; }
+/* 공동 연구 제목: 글자가 가운데에서 오펠리아 노랑 · 에바 파랑으로 반씩 갈라진다(2026-11-14). */
+.joint-ink { background: linear-gradient(90deg, var(--c-ophelia) 50%, var(--c-eva) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+/* 두 장에 걸쳐 한가운데에 놓이는 내용(눌린다). 글은 왼쪽 정렬이고 덩어리만 가운데다. */
+.brain-file__center {
+  position: absolute; inset: var(--rb-top) var(--rb-pad-l) auto; z-index: 4; height: var(--rb-page-h);
+  display: flex; align-items: center; justify-content: center; animation: brain-center-in 220ms ease-out both;
+}
+.brain-file__center[data-turning] { visibility: hidden; animation: none; }
+@keyframes brain-center-in { from { opacity: 0; } to { opacity: 1; } }
+.brain-file__wide { width: calc(var(--rb-page-w) * 1.25); max-width: 100%; display: flex; flex-direction: column; text-align: left; }
+/* 1장을 두 페이지로 나눌 때(arrowSheet): 왼쪽 페이지 = 공동연구, 오른쪽 페이지 = 뒷 장에 장치가 있다는 화살표. */
+.brain-file__center[data-pages] { gap: var(--rb-gap); }
+.brain-file__center[data-pages] .brain-file__wide[data-sheet='memo'] { width: var(--rb-page-w); }
+.brain-file__center[data-pages] .brain-file__wide[data-sheet='memo'],
+.brain-file__center[data-pages] .brain-file__wide[data-sheet='results'] { flex: none; box-sizing: border-box; padding: 30px 28px 0 26px; align-self: flex-start; } /* 다른 기록 페이지(.report-sheet)와 같은 안쪽 여백 — ‘공동연구’는 제목이라 페이지 위쪽에 둔다 */
+.brain-file__hint .brain-file__runrow { margin-top: 0; }
+.brain-file__hint { flex: none; width: var(--rb-page-w); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.brain-file__hint-cap { margin: 0; font: 600 14px/1.4 var(--rb-hand); letter-spacing: .04em; color: var(--c-eva); opacity: .85; text-align: center; }
+.brain-file__arrow { width: 190px; height: 84px; fill: none; stroke: var(--c-eva); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .9; } /* 뇌파 장치(머리띠) 선화 + 바인더 ‘다음’ 화살표와 같은 모양의 화살표(viewBox 1단위 = 1px) */
+.brain-file__runrow { display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 30px; }
+/* 가운데 이음선 없음(2026-11-14): 노아 숨겨진 기록 3~4장처럼 두 판·두 장 사이의 안쪽 변과 틈을 지우고 한 면처럼 이어 보이게 한다. */
+.brain-file .report-cover__back { box-shadow: inset 1px 0 0 var(--rt-line), inset 0 1px 0 var(--rt-line), inset 0 -1px 0 var(--rt-line), 0 20px 70px rgba(0, 0, 0, .6); }
+.brain-file .report-board--right { box-shadow: inset -1px 0 0 var(--rt-line), inset 0 1px 0 var(--rt-line), inset 0 -1px 0 var(--rt-line), -2px 0 0 var(--rb-inner), 0 20px 70px rgba(0, 0, 0, .6); }
+.brain-file .report-cover__face { visibility: hidden; }
+.brain-file .report-sheet[data-slot='left'] { box-shadow: inset 1px 0 0 var(--rt-faint), inset 0 1px 0 var(--rt-faint), inset 0 -1px 0 var(--rt-faint), calc(var(--rb-gap) / 2) 0 0 var(--rb-page); }
+.brain-file .report-sheet[data-slot='right'] { box-shadow: inset -1px 0 0 var(--rt-faint), inset 0 1px 0 var(--rt-faint), inset 0 -1px 0 var(--rt-faint), calc(var(--rb-gap) / -2) 0 0 var(--rb-page); }
+.brain-file__wave { width: 150px; height: 64px; fill: none; stroke: var(--c-eva); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.brain-file__run {
+  min-width: 200px; height: 56px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--rt-on); color: var(--rt-bezel); cursor: pointer;
+  font: 700 18px/1 var(--font-ui); letter-spacing: .04em; box-shadow: 0 0 22px var(--rt-faint); transition: transform .12s ease, box-shadow .12s ease, background-color .2s ease;
+}
+.brain-file__run:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.brain-file__run:disabled { background: transparent; box-shadow: inset 0 0 0 1px var(--rt-line); color: var(--rt-line); cursor: default; }
+.brain-file__run:focus-visible { outline: 2px solid var(--rb-ink); outline-offset: 3px; }
+.brain-file__run.is-attention { border-radius: 999px; }
+/* 나비야 일시정지/재생(실행 버튼 옆, 같은 에바 파랑 원 — 번짐 없음) */
+.brain-file__runbtns { display: flex; align-items: center; gap: 14px; }
+.brain-file__music {
+  width: 56px; height: 56px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--c-eva); cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--c-eva); display: grid; place-items: center; transition: transform .12s ease;
+}
+.brain-file__music svg { width: 24px; height: 24px; fill: currentColor; }
+.brain-file__music:active { transform: translateY(2px); }
+.brain-file__music:focus-visible { outline: 2px solid var(--rb-ink); outline-offset: 3px; }
+.brain-file .mn-debug { font-family: var(--font-ui); }
+.brain-file__debug { position: absolute; left: 50%; bottom: 8px; z-index: 6; transform: translateX(-50%); }
+
+
+/* 노아의 숨겨진 기록 3~4장(한 장으로 이어진 글): 가운데 판 이음선을 지운다(왼쪽 판의 오른쪽 변·오른쪽 판의 왼쪽 변). */
+.ophelia-report:has(.report-sheet[data-page='noah-3']:not(.report-sheet--offstage)) .report-cover__back {
+  box-shadow: inset 1px 0 0 var(--rt-line), inset 0 1px 0 var(--rt-line), inset 0 -1px 0 var(--rt-line), 0 20px 70px rgba(0, 0, 0, .6);
+}
+.ophelia-report:has(.report-sheet[data-page='noah-3']:not(.report-sheet--offstage)) .report-board--right {
+  /* 두 판 사이 1px 틈도 판 색으로 메운다. */
+  box-shadow: inset -1px 0 0 var(--rt-line), inset 0 1px 0 var(--rt-line), inset 0 -1px 0 var(--rt-line), -2px 0 0 var(--rb-inner), 0 20px 70px rgba(0, 0, 0, .6);
+}
+/* 펼친 동안 뒤로 넘어간 표지 앞면의 테두리가 가운데에 비쳐 보인다 — 이 장에서는 숨긴다. */
+.ophelia-report:has(.report-sheet[data-page='noah-3']:not(.report-sheet--offstage)) .report-cover__face { visibility: hidden; }
+/* 두 장 사이 틈도 종이색으로 메워 한 장처럼 — 안쪽 변의 옅은 선은 그리지 않는다. */
+.report-sheet[data-page='noah-3'] {
+  box-shadow: inset 1px 0 0 var(--rt-faint), inset 0 1px 0 var(--rt-faint), inset 0 -1px 0 var(--rt-faint), calc(var(--rb-gap) / 2) 0 0 var(--rb-page);
+}
+.report-sheet[data-page='noah-4'] {
+  box-shadow: inset -1px 0 0 var(--rt-faint), inset 0 1px 0 var(--rt-faint), inset 0 -1px 0 var(--rt-faint), calc(var(--rb-gap) / -2) 0 0 var(--rb-page);
+}
+
+/* 비공개 연구 기록 탭: 자물쇠 대신 빗금 친 눈. */
+.report-tab > .report-hidden-eye {
+  position: absolute; top: 4px; right: 10px; width: 19px; height: 19px; overflow: visible;
+  fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1px #533a00);
+}
+
+/* 공동 연구(1·2장) 기록은 한 장 너비로(2026-11-14). 3·4장 메모는 그대로. */
+.brain-file__wide[data-sheet='results'] { width: var(--rb-page-w); }

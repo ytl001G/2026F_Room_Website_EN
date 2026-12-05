@@ -1,0 +1,438 @@
+<!doctype html>
+<meta charset="utf-8">
+<body style="margin:0;background:#000">
+<canvas id="c"></canvas>
+<script>
+// 릴리의 고백 영상 그림 5장(2번 방은 그림자 단계별 4장 더, 3번 새벽은 다섯 인물 층 1장 더, 4번은 고개 떨군 판 1장 더): 검은 종이에 파스텔로 그린 듯, 수천 개의 짧은 획으로 칠한다(seed 고정 — 다시 그려도 같은 그림).
+// 좌표는 1280×720, 출력은 K배(1600×900). ?scene=1..5 (2번은 &shadows=0..4: 벽에 뜬 친구 그림자 수, 3번은 &part=group·armr·arml·front: 다섯의 몸·오른팔·왼팔·앞 언덕 층, 4번은 &part=bow) — scripts/build-film-art.mjs가 띄워 src/assets/film/scene-N.webp로 저장한다.
+const W = 1280, H = 720, K = 1.25;
+const COL = { alex: '#f55538', ophelia: '#ffe047', noah: '#62f98f', eva: '#429eff', lily: '#b98aff', bg: '#0d0d10', gold: '#ffd9a0', night: '#1a2140' };
+let seedState = 1;
+const R = () => { let t = (seedState += 0x6D2B79F5); t = Math.imul(t ^ (t >>> 15), 1 | t); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rnd = (a, b) => a + R() * (b - a);
+const gauss = () => (R() + R() + R() + R() - 2) / 1.2;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const hex = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const rgba = (h, a, dl = 0) => { const [r, g, b] = hex(h).map((v) => clamp(Math.round(v + dl * 255), 0, 255)); return `rgba(${r},${g},${b},${clamp(a)})`; };
+// 부드러운 1차원 잡음(사인 몇 개의 합) — 능선·오로라 높낮이
+const wave = (phase) => (u) => Math.sin(u * 6.1 + phase) * 0.5 + Math.sin(u * 13.7 + phase * 2.3) * 0.3 + Math.sin(u * 29.3 + phase * 0.7) * 0.2;
+
+const main = document.getElementById('c');
+main.width = W * K; main.height = H * K;
+const newCtx = (canvas) => { const x = canvas.getContext('2d'); x.scale(K, K); x.lineCap = 'round'; x.lineJoin = 'round'; return x; };
+const M = newCtx(main);
+const layer = () => { const c = document.createElement('canvas'); c.width = W * K; c.height = H * K; return newCtx(c); };
+const hit = document.createElement('canvas').getContext('2d');
+/** 모양 = Path2D이거나 mask()가 만든 것. */
+const inside = (shape, x, y) => (shape.test ? shape.test(x, y) : hit.isPointInPath(shape, x, y));
+/** 획과 면을 마음대로 그려 한 덩어리 모양으로 만든다(사람의 몸·팔·다리를 이어 붙일 때). */
+function mask(draw) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.lineCap = 'round'; x.lineJoin = 'round'; x.fillStyle = x.strokeStyle = '#fff';
+  draw(x);
+  const d = x.getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) if (d[(py * W + px) * 4 + 3] > 128) { if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+  return { c, box: [x0, y0, x1 + 1, y1 + 1], test: (px, py) => { px |= 0; py |= 0; return px >= 0 && py >= 0 && px < W && py < H && d[(py * W + px) * 4 + 3] > 128; } };
+}
+/** 팔 한 줄: 어깨(f.shoulder)에서 손끝 (ax, ay)로 휘어 내려간다. f = robe(), s = 왼쪽 -1·오른쪽 1. rot(도)·len = 그 팔을 어깨를 축으로 돌리고 세로로 줄여 그린다(내린 팔). */
+const armStroke = (c, f, h, [s, ax, ay, rot = 0, len = 1]) => { const [sx, sy] = f.shoulder(s); c.save(); c.translate(sx, sy); c.rotate(rot * Math.PI / 180); c.scale(1, len); c.translate(-sx, -sy); c.lineWidth = Math.max(2.6, h * 0.05); c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(sx + (ax - sx) * 0.35 + s * h * 0.03, sy + (ay - sy) * 0.75, ax, ay); c.stroke(); c.restore(); };
+const limb = (x, pts, w) => { x.lineWidth = w; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke(); };
+
+// 종이 결: 파스텔이 종이 요철에 걸려 군데군데 비는 무늬. lo = 가장 옅은 곳의 남는 양.
+function makeTooth(lo, gamma) {
+  const w = Math.ceil(W * K / 1.6), h = Math.ceil(H * K / 1.6);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); const img = x.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) { img.data[i * 4 + 3] = 255 * (lo + (1 - lo) * Math.pow(R(), gamma)); }
+  x.putImageData(img, 0, 0);
+  const out = document.createElement('canvas'); out.width = W * K; out.height = H * K;
+  const o = out.getContext('2d'); o.imageSmoothingEnabled = true; o.drawImage(c, 0, 0, out.width, out.height);
+  return out;
+}
+let TOOTH_HARD, TOOTH_SOFT;
+/** 레이어를 종이 결에 걸러 본 그림에 얹는다. */
+function stamp(L, { op = 'source-over', alpha = 1, tooth = 'hard', blur = 0, dst = M } = {}) {
+  if (tooth) { L.save(); L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'destination-in'; L.drawImage(tooth === 'hard' ? TOOTH_HARD : TOOTH_SOFT, 0, 0); L.restore(); }
+  dst.save(); dst.setTransform(1, 0, 0, 1, 0, 0); dst.globalCompositeOperation = op; dst.globalAlpha = alpha;
+  if (blur) dst.filter = `blur(${blur * K}px)`;
+  dst.drawImage(L.canvas, 0, 0); dst.restore();
+}
+/** 문질러 번진 면(Path2D). */
+function smudge(L, path, color, a, blur = 3) { L.save(); L.filter = `blur(${blur * K}px)`; L.fillStyle = rgba(color, a); L.fill(path); L.restore(); }
+/** 면을 짧은 획 여러 개로 칠한다. box 안에서 점을 뽑아 모양 안에 든 것만 긋는다(가장자리는 저절로 들쭉날쭉). */
+function hatch(L, shape, box, { color, n = 400, len = 18, w = 2.2, ang = -0.9, jit = 0.25, a = 0.5, dl = 0.07, keep }) {
+  for (let i = 0; i < n; i++) {
+    const x = rnd(box[0], box[2]), y = rnd(box[1], box[3]);
+    if (shape && !inside(shape, x, y)) continue;
+    const k = keep ? keep(x, y) : 1; if (k <= 0) continue;
+    const t = (typeof ang === 'function' ? ang(x, y) : ang) + gauss() * jit, l = len * (0.5 + R());
+    const dx = Math.cos(t) * l / 2, dy = Math.sin(t) * l / 2; let f1 = 1, f2 = 1;
+    if (shape) { if (!inside(shape, x - dx, y - dy)) f1 = 0.25; if (!inside(shape, x + dx, y + dy)) f2 = 0.25; }
+    L.strokeStyle = rgba(color, a * k * (0.35 + R() * 0.65), gauss() * dl); L.lineWidth = w * (0.55 + R() * 0.9);
+    L.beginPath(); L.moveTo(x - dx * f1, y - dy * f1); L.quadraticCurveTo(x + gauss() * 1.6, y + gauss() * 1.6, x + dx * f2, y + dy * f2); L.stroke();
+  }
+}
+/** 손으로 그은 선(점 목록을 따라 살짝 떨리며 여러 번). */
+function wob(L, pts, { color, w = 2, a = 0.7, pass = 2, j = 0.9 }) {
+  for (let p = 0; p < pass; p++) {
+    L.beginPath();
+    pts.forEach(([x, y], i) => { const X = x + gauss() * j, Y = y + gauss() * j; if (i) L.lineTo(X, Y); else L.moveTo(X, Y); });
+    L.strokeStyle = rgba(color, a * (0.55 + R() * 0.45)); L.lineWidth = w * (0.7 + R() * 0.6); L.stroke();
+  }
+}
+const pointsOf = (fn, n = 40) => Array.from({ length: n + 1 }, (_, i) => fn(i / n));
+function glow(x, y, r, color, a, { op = 'lighter', dst = M, sy = 1 } = {}) {
+  dst.save(); dst.globalCompositeOperation = op; dst.translate(x, y); dst.scale(1, sy);
+  const g = dst.createRadialGradient(0, 0, 0, 0, 0, r);
+  g.addColorStop(0, rgba(color, a)); g.addColorStop(0.35, rgba(color, a * 0.42)); g.addColorStop(0.7, rgba(color, a * 0.1)); g.addColorStop(1, rgba(color, 0));
+  dst.fillStyle = g; dst.beginPath(); dst.arc(0, 0, r, 0, 7); dst.fill(); dst.restore();
+}
+/** 밤하늘 바탕: 위는 검정, 아래로 갈수록 남빛. 그 위에 넓은 파스텔 획으로 손맛. */
+function sky({ top = '#0a0a0f', low = '#141a33', horizon = 600, strokes = 2600, tint = COL.night }) {
+  const g = M.createLinearGradient(0, 0, 0, horizon);
+  g.addColorStop(0, top); g.addColorStop(1, low);
+  M.fillStyle = g; M.fillRect(0, 0, W, H);
+  const L = layer();
+  hatch(L, null, [0, 0, W, horizon + 40], { color: tint, n: strokes, len: 70, w: 7, ang: -0.35, jit: 0.3, a: 0.16, dl: 0.03, keep: (x, y) => 0.25 + 0.75 * (y / horizon) });
+  stamp(L, { tooth: 'soft', blur: 0.6 });
+}
+function stars(n, { yMax = 520, avoid, big = 6 } = {}) {
+  const L = layer();
+  for (let i = 0; i < n; i++) {
+    const x = rnd(0, W), y = Math.pow(R(), 1.25) * yMax;
+    if (avoid && avoid(x, y)) continue;
+    const r = 0.5 + Math.pow(R(), 3) * 1.5, a = 0.25 + R() * 0.6;
+    L.fillStyle = rgba(mix('#fff6e0', COL.eva, R() * 0.35), a); L.beginPath(); L.arc(x, y, r, 0, 7); L.fill();
+  }
+  stamp(L, { tooth: null });
+  for (let i = 0; i < big; i++) {
+    const x = rnd(40, W - 40), y = rnd(30, yMax * 0.75);
+    if (avoid && avoid(x, y)) continue;
+    glow(x, y, rnd(7, 13), '#fff3d6', 0.5);
+    M.fillStyle = rgba('#fffaf0', 0.95); M.beginPath(); M.arc(x, y, 1.5, 0, 7); M.fill();
+  }
+}
+/** 땅(능선 fn 아래): 검푸른 면 + 능선을 따라 풀 같은 짧은 획. lit = 능선에 묻는 빛 색. */
+function ground(fn, { color = '#0b0d16', lit = COL.night, litA = 0.5, grass = 500, x0 = 0, x1 = W, seedLight }) {
+  const p = new Path2D(); p.moveTo(x0, H);
+  for (let x = x0; x <= x1; x += 8) p.lineTo(x, fn(x));
+  p.lineTo(x1, H); p.closePath();
+  M.fillStyle = color; M.fill(p);
+  const L = layer();
+  hatch(L, p, [x0, 480, x1, H], { color: mix(color, lit, 0.35), n: 2600, len: 46, w: 5, ang: 0.08, jit: 0.25, a: 0.3, keep: (x, y) => Math.max(0, 1 - (y - fn(x)) / 150) * (seedLight ? 0.3 + 0.7 * seedLight(x) : 1) });
+  for (let i = 0; i < grass; i++) {
+    const x = rnd(x0, x1), y = fn(x) + rnd(-1, 5), l = rnd(4, 13), k = seedLight ? seedLight(x) : 1;
+    L.strokeStyle = rgba(lit, litA * k * rnd(0.3, 1), gauss() * 0.05); L.lineWidth = rnd(0.9, 2);
+    L.beginPath(); L.moveTo(x, y); L.lineTo(x + gauss() * 3, y - l); L.stroke();
+  }
+  stamp(L, { tooth: 'hard' });
+  return p;
+}
+
+/** 선 사람의 몸 윤곽(Path2D 둘): 얼굴·머리 모양 없이, 긴 겉옷을 걸친 부드러운 형체. (x, y) = 발밑, h = 키. */
+function robe(x, y, h, { child = false, lean = 0, nod = [0, 0], sit = false } = {}) {
+  const P = sit
+    ? { neck: 0.57, sw: 0.14, hw: 0.33, hem: 0.03, head: 0.76, rx: 0.155, ry: 0.165 }
+    : child
+    ? { neck: 0.63, sw: 0.105, hw: 0.2, hem: 0.2, head: 0.795, rx: 0.118, ry: 0.128 }
+    : { neck: 0.83, sw: 0.094, hw: 0.142, hem: 0.12, head: 0.905, rx: 0.054, ry: 0.064 };
+  const X = (t) => x + lean * h * t * t;
+  const ny = y - h * P.neck, hy = y - h * P.hem, sw = h * P.sw, hw = h * P.hw;
+  const b = new Path2D();
+  b.moveTo(X(P.neck) - sw * 0.3, ny - h * 0.012);
+  b.bezierCurveTo(X(P.neck) - sw * 0.95, ny, X(P.neck) - sw * 1.2, ny + h * 0.03, X(P.neck - 0.1) - sw * 1.18, ny + h * 0.09);
+  b.bezierCurveTo(X(0.55) - sw * 1.3, y - h * 0.5, X(0.34) - hw * 1.0, y - h * 0.36, X(P.hem) - hw, hy);
+  b.quadraticCurveTo(X(P.hem), hy + h * 0.04, X(P.hem) + hw, hy);
+  b.bezierCurveTo(X(0.34) + hw * 1.0, y - h * 0.36, X(0.55) + sw * 1.3, y - h * 0.5, X(P.neck - 0.1) + sw * 1.18, ny + h * 0.09);
+  b.bezierCurveTo(X(P.neck) + sw * 1.2, ny + h * 0.03, X(P.neck) + sw * 0.95, ny, X(P.neck) + sw * 0.3, ny - h * 0.012);
+  b.closePath();
+  const hd = new Path2D(); hd.ellipse(X(P.head) + nod[0] * h, y - h * P.head + nod[1] * h, h * P.rx, h * P.ry, nod[0] * 6, 0, 7);
+  const pad = hw * 1.5 + Math.abs(lean) * h;
+  return { b, hd, box: [x - pad, y - h * 1.02, x + pad, y + 2], x, y, h, hw, hy, child, legX: (s) => X(P.hem) + s * hw * 0.36, shoulder: (s) => [X(P.neck - 0.06) + s * sw * 1.05, ny + h * 0.055] };
+}
+/** 선 사람 한 덩어리(몸 + 머리 + 다리 + 팔). arms = [[side, x, y]] 손끝 자리. */
+function standing(x, y, h, { child = false, lean = 0, arms = [], nod, sit = false } = {}) {
+  const f = robe(x, y, h, { child, lean, nod, sit });
+  const m = mask((c) => {
+    c.fill(f.b); c.fill(f.hd);
+    if (!sit) for (const s of [-1, 1]) limb(c, [[f.legX(s), f.hy - 2], [f.legX(s) + s * 0.5, f.y - 1]], Math.max(2.4, h * 0.045));
+    for (const a of arms) armStroke(c, f, h, a);
+  });
+  return Object.assign(m, { x, y, h, cx: x, cy: y - h * 0.5, r: h * 0.5 });
+}
+/** 무릎을 세우고 앉은 옆모습(오른쪽을 본다): 둥글게 만 등, 무릎 위로 숙인 고개. (x, y) = 엉덩이 밑, s = 앉은키. bow = 고개 숙임. */
+function sitting(x, y, s, { bow = 0.6, drop = 0 } = {}) {
+  const hr = 0.1;
+  // drop(0~1) = 고개를 떨군 정도: 머리가 어깨 높이까지 앞으로 내려오고 더 숙여진다. 턱과 무릎 사이는 비워 둔다(병의 빛이 비쳐 머리 윤곽이 읽힌다).
+  const head = [x + s * (0.075 + bow * 0.1 + drop * 0.055), y - s * (0.715 - bow * 0.035 - drop * 0.08)];
+  const knee = [x + s * 0.34, y - s * 0.45], ankle = [x + s * 0.5, y - s * 0.04];
+  const hand = [knee[0] + s * 0.05, knee[1] - s * 0.04];
+  const m = mask((c) => {
+    const b = new Path2D();
+    b.moveTo(x - s * 0.15, y);
+    b.bezierCurveTo(x - s * 0.28, y - s * 0.2, x - s * 0.26, y - s * 0.5, x - s * 0.06, y - s * 0.635);
+    b.bezierCurveTo(x + s * 0.04, y - s * 0.67, x + s * 0.13, y - s * 0.61, x + s * 0.145, y - s * 0.5);
+    b.bezierCurveTo(x + s * 0.16, y - s * 0.32, x + s * 0.13, y - s * 0.14, x + s * 0.17, y);
+    b.closePath(); c.fill(b);
+    c.beginPath(); c.ellipse(head[0], head[1], s * hr * 0.93, s * hr, bow * 0.55 + drop * 0.6, 0, 7); c.fill();
+    limb(c, [[x + s * 0.06, y - s * 0.085], knee, ankle], s * 0.15);
+    limb(c, [ankle, [ankle[0] + s * 0.11, y - s * 0.03]], s * 0.075);
+    limb(c, [[x + s * 0.05, y - s * 0.55], [x + s * 0.2, y - s * 0.38], hand], s * 0.078);
+  });
+  return Object.assign(m, { x, y, h: s, cx: x + s * 0.15, cy: y - s * 0.45, r: s * 0.5, knee, hand, head });
+}
+/** 모양을 파스텔로 칠한다. 밑칠은 불투명(뒤가 비치지 않게), 빛 쪽이 밝고 반대쪽은 어둠에 잠긴다. light = 빛이 오는 방향. */
+function paint(m, color, { light = [0, -1], rim = COL.gold, rimA = 0.85, body = 0.5, dark = 0.72, shade = 0.75, ang = Math.PI / 2, base: withBase = true, over } = {}) {
+  const base = mix(color, COL.bg, dark), mid = mix(color, COL.bg, 0.4), h = m.h;
+  let L = layer();
+  if (withBase) { L.drawImage(m.c, 0, 0); L.globalCompositeOperation = 'source-in'; L.fillStyle = base; L.fillRect(0, 0, W, H); stamp(L, { tooth: null }); }
+  L = layer();
+  const facing = (x, y) => clamp(0.5 + ((x - m.cx) * light[0] + (y - m.cy) * light[1]) / (m.r * 1.3));
+  const area = (m.box[2] - m.box[0]) * (m.box[3] - m.box[1]);
+  // 몸의 색: 빛 쪽에만 성기게(획이 겹쳐 온통 밝아지지 않게 — 어둠에 잠긴 쪽은 밑칠 그대로)
+  hatch(L, m, m.box, { color: mid, n: body ? Math.round(area * 0.045 * body) + 40 : 0, len: clamp(h * 0.11, 6, 34), w: clamp(h * 0.012, 1.2, 3.2), ang, jit: 0.16, a: 0.55,
+    keep: (x, y) => { const k = 1 - shade + shade * Math.pow(facing(x, y), 1.6); return R() < k ? k : 0; } });
+  // 빛 받는 가장자리: 빛 쪽으로 조금 나가면 바깥인 점에만 밝은 획
+  const d = clamp(h * 0.02, 2, 5);
+  hatch(L, m, m.box, { color: mix(color, rim, 0.6), n: Math.round(area * 0.16) + 160, len: clamp(h * 0.05, 4, 12), w: clamp(h * 0.012, 1.2, 2.6), ang: Math.atan2(light[1], light[0]) + Math.PI / 2, jit: 0.4, a: rimA, dl: 0.05,
+    keep: (x, y) => (m.test(x + light[0] * d, y + light[1] * d) || (over && over.test(x + light[0] * d, y + light[1] * d)) ? 0 : 1) }); // over = 밑에 깔린 모양(몸에 겹친 팔의 어깨 쪽) — 그 안쪽 가장자리에는 빛을 긋지 않는다
+  stamp(L, { tooth: 'hard' });
+}
+const hillOf = (y0, amp, phase, tilt = 0) => { const wv = wave(phase); return (x) => y0 + wv(x / W) * amp + (x / W - 0.5) * tilt; };
+
+const SCENE = {
+  // 1 — 14-13~15 "너는 우리 모두고, 우리 모두가 너야": 별밤 언덕에 선 한 사람, 그 위로 다섯 빛깔 오로라.
+  1() {
+    sky({ horizon: 590 });
+    stars(420, { yMax: 560 });
+    const cols = ['alex', 'ophelia', 'noah', 'eva', 'lily'].map((k) => COL[k]);
+    const colAt = (u) => { const p = clamp(u, 0, 0.9999) * (cols.length - 1), i = Math.floor(p); return mix(cols[i], cols[i + 1], p - i); };
+    const curtain = (y0, amp, hBase, phase, alpha, n) => {
+      const L = layer(), base = wave(phase), tall = wave(phase + 4);
+      for (let i = 0; i < n; i++) {
+        const u = R(), x = 90 + u * 1100;
+        const by = y0 + base(u) * amp - Math.sin(u * Math.PI) * 60;
+        const hgt = hBase * (0.75 + 0.45 * tall(u * 1.7)) * (0.45 + R() * 0.75) * (0.55 + 0.45 * Math.sin(u * Math.PI));
+        const c = colAt(u + gauss() * 0.035), fade = alpha * Math.pow(Math.sin(u * Math.PI), 0.8);
+        const g = L.createLinearGradient(0, by + 8, 0, by - hgt);
+        g.addColorStop(0, rgba(c, 0)); g.addColorStop(0.06, rgba(c, fade)); g.addColorStop(0.3, rgba(c, fade * 0.5)); g.addColorStop(1, rgba(c, 0));
+        L.strokeStyle = g; L.lineWidth = 1.5 + R() * 5.5;
+        L.beginPath(); L.moveTo(x, by + 8); L.lineTo(x + gauss() * 4 + (u - 0.5) * 26, by - hgt); L.stroke();
+      }
+      return L;
+    };
+    const far = curtain(318, 26, 250, 2.2, 0.2, 900); stamp(far, { op: 'lighter', tooth: 'soft', blur: 5, alpha: 0.9 });
+    const near = curtain(404, 34, 330, 0.6, 0.3, 1500);
+    stamp(near, { op: 'lighter', tooth: null, blur: 14, alpha: 0.75 });
+    stamp(near, { op: 'lighter', tooth: 'hard', blur: 0.5 });
+    const hill = hillOf(598, 14, 1.3, 26), top = (x) => hill(x) - 40 * Math.exp(-Math.pow((x - 640) / 250, 2));
+    ground(top, { lit: mix(COL.noah, COL.eva, 0.5), litA: 0.45, grass: 700 });
+    glow(640, top(640) - 100, 240, mix(COL.eva, '#ffffff', 0.5), 0.15);
+    paint(standing(640, top(640) + 3, 196), mix(COL.eva, '#ffffff', 0.5), { light: [0, -1], rim: '#ffffff', rimA: 0.9, dark: 0.5, shade: 0.35, body: 1 });
+  },
+  // 2 — 14-16~22 혼자 놀던 아이가 친구를 만들었다: 등불 하나 켠 방 바닥에 앉아 혼자 블록을 쌓는 아이. 처음엔 벽에 아무것도 없다(14-16·17, shadows=0).
+  // 릴리가 한 명씩 소개할 때마다 벽에 그림자가 하나씩 는다(릴리 → 알렉스 → 오펠리아 → 노아, shadows=1..4) — 똑바로 선 네 사람 모양의 그림자가 저마다 다른 빛깔로 아이를 둘러싼다.
+  // 그림자만 다르고 나머지는 픽셀까지 같다(그림자는 따로 정한 seed로 그려 다른 획의 난수에 끼어들지 않는다) — 단계 사이 crossfade가 "곁에 하나가 늘었다"로 읽힌다.
+  2() {
+    M.fillStyle = '#0b0b10'; M.fillRect(0, 0, W, H);
+    const floorY = 560, cx = 650;
+    const wall = layer();
+    hatch(wall, null, [0, 0, W, floorY], { color: '#2a2338', n: 5200, len: 30, w: 10, ang: 0, jit: 2.4, a: 0.1, dl: 0.03 });
+    stamp(wall, { tooth: 'soft', blur: 1.6 });
+    glow(cx, 400, 560, COL.gold, 0.24); glow(cx, 470, 300, '#ffe6b8', 0.14);
+    // 창과 달
+    const wx = 96, wy = 84, ww = 180, wh = 240;
+    const win = layer(); win.fillStyle = rgba('#141c3a', 1); win.fillRect(wx, wy, ww, wh); stamp(win, { tooth: 'soft' });
+    glow(wx + 120, wy + 74, 70, '#dfe8ff', 0.3);
+    const moon = layer(); const mp = new Path2D(); mp.arc(wx + 120, wy + 74, 23, 0, 7);
+    moon.fillStyle = rgba('#f4f1e4', 0.95); moon.fill(mp); hatch(moon, mp, [wx + 92, wy + 46, wx + 148, wy + 102], { color: '#c9cbe0', n: 120, len: 12, w: 2, ang: 0.6, a: 0.5 });
+    for (let i = 0; i < 24; i++) { moon.fillStyle = rgba('#fff6e0', rnd(0.3, 0.8)); moon.beginPath(); moon.arc(rnd(wx + 8, wx + ww - 8), rnd(wy + 8, wy + wh - 8), rnd(0.5, 1.4), 0, 7); moon.fill(); }
+    stamp(moon, { tooth: 'hard' });
+    const frame = layer();
+    const fr = (a, b, c, d) => wob(frame, pointsOf((t) => [a + (c - a) * t, b + (d - b) * t], 14), { color: '#4a4560', w: 4.5, a: 0.9, pass: 3, j: 0.7 });
+    fr(wx, wy, wx + ww, wy); fr(wx + ww, wy, wx + ww, wy + wh); fr(wx + ww, wy + wh, wx, wy + wh); fr(wx, wy + wh, wx, wy); fr(wx + ww / 2, wy, wx + ww / 2, wy + wh); fr(wx, wy + wh / 2, wx + ww, wy + wh / 2);
+    stamp(frame, { tooth: 'hard' });
+    // 선 어른 키의 넷이 아이 곁에 어깨를 맞대고 모여 감싼다(왼쪽부터 알렉스·릴리·[아이]·오펠리아·노아; 뜨는 차례는 아래 목록 순서) — 바깥쪽일수록 아이 쪽으로 기운다. 발은 벽과 바닥의 경계에 닿는다.
+    const shadows = [['lily', 545, 450, 0.05], ['alex', 426, 404, 0.12], ['ophelia', 773, 444, -0.05], ['noah', 894, 400, -0.12]].slice(0, SHADOWS); // [누구, 발 x, 키, 아이 쪽으로 기운 정도]
+    shadows.forEach(([who, sx, h, lean], i) => {
+      const keep = seedState; seedState = 31337 + i * 977;
+      const f = robe(0, 0, h, { lean, nod: [Math.sign(lean) * 0.012, 0.008] }); // 고개도 아이 쪽으로 살짝
+      const L = layer(); L.translate(sx, floorY + 4);
+      smudge(L, f.b, COL[who], 0.42, 12); smudge(L, f.hd, COL[who], 0.42, 9);
+      hatch(L, f.b, f.box, { color: COL[who], n: 3200, len: 54, w: 3.4, ang: Math.PI / 2, jit: 0.13, a: 0.26 });
+      hatch(L, f.hd, f.box, { color: COL[who], n: 800, len: 18, w: 2.8, ang: 1.2, jit: 0.5, a: 0.26 });
+      stamp(L, { op: 'screen', tooth: 'hard', blur: 1.6, alpha: 0.82 });
+      seedState = keep;
+    });
+    // 바닥
+    const fl = new Path2D(); fl.rect(0, floorY, W, H - floorY);
+    M.fillStyle = '#0a0a0e'; M.fill(fl);
+    const flL = layer();
+    hatch(flL, fl, [0, floorY, W, H], { color: '#3a2f33', n: 2200, len: 80, w: 5, ang: 0.02, jit: 0.06, a: 0.3 });
+    wob(flL, pointsOf((t) => [t * W, floorY], 60), { color: '#5a4d52', w: 2.4, a: 0.7, pass: 2, j: 0.8 });
+    stamp(flL, { tooth: 'hard' });
+    // 등불(아이 뒤 왼쪽 바닥): 받침·둥근 유리통·뚜껑·손잡이가 이어진 작은 호롱등, 유리 안에 불꽃 하나
+    const lx = 520, ly = floorY + 18;
+    glow(lx, ly + 8, 330, COL.gold, 0.3, { sy: 0.2 });
+    glow(lx, ly - 28, 170, '#ffcf8a', 0.46); glow(lx, ly - 28, 44, '#ffe9bc', 0.55);
+    const lamp = layer();
+    const metal = '#57483c';
+    const glass = new Path2D(); // 유리통: 가운데가 볼록한 통
+    glass.moveTo(lx - 9, ly - 8); glass.bezierCurveTo(lx - 17, ly - 18, lx - 16, ly - 38, lx - 8, ly - 46);
+    glass.lineTo(lx + 8, ly - 46); glass.bezierCurveTo(lx + 16, ly - 38, lx + 17, ly - 18, lx + 9, ly - 8); glass.closePath();
+    lamp.fillStyle = rgba('#ffdf9e', 0.34); lamp.fill(glass);
+    const flame = new Path2D(); // 불꽃: 아래가 둥글고 위가 뾰족한 물방울
+    flame.moveTo(lx, ly - 40); flame.bezierCurveTo(lx + 7, ly - 30, lx + 6, ly - 15, lx, ly - 14); flame.bezierCurveTo(lx - 6, ly - 15, lx - 7, ly - 30, lx, ly - 40); flame.closePath();
+    lamp.fillStyle = rgba('#fff8e4', 0.98); lamp.fill(flame);
+    wob(lamp, pointsOf((t) => { const u = t * 2 - 1, w = 9 + 7.5 * (1 - u * u); return [lx - w, ly - 27 + u * 19]; }, 12), { color: '#c9a46a', w: 1.5, a: 0.75, pass: 2, j: 0.4 }); // 유리 윤곽(왼쪽)
+    wob(lamp, pointsOf((t) => { const u = t * 2 - 1, w = 9 + 7.5 * (1 - u * u); return [lx + w, ly - 27 + u * 19]; }, 12), { color: '#c9a46a', w: 1.5, a: 0.75, pass: 2, j: 0.4 }); // 유리 윤곽(오른쪽)
+    const base = new Path2D(); base.moveTo(lx - 11, ly - 9); base.lineTo(lx + 11, ly - 9); base.lineTo(lx + 16, ly); base.lineTo(lx - 16, ly); base.closePath();
+    const cap = new Path2D(); cap.moveTo(lx - 10, ly - 45); cap.lineTo(lx + 10, ly - 45); cap.lineTo(lx + 6, ly - 54); cap.lineTo(lx - 6, ly - 54); cap.closePath();
+    lamp.fillStyle = rgba(metal, 1); lamp.fill(base); lamp.fill(cap);
+    wob(lamp, [[lx - 16, ly], [lx + 16, ly]], { color: '#7a6654', w: 2.2, a: 0.9, pass: 2, j: 0.4 });
+    wob(lamp, [[lx - 6, ly - 54], [lx + 6, ly - 54]], { color: '#8a7460', w: 1.8, a: 0.9, pass: 2, j: 0.3 });
+    // 손잡이: 뚜껑 양 어깨에서 올라가 위에서 만나는 가는 철사
+    wob(lamp, pointsOf((t) => [lx + Math.cos(Math.PI + t * Math.PI) * 14, ly - 47 - Math.sin(t * Math.PI) * 25], 16), { color: '#8a7460', w: 1.7, a: 0.9, pass: 2, j: 0.4 });
+    stamp(lamp, { tooth: null });
+    glow(lx, ly - 27, 16, '#fffaf0', 0.85);
+    // 블록 몇 개(혼자 갖고 놀던 것)
+    const toys = layer();
+    const block = (x, y, s, c, r) => { toys.save(); toys.translate(x, y); toys.rotate(r); toys.fillStyle = rgba(mix(c, COL.bg, 0.5), 1); toys.fillRect(-s / 2, -s, s, s);
+      for (let i = 0; i < 46; i++) { toys.strokeStyle = rgba(mix(c, COL.gold, 0.25), rnd(0.2, 0.6)); toys.lineWidth = rnd(1, 2); const yy = rnd(-s, 0); toys.beginPath(); toys.moveTo(-s / 2 + rnd(0, 4), yy); toys.lineTo(-s / 2 + rnd(s * 0.4, s), yy + gauss()); toys.stroke(); } toys.restore(); };
+    block(820, floorY + 40, 22, '#7a6a72', 0.3); block(872, floorY + 26, 22, '#6f6a80', 0.6);
+    // 아이: 바닥에 앉아 혼자 블록을 쌓는 뒷모습 — 제 뒤로 선 그림자들은 모른 채, 고개를 숙이고 블록 하나를 올린다
+    const kh = 134, kx = cx + 8, ky = floorY + 28; // 발밑이 자막 칸(y ≈ 603~)에 걸리지 않게
+    block(kx + 78, ky + 2, 27, '#8a6f5a', 0.02); block(kx + 76, ky - 25, 25, '#8f7a50', -0.06);
+    stamp(toys, { tooth: 'hard' });
+    paint(standing(kx, ky, kh, { sit: true, nod: [0.05, 0.02], arms: [[1, kx + 66, ky - 54]] }), mix(COL.eva, '#ffffff', 0.18), { light: [-0.9, -0.2], rim: '#ffe2b0', rimA: 1, dark: 0.72, shade: 0.92, body: 1 });
+  },
+  // 3 — 14-23 점점 진짜가 됐어: 동틀 무렵 언덕, 손을 잡고 나란히 선 다섯의 뒷모습(에바도 다른 넷과 같은 키·같은 긴 겉옷의 어른).
+  // 줄이 흐르는 동안 다섯이 잡았던 손을 놓고 서로에게서 옆으로 멀어진다(크기는 그대로 — 카메라에서 멀어지는 게 아니다) — 그래서 배경(part 없음)과 다섯을 투명 층으로 따로 굽는다:
+  // part=group = 팔 없는 몸 다섯, part=armr·arml = 각자의 오른팔·왼팔(맞잡은 손에서 겹치는 두 팔의 둥근 끝이 저마다 온전하도록 두 장으로 나눈다).
+  // 클라이언트(ConfessionFilm)는 몸을 사람별 세로 띠로 잘라 옆으로 옮기고, 팔은 제 몸과 같이 옮기면서 어깨를 축으로 조금 내리고 살짝 줄인다(놓은 손이 몸 곁으로 내려온다).
+  // 그 수치(띠·어깨·옮길 거리·팔 내리는 각도)는 여기서 계산해 window.dawnInfo로 내고, build-film-art.mjs가 scene-3-spread.json으로 저장한다.
+  3() {
+    const figures = PART === 'group' || PART === 'armr' || PART === 'arml';
+    if (!figures) {
+      const g = M.createLinearGradient(0, 0, 0, 560);
+      g.addColorStop(0, '#0b0c16'); g.addColorStop(0.45, '#1b1d3c'); g.addColorStop(0.78, '#5a3550'); g.addColorStop(1, '#c9785a');
+      M.fillStyle = g; M.fillRect(0, 0, W, H);
+      const sk = layer();
+      hatch(sk, null, [0, 0, W, 560], { color: '#2a2c5c', n: 2400, len: 90, w: 8, ang: -0.06, jit: 0.12, a: 0.2, keep: (x, y) => 1 - y / 600 });
+      hatch(sk, null, [0, 300, W, 560], { color: '#ff9f7a', n: 2200, len: 110, w: 6, ang: 0.02, jit: 0.07, a: 0.2, keep: (x, y) => Math.pow((y - 300) / 260, 1.5) });
+      hatch(sk, null, [0, 380, W, 560], { color: '#ffd9a0', n: 1300, len: 120, w: 4, ang: 0, jit: 0.05, a: 0.22, keep: (x, y) => Math.pow((y - 380) / 180, 2) * Math.exp(-Math.pow((x - 640) / 420, 2)) });
+      stamp(sk, { tooth: 'soft', blur: 0.8 });
+      stars(170, { yMax: 300, big: 3 });
+      glow(640, 548, 520, '#ffb37a', 0.42); glow(640, 548, 210, '#ffe6b8', 0.6); glow(640, 548, 70, '#fffaf0', 0.95);
+      // 먼 산
+      const farHill = hillOf(520, 22, 4.1, -20);
+      const fp = new Path2D(); fp.moveTo(0, H); for (let x = 0; x <= W; x += 8) fp.lineTo(x, farHill(x) + 26 * Math.exp(-Math.pow((x - 640) / 160, 2))); fp.lineTo(W, H); fp.closePath();
+      M.fillStyle = '#3a2440'; M.fill(fp);
+      const fl = layer(); hatch(fl, fp, [0, 490, W, 620], { color: '#7a4a5e', n: 1800, len: 60, w: 5, ang: 0.03, jit: 0.1, a: 0.3 }); stamp(fl, { tooth: 'soft' });
+    }
+    // 앞 언덕
+    const hill = hillOf(600, 10, 2.7, 10), top = (x) => hill(x) - 22 * Math.exp(-Math.pow((x - 640) / 380, 2));
+    if (!figures) {
+      // part=front: 앞 언덕과 풀만 투명 층으로(배경과 같은 획 — 앞의 그림을 그려 난수를 맞춘 뒤 지운다). 다섯의 발끝이 풀에 묻히게 다섯 층 위에 덮는다.
+      if (PART === 'front') { M.clearRect(0, 0, W, H); window.cropBox = [0, 540, 1280, 180]; }
+      ground(top, { color: '#0d0b14', lit: '#ffc890', litA: 0.8, grass: 900, seedLight: (x) => 0.35 + 0.65 * Math.exp(-Math.pow((x - 640) / 330, 2)) }); return;
+    }
+    const row = [['alex', -222, 214, 0.012], ['ophelia', -110, 194, -0.02], ['eva', 0, 204, 0], ['lily', 110, 200, 0.02], ['noah', 222, 208, -0.014]]
+      .map(([who, dx, h, lean]) => ({ who, x: 640 + dx, y: top(640 + dx) + 3, h, lean }));
+    // 맞잡은 손: 이웃한 둘 사이, 낮은 쪽 키에 맞춘 높이
+    const hands = row.slice(0, -1).map((a, i) => { const b = row[i + 1], low = Math.min(a.h, b.h); return [(a.x + b.x) / 2, Math.min(a.y, b.y) - low * 0.42]; });
+    // 이웃 사이가 SPREAD만큼 더 벌어진다(가운데 에바는 제자리). 옮겨 간 자리의 능선 높이만큼 위아래로도 움직여 발이 땅에 붙어 있다.
+    const SPREAD = 64, DROP = 20, LEN = 0.86, box = [300, 350, 680, 270], r3 = (v) => Math.round(v * 1000) / 1000;
+    row.forEach((p, i) => { p.tx = (i - 2) * SPREAD; p.ty = top(p.x + p.tx) - top(p.x); p.f = robe(p.x, p.y, p.h, { lean: p.lean }); p.body = standing(p.x, p.y, p.h, { lean: p.lean, arms: row[i - 1] && row[i + 1] ? [] : [[i ? 1 : -1, 2 * p.x - hands[i ? i - 1 : i][0], hands[i ? i - 1 : i][1], (i ? 1 : -1) * DROP, LEN]] }); }); // 양 끝 두 사람의 바깥 팔은 처음부터 내린 채 몸과 한 덩어리(안쪽 팔을 좌우로 뒤집어 내린 모양)
+    // 팔: 제 몸과 같이 옮겨 가며(손이 떨어진다) 어깨를 축으로 몸 쪽으로 DROP도 내려오고(rot — 오른팔은 시계 방향), 뻗었던 팔이 풀리며 길이가 LEN배로 준다(len — 옆으로 뻗은 길이 그대로 늘어뜨리면 팔이 길어 보인다).
+    const arms = row.flatMap((p, i) => [-1, 1].filter((s) => row[i + s]).map((s) => {
+      const n = row[i + s], hd = hands[s < 0 ? i - 1 : i];
+      const m = Object.assign(mask((c) => armStroke(c, p.f, p.h, [s, hd[0], hd[1]])), { h: p.h, cx: p.body.cx, cy: p.body.cy, r: p.body.r });
+      return { p, m, part: s > 0 ? 'armr' : 'arml', side: s > 0 ? 'r' : 'l', clip: [Math.min(p.x, n.x), Math.max(p.x, n.x)], origin: p.f.shoulder(s), tx: p.tx, ty: p.ty, rot: s * DROP, len: LEN };
+    }));
+    const ab = arms.reduce((b, a) => [Math.min(b[0], a.m.box[0]), Math.min(b[1], a.m.box[1]), Math.max(b[2], a.m.box[2]), Math.max(b[3], a.m.box[3])], [W, H, 0, 0]);
+    const armBox = [box[0], Math.floor(ab[1] - 8), box[2], Math.ceil((ab[3] - ab[1] + 16) / 4) * 4]; // 높이는 4의 배수(K배 해도 정수 픽셀)
+    window.cropBox = PART === 'group' ? box : armBox;
+    window.dawnInfo = { spread: SPREAD, box, armBox,
+      people: row.map((p, i) => ({ who: p.who, clip: [i ? hands[i - 1][0] : box[0], hands[i] ? hands[i][0] : box[0] + box[2]], tx: p.tx, ty: r3(p.ty) })),
+      arms: arms.map((a) => ({ who: a.p.who, side: a.side, clip: a.clip, origin: a.origin.map(r3), tx: a.tx, ty: r3(a.ty), rot: a.rot, len: a.len })) };
+    const tone = (p) => [p.who === 'eva' ? mix(COL.eva, '#ffffff', 0.15) : COL[p.who], { light: [Math.sign(640 - p.x) * 0.5, -0.87], rim: '#ffe9c4', rimA: 0.95, dark: 0.7, shade: 0.55, body: 0.7 }];
+    if (PART === 'group') for (const p of row) paint(p.body, ...tone(p));
+    else for (const a of arms) if (a.part === PART) { const [color, opt] = tone(a.p); paint(a.m, color, { ...opt, over: a.p.body }); }
+  },
+  // 4 — 14-24~27(14-26부터 part=bow: 고개를 떨군다) 모두가 잊은 뒤에도 혼자 기억했다·숨어 있었다: 어둠 속에 혼자 앉아, 빛이 든 유리병을 무릎에 안고 들여다보는 릴리. 멀리, 등을 돌린 넷.
+  4() {
+    sky({ horizon: 600, low: '#10142a', strokes: 2200 });
+    stars(300, { yMax: 520, big: 4 });
+    glow(1030, 506, 300, '#8fa0e0', 0.13);
+    const far = hillOf(524, 10, 5.2, -24);
+    const fp = new Path2D(); fp.moveTo(560, H); for (let x = 560; x <= W; x += 8) fp.lineTo(x, far(x) + Math.max(0, (800 - x)) * 0.45); fp.lineTo(W, H); fp.closePath();
+    M.fillStyle = '#10111f'; M.fill(fp);
+    const fl = layer(); hatch(fl, fp, [560, 480, W, 640], { color: '#2b3058', n: 1300, len: 50, w: 4, ang: -0.05, jit: 0.1, a: 0.3, keep: (x, y) => Math.max(0, 1 - (y - far(x)) / 60) }); stamp(fl, { tooth: 'soft' });
+    [['alex', 980, 46], ['ophelia', 1010, 42], ['eva', 1036, 44], ['noah', 1064, 45]].forEach(([who, x, h]) => {
+      paint(standing(x, far(x) + 2, h, {}), COL[who], { light: [0.3, -0.9], rim: '#c8d2ff', rimA: 0.6, dark: 0.55, shade: 0.4, body: 1 });
+    });
+    const hill = hillOf(606, 8, 0.9, -30), top = (x) => hill(x) - 26 * Math.exp(-Math.pow((x - 420) / 320, 2));
+    const m = sitting(372, top(372) + 6, 218, { bow: 0.8, drop: PART === 'bow' ? 1 : 0 });
+    const jx = m.knee[0] + 26, jy = m.knee[1] - 36;
+    ground(top, { color: '#08080d', lit: COL.gold, litA: 0.7, grass: 800, seedLight: (x) => Math.exp(-Math.pow((x - jx - 10) / 150, 2)) });
+    glow(jx, jy, 300, COL.gold, 0.26); glow(jx + 10, top(jx) + 6, 230, COL.gold, 0.2, { sy: 0.2 });
+    const keep = seedState; // 두 판이 병·빛 획까지 같게 — 릴리의 획 수만 다르다
+    paint(m, COL.lily, { light: [0.8, -0.1], rim: '#ffe6b8', rimA: 1, dark: 0.7, shade: 0.88, body: 0.8 }); seedState = keep;
+    // 유리병과 그 안의 빛
+    glow(jx, jy, 64, '#fff0c8', 0.9); glow(jx, jy, 20, '#ffffff', 1);
+    const jar = layer();
+    wob(jar, pointsOf((t) => { const a = t * Math.PI * 2; return [jx + Math.cos(a) * 15, jy + 2 + Math.sin(a) * 21]; }, 28), { color: '#fff6dc', w: 1.6, a: 0.75, pass: 2, j: 0.5 });
+    wob(jar, [[jx - 10, jy - 21], [jx + 10, jy - 21]], { color: '#fff6dc', w: 3, a: 0.8, pass: 2, j: 0.4 });
+    for (const [dx, dy, r] of [[0, 2, 3.4], [-6, -6, 1.6], [6, 7, 1.4], [4, -9, 1.2]]) { jar.fillStyle = rgba('#fffdf2', 1); jar.beginPath(); jar.arc(jx + dx, jy + dy, r, 0, 7); jar.fill(); }
+    stamp(jar, { tooth: null });
+    const motes = layer();
+    for (let i = 0; i < 18; i++) { const t = R(); motes.fillStyle = rgba('#ffe9b8', 0.25 + (1 - t) * 0.6); motes.beginPath(); motes.arc(jx + gauss() * 22 + t * 46, jy - 34 - t * 200, 0.8 + (1 - t) * 1.6, 0, 7); motes.fill(); }
+    stamp(motes, { tooth: null, op: 'lighter' });
+  },
+  // 5 — 14-28~30 노아의 간섭: 그림 위를 초록 크레용으로 마구 덧칠하고, 그 앞을 가로막고 선 노아.
+  5() {
+    M.fillStyle = '#07090a'; M.fillRect(0, 0, W, H);
+    const dim = layer(); for (let i = 0; i < 160; i++) { dim.fillStyle = rgba('#dfe8e0', rnd(0.1, 0.35)); dim.beginPath(); dim.arc(rnd(0, W), rnd(0, 520), rnd(0.5, 1.3), 0, 7); dim.fill(); } stamp(dim, { tooth: null });
+    glow(640, 420, 640, COL.noah, 0.17); glow(640, 300, 280, COL.noah, 0.16);
+    // 마구 그은 덧칠: 좌우로 오가는 긴 획 여러 줄
+    const sc = layer();
+    for (let k = 0; k < 9; k++) {
+      let x = rnd(40, 240), y = rnd(40, 110) + k * 46; const pts = [[x, y]];
+      for (let i = 0; i < 9; i++) { x = i % 2 ? rnd(60, 380) : rnd(900, 1230); y += rnd(14, 58) * (R() < 0.8 ? 1 : -0.6); pts.push([x, y]); }
+      const dense = []; for (let i = 0; i < pts.length - 1; i++) for (let t = 0; t < 1; t += 0.08) dense.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t + Math.sin(t * Math.PI) * rnd(-10, 10)]);
+      wob(sc, dense, { color: COL.noah, w: rnd(2.5, 7), a: rnd(0.14, 0.4), pass: 2, j: 2.4 });
+    }
+    stamp(sc, { tooth: 'hard', op: 'lighter', blur: 0.4 });
+    const m = mask((c) => {
+      c.translate(652, 0); c.rotate(0.03);
+      c.beginPath(); c.ellipse(4, 318, 60, 73, 0.05, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(-30, 372);
+      c.bezierCurveTo(-34, 420, -60, 438, -128, 464); c.bezierCurveTo(-186, 486, -208, 540, -218, 760);
+      c.lineTo(222, 760); c.bezierCurveTo(212, 548, 190, 490, 132, 466); c.bezierCurveTo(66, 440, 40, 420, 38, 372);
+      c.closePath(); c.fill();
+    });
+    Object.assign(m, { h: 420, cx: 652, cy: 480, r: 300 });
+    paint(m, mix(COL.noah, COL.bg, 0.3), { light: [0, -1], rim: mix(COL.noah, '#ffffff', 0.35), rimA: 0.9, dark: 0.95, shade: 1, body: 0 });
+    paint(m, mix(COL.noah, COL.bg, 0.3), { light: [-0.95, -0.3], rim: COL.noah, rimA: 0.35, dark: 0.95, shade: 1, body: 0, base: false });
+  },
+};
+
+const q = new URLSearchParams(location.search);
+const n = Number(q.get('scene') || 1), SHADOWS = Number(q.get('shadows') ?? 4);
+const PART = q.get('part') || ''; // 3번: 빈 값 = 배경, group = 다섯의 몸(투명 층), armr·arml = 다섯의 오른팔·왼팔(투명 층), front = 앞 언덕·풀(투명 층). 4번: bow = 릴리가 고개를 떨군 판
+seedState = 1000 + n * 7919;
+TOOTH_HARD = makeTooth(0.12, 0.55); TOOTH_SOFT = makeTooth(0.62, 0.8);
+SCENE[n]();
+// 종이 전체의 고운 결(아주 옅게) — 화면에서 디지털 그러데이션처럼 매끈해 보이지 않게
+if (!window.cropBox) { const L = layer(); L.fillStyle = 'rgba(255,255,255,0.05)'; L.fillRect(0, 0, W, H); stamp(L, { tooth: 'hard', op: 'overlay' }); }
+// 인물 층은 cropBox만 잘라 내보낸다(투명 배경).
+window.outCanvas = main;
+if (window.cropBox) {
+  const [bx, by, bw, bh] = window.cropBox, c = document.createElement('canvas'); c.width = bw * K; c.height = bh * K;
+  c.getContext('2d').drawImage(main, bx * K, by * K, bw * K, bh * K, 0, 0, bw * K, bh * K); window.outCanvas = c;
+}
+window.done = true;
+</script>

@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import './design/fonts.css';
+@import './design/tokens.css';
+@import './design/nasapunk.css';
+@import './design/minimal.css';
+@import './design/fx.css';
+@import './design/main.css';
+@import './design/tablet.css';
+@import './design/desk.css';
+@import './design/report.css';
+@import './design/cube.css';
+@import './design/reading-test.css';
+@import './design/keyboard.css';
+@import './design/hint-code.css';
+@import './design/film.css';
+
+/* 확대 제스처 막기(2026-11-14): 화면 어디서도 두 손가락 확대·두 번 탭 확대가 되지 않는다(스크롤은 그대로). */
+html { touch-action: pan-x pan-y; }
+
+/* 2026-11-15: 마우스로 끌어도 파란 선택이 뜨지 않게(모든 화면). 입력칸과 끌어서 고르는 글(보고서·노아 메모·기록)은 각 CSS가 text로 다시 연다. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
+img, svg { -webkit-user-drag: none; }

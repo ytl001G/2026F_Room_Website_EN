@@ -1,0 +1,101 @@
+/* 행성·탈출 디자인 토큰 — 레트로퓨처 계기판(2026-11-12: 태블릿 로그인과 같은 검정 바탕 + 인물색 하이라이트) */
+:root {
+  /* 배경·잉크 */
+  --np-bg: #0d0d10;
+  --np-bg-2: #15151a;
+  --np-grid: rgba(236, 232, 244, 0.05);
+  --np-dot: rgba(236, 232, 244, 0.14);
+  --np-ink: #ece8f4;
+  --np-ink-2: #b9b4c4;
+  --np-ink-3: #86818f;
+  --np-ink-4: #4b4753;
+  --np-panel: #121216;
+  --np-panel-2: #17171c;
+  --np-tile: #b9b4c4;
+  --np-tile-selected: #ffffff;
+  --np-bar: #060608;
+  --np-line: rgba(236, 232, 244, 0.28);
+
+  /* 강조 */
+  --np-accent: #ff9d3c;
+  --np-error: #ff8a80;
+  --np-error-soft: #3a1917;
+  --np-ok: #62f98f;
+  /* 암호 정답의 초록 깜빡임(어두운 화면에서도 또렷한 밝은 초록) */
+  --ok-flash: #45d483;
+
+  /* 인물 대표색 — 검정 바탕에서 또렷한 밝은 색(로그인 화면의 인물색과 같다). -soft는 그 색을 옅게 탄 어두운 바탕. */
+  --c-alex: #f55538;
+  --c-vea: #ff9a1f;
+  --c-ophelia: #ffe047;
+  --c-noah: #62f98f;
+  --c-eva: #429eff;
+  --c-eva-memo: color-mix(in oklab, var(--c-eva) 82%, white);
+  --c-lily: #b98aff;
+  --c-alex-soft: #2c1512;
+  --c-vea-soft: #2e1f0c;
+  --c-ophelia-soft: #2a2610;
+  --c-noah-soft: #142a1b;
+  --c-eva-soft: #101f31;
+  --c-lily-soft: #201a2e;
+
+  /* 타이포 — 웹폰트는 fonts.css(@font-face). 화면에서는 아래 토큰만 쓴다. */
+  --font-mono: 'D2Coding', 'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace;
+  --font-ui: 'Orbitron', 'Orbit', 'D2Coding', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+  /* 본문·제목은 모두 로그인 화면 글꼴(영문 Orbitron + 한글 Orbit, 라벨은 D2Coding). 손글씨는 노아(교보손글씨 2022)·에바(강원교육모두 — Light 300 / Bold 700)만 남긴다.
+     오펠리아 보고서는 본문 글꼴로 쓴다(2026-11-12 — 2부 ‘뇌파 장치’도 같은 보고서 양식). */
+  --font-hand-ophelia: var(--font-ui);
+  --font-hand-noah: 'Kyobo Handwriting 2022', var(--font-ui);
+  --font-hand-eva: 'Gangwon Edu All', var(--font-ui);
+  /* 큰 영문 이름(Alex·Ophelia·Noah·Eva·Lily) — 로그인 화면 이름과 같은 Orbitron */
+  --font-display: 'Orbitron', 'Orbit', var(--font-mono);
+  /* 영문 Orbitron + 한글 Orbit, 한글만 쓸 때는 --font-cyber-ko */
+  --font-cyber: 'Orbitron', 'Orbit', var(--font-mono);
+  --font-cyber-ko: 'Orbit', var(--font-mono);
+  /* 기존 화면이 쓰는 이름 — 새 토큰을 가리킨다(폰트만 바뀐다). */
+  --np-font: var(--font-ui);
+  --np-font-mono: var(--font-mono);
+  /* 48행성일·노아 메모에 공통으로 쓰는 노아 글씨체. */
+  --record-noah-font: var(--font-hand-noah);
+  --record-clue-font: var(--np-font);
+  /* 문서·창 뒤 흐림(문서 창·암호창·큐브·보고서 바인더·‘뇌파 장치’·시스템 메시지). */
+  --overlay-blur: blur(16px) saturate(0.85);
+  --overlay-dim: rgba(4, 4, 6, 0.55);
+  --np-radius: 10px;
+  --np-radius-sm: 5px;
+
+  /* 논리 화면 크기. 게임에서는 StageFrame이 뷰포트 비율에 맞춰 덮어쓴다(높이 720 고정, 폭 960–1560). 여기 값은 쇼케이스 기본(1280×720). */
+  --np-screen-w: 1280px;
+  --np-screen-wn: 1280;
+  --np-screen-h: 720px;
+  --np-phone-w: 390px;
+  --np-phone-h: 844px;
+
+  /* ── 레트로퓨처 계기판 공통색(--rt-*) ──
+     --rt-tint(인물색) 하나에서 나머지를 섞는다. 기본은 릴리(메인 컴퓨터). 인물 바탕화면은 desk.css에서 --rt-tint만 바꾼다.
+     섞은 값은 선언한 자리에서 계산되므로, --rt-tint를 바꾸는 선택자는 아래 ‘섞는 규칙’ 목록에도 넣는다. */
+  --rt-bg: #0d0d10;
+  --rt-tint: #b98aff;
+  --rt-wrong: #ff8a80;
+}
+:root, .rt-scope, .desk, .np-screen[data-person], .tablet-dialog, .report-book, .report-password-panel, .fx-montage__sheet, .mm-screen, .mm-ring {
+  --rt-on: color-mix(in oklab, var(--rt-tint) 85%, #fff);
+  --rt-bezel: color-mix(in oklab, var(--rt-tint) 14%, #09090b);
+  --rt-panel: color-mix(in oklab, var(--rt-tint) 5%, #111114);
+  --rt-panel-2: color-mix(in oklab, var(--rt-tint) 9%, #15151a);
+  --rt-text: color-mix(in oklab, var(--rt-tint) 10%, #ececec);
+  --rt-text-dim: color-mix(in oklab, var(--rt-tint) 22%, #9a98a2);
+  --rt-hud: color-mix(in oklab, var(--rt-tint) 78%, transparent);
+  --rt-line: color-mix(in oklab, var(--rt-tint) 40%, transparent);
+  --rt-faint: color-mix(in oklab, var(--rt-tint) 16%, transparent);
+  --rt-dot: color-mix(in oklab, var(--rt-tint) 13%, transparent);
+  --rt-wash: color-mix(in oklab, var(--rt-tint) 7%, transparent);
+  /* 가로 주사선(화면 위에 얹는다) */
+  --rt-scan: repeating-linear-gradient(to bottom, rgb(0 0 0 / 22%) 0 1px, transparent 1px 4px);
+}
+
+/* 어두운 화면 안 스크롤바: 밝은 회색 대신 인물색 선 */
+.desk, .np-screen, .paper, .tablet-dialog, .mn-dialog, .np-dialog, .report-book, .mm-screen {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--rt-tint, #b98aff) 45%, transparent) transparent;
+}

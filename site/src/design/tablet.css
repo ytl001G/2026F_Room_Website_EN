@@ -1,0 +1,57 @@
+/* Shared tablet windows, scoped to Ophelia and Noah. Keep the existing desktop palette. */
+.tablet-dialog {
+  --tablet-accent: var(--c-ophelia);
+  --tablet-soft: var(--c-ophelia-soft);
+  width: 960px;
+  max-width: calc(100% - 64px);
+  max-height: 640px;
+  --rt-tint: var(--tablet-accent);
+  color: var(--rt-text);
+  background: radial-gradient(ellipse at 50% 40%, var(--rt-wash), transparent 70%), var(--rt-bg);
+  border: 1px solid var(--rt-line);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 6px var(--rt-bezel), inset 0 0 0 7px var(--rt-faint), 0 18px 60px rgba(0, 0, 0, .6);
+  overflow: hidden;
+  font-family: var(--np-font);
+}
+.tablet-dialog[data-theme='noah'] { --tablet-accent: var(--c-noah); --tablet-soft: var(--c-noah-soft); }
+.tablet-dialog .mn-dialog__head { background: var(--rt-on); color: var(--rt-bezel); border: 0; margin: 6px 6px 0; border-radius: 14px 14px 0 0; flex-shrink: 0; }
+.tablet-dialog .mn-dialog__head .mn-text { max-width: 360px; }
+.tablet-dialog .mn-dialog__body { min-height: 0; padding: 20px; gap: 14px; }
+.tablet-dialog .mn-btn { color: var(--rt-on); border-color: var(--rt-line); background: transparent; }
+.tablet-dialog .mn-btn:hover:not(:disabled), .tablet-dialog .mn-btn[aria-current='page'] { background: var(--rt-faint); border-color: var(--rt-on); }
+.tablet-dialog .mn-dialog__head .mn-btn { color: var(--rt-bezel); border-color: color-mix(in oklab, var(--rt-bezel) 45%, transparent); }
+.tablet-dialog .mn-dialog__head .mn-btn:hover:not(:disabled) { background: color-mix(in oklab, var(--rt-bezel) 16%, transparent); border-color: var(--rt-bezel); }
+.tablet-dialog .mn-btn:focus-visible, .tablet-dialog .mn-input:focus-visible { outline: 2px solid var(--rt-on); outline-offset: 3px; }
+.tablet-dialog .mn-btn:disabled { opacity: .5; cursor: default; }
+.tablet-dialog .mn-icon { border-color: var(--rt-line); background: transparent; color: var(--rt-on); }
+.tablet-dialog .mn-text { line-height: 1.7; }
+.tablet-dialog [data-testid='doc-type'] { color: var(--rt-text-dim); font: 12px var(--np-font-mono); }
+.tablet-dialog [data-testid='unread'], .tablet-dialog [data-testid='doc-badge'] { font-size: 12px; color: var(--rt-text-dim); }
+.tablet-dialog[data-kind='program'] { min-height: 300px; }
+.tablet-dialog[data-kind='noah-memo'] { min-height: 360px; }
+.noah-memo__paragraphs { display: flex; flex-direction: column; gap: 18px; padding: 20px 12px; }
+.noah-memo__paragraph { color: var(--c-noah); font-style: italic; }
+.noah-memo__clue { color: var(--c-ophelia); font-family: var(--record-clue-font); font-style: normal; font-weight: 700; }
+.noah-memo__paragraphs, .noah-memo__paragraphs * { -webkit-user-select: text; user-select: text; }
+.tablet-dialog[data-kind='noah-record'] { width: 960px; }
+.noah-record__paragraphs { display: flex; flex-direction: column; gap: 22px; padding: 12px; }
+.noah-record__paragraphs .report-paragraph { color: var(--c-noah); font: 18px/1.9 var(--record-noah-font); margin: 0; }
+.noah-record__paragraphs strong { font-weight: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.reading-demo-controls { position: absolute; left: 16px; right: 16px; bottom: 8px; z-index: 30; display: flex; align-items: center; justify-content: center; gap: 8px; color: white; font-size: 13px; }
+.reading-demo-controls .mn-btn { padding: 5px 10px; font-size: 13px; }
+.reading-demo-controls select { background: var(--np-bar); color: white; }
+.tablet-dialog[data-theme] [data-paragraph][data-highlight='true'] {
+  background: color-mix(in oklab, var(--c-vea) 14%, transparent);
+  border-radius: 2px;
+}
+.noah-record__paragraphs, .noah-record__paragraphs * { -webkit-user-select: text; user-select: text; }
+.tablet-dialog .mn-input { background: transparent; color: var(--rt-on); border-color: var(--rt-line); font-size: 16px; padding: 6px 10px; }
+/* Keep the layout stable while RoomKit's busy overlay blocks interaction. */
+.game[data-busy='true'] .tablet-dialog button { display: revert; visibility: hidden; }
+
+/* Shared with the future Noah memo; intrusion keeps the ordinary report's ink color. */
+.record-noah-font { font-family: var(--record-noah-font); }
+
+/* 닫기 X(closeIcon): 테두리 없는 정사각 버튼, 오른쪽 끝. */
+.tablet-dialog .mn-dialog__head .mn-close-x { margin-left: auto; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; background: none; }

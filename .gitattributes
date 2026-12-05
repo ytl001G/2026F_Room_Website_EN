@@ -1,0 +1,2 @@
+# 힌트폰 원본은 upstream.json 해시로 고정된 그대로 받는다(Windows에서 CRLF로 풀리면 phone 빌드·해시 검사가 깨진다).
+힌트폰/** -text

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "server": "https://rk.dshs.app",
+  "theme": {
+    "id": "3a6556e8-9990-4749-b76c-8da97307410e",
+    "name": "행성탈출"
+  },
+  "websites": [
+    {
+      "name": "showcase",
+      "dir": "site",
+      "assetId": "6b22a7ff-4c06-4868-aa7d-f1b4633f3a35",
+      "assetKey": "showcase",
+      "build": "pnpm build",
+      "dist": "dist",
+      "dev": {
+        "command": "pnpm dev",
+        "url": "http://localhost:5173"
+      }
+    },
+    {
+      "name": "phone",
+      "dir": "phone",
+      "assetId": "afeefac7-1abf-4ab9-a5ea-3245b824543e",
+      "assetKey": "phone",
+      "build": "pnpm build",
+      "dist": "dist",
+      "dev": {
+        "command": "pnpm dev",
+        "url": "http://localhost:5174"
+      }
+    }
+  ],
+  "test": {
+    "devices": [
+      "main",
+      "alex",
+      "ophelia",
+      "noah",
+      "eva",
+      "lily",
+      "hintphone"
+    ]
+  },
+  "ai": {
+    "tools": [
+      "claude",
+      "codex"
+    ]
+  }
+}

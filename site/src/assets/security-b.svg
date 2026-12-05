@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250" width="520" height="250" role="img" aria-label="보안 절차 단계: 위험·보류·안전">
+  <!-- 보안 절차 단계 자리 표시 그림(실물 자료가 나오면 같은 이름으로 바꾼다): 테두리 카드 + 보안 절차 세 단계 -->
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbfaf6"/>
+      <stop offset="1" stop-color="#efede6"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="508" height="238" rx="14" fill="url(#card)" stroke="#3a3d44" stroke-width="2"/>
+  <rect x="16" y="16" width="488" height="218" rx="9" fill="none" stroke="#3a3d44" stroke-width="0.8" stroke-dasharray="3 4" opacity="0.55"/>
+  <text x="34" y="52" font-family="SUITE, 'Apple SD Gothic Neo', sans-serif" font-size="15" font-weight="800" letter-spacing="3" fill="#3a3d44">보안 절차 단계</text>
+  <text x="486" y="52" text-anchor="end" font-family="D2Coding, monospace" font-size="12" letter-spacing="2" fill="#7a7d84">SECURITY PROCEDURE</text>
+  <line x1="34" y1="64" x2="486" y2="64" stroke="#3a3d44" stroke-width="1.2"/>
+  <!-- 단계 사이 삼각형(오른쪽을 가리킨다) -->
+  <g fill="#3a3d44" stroke="#3a3d44" stroke-width="2" stroke-linejoin="round">
+    <path d="M176.5 141v18l14-9z"/>
+    <path d="M329.5 141v18l14-9z"/>
+  </g>
+  <!-- 1 위험 -->
+  <g transform="translate(46 86)">
+    <rect width="122" height="128" rx="12" fill="#fff" stroke="#c0392b" stroke-width="2.5"/>
+    <path d="M61 24 92 78H30z" fill="none" stroke="#c0392b" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M61 44v18" stroke="#c0392b" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="61" cy="70" r="2.8" fill="#c0392b"/>
+    <text x="61" y="110" text-anchor="middle" font-family="SUITE, 'Apple SD Gothic Neo', sans-serif" font-size="19" font-weight="800" fill="#c0392b">위험</text>
+  </g>
+  <!-- 2 보류 -->
+  <g transform="translate(199 86)">
+    <rect width="122" height="128" rx="12" fill="#fff" stroke="#c98a00" stroke-width="2.5"/>
+    <circle cx="61" cy="52" r="27" fill="none" stroke="#c98a00" stroke-width="4"/>
+    <path d="M52 39v26M70 39v26" stroke="#c98a00" stroke-width="5" stroke-linecap="round"/>
+    <text x="61" y="110" text-anchor="middle" font-family="SUITE, 'Apple SD Gothic Neo', sans-serif" font-size="19" font-weight="800" fill="#c98a00">보류</text>
+  </g>
+  <!-- 3 안전 -->
+  <g transform="translate(352 86)">
+    <rect width="122" height="128" rx="12" fill="#fff" stroke="#2e8b57" stroke-width="2.5"/>
+    <path d="M61 22 87 32v20c0 17-11 28-26 34-15-6-26-17-26-34V32z" fill="none" stroke="#2e8b57" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M49 54l9 9 16-18" fill="none" stroke="#2e8b57" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="61" y="110" text-anchor="middle" font-family="SUITE, 'Apple SD Gothic Neo', sans-serif" font-size="19" font-weight="800" fill="#2e8b57">안전</text>
+  </g>
+</svg>

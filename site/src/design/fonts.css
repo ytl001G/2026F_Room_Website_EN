@@ -1,0 +1,87 @@
+/* 행성·탈출 웹폰트 — 서브셋 woff2(site/scripts/build-fonts.sh가 만든다. 본문에 새 글자가 생기면 다시 돌린다).
+   font-display: block — 대체 글꼴이 먼저 비쳤다가 바뀌는 깜박임을 막는다(방 기기는 로컬 번들을 읽는다).
+   토큰(--font-*)은 tokens.css에 있다. 여기 family 이름을 직접 쓰지 말고 토큰을 쓴다. */
+
+/* 고정폭: D2Coding(합자 없는 face) */
+@font-face {
+  font-family: 'D2Coding';
+  src: url('../assets/fonts/d2coding-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'D2Coding';
+  src: url('../assets/fonts/d2coding-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+/* UI 본문: SUITE(가변 굵기 300–900) */
+@font-face {
+  font-family: 'SUITE';
+  src: url('../assets/fonts/suite-variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: block;
+}
+
+/* 손글씨 — 노아: 교보손글씨 2022 */
+@font-face {
+  font-family: 'Kyobo Handwriting 2022';
+  src: url('../assets/fonts/kyobo-handwriting-2022.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+/* 손글씨 — 오펠리아: 그리운 한글 고운(문장부호 일부가 없어 토큰의 다음 글꼴로 넘어간다) */
+@font-face {
+  font-family: 'Griun Gowoon';
+  src: url('../assets/fonts/griun-gowoon.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+/* 손글씨 — 에바: 강원교육모두(Light 300 · Bold 700을 한 family로) */
+@font-face {
+  font-family: 'Gangwon Edu All';
+  src: url('../assets/fonts/gangwon-edu-all-light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Gangwon Edu All';
+  src: url('../assets/fonts/gangwon-edu-all-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+/* 큰 영문 이름(Alex·Ophelia·Noah·Eva·Lily): Bodoni Moda(OFL, 가변 wght 400–900 · opsz 6–96, Basic Latin만) */
+@font-face {
+  font-family: 'Bodoni Moda';
+  src: url('../assets/fonts/bodoni-moda.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: block;
+}
+
+/* 메인 컴퓨터 이름 입력(패드)의 사이버네틱 글꼴: 영문 Orbitron(OFL, 가변 wght 400–900, Basic Latin만), 한글 Orbit(OFL) */
+@font-face {
+  font-family: 'Orbitron';
+  src: url('../assets/fonts/orbitron.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Orbit';
+  src: url('../assets/fonts/orbit-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}

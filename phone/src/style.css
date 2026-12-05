@@ -1,0 +1,322 @@
+/* Player viewport only; original internal assets, coordinates and controls remain intact. */
+html,
+body,
+#root,
+[data-hintphone-root='player'] {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0d0d10; /* 태블릿 바탕(tokens.css --np-bg) */
+}
+#proto.phone-only {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+}
+#proto.phone-only .stage {
+  flex: none;
+  position: relative;
+  margin: 0;
+}
+#proto.phone-only .ph {
+  width: 384px;
+  height: 827px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform-origin: 0 0;
+}
+/* 제한 시간 종료(fx time-up): 화면 전체를 2초에 걸쳐 검게 덮고 입력을 막는다(App.tsx). */
+.phone-timeup {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: #000;
+  animation: phone-timeup-in 2000ms ease-in forwards;
+}
+@keyframes phone-timeup-in {
+  from { opacity: 0; }
+}
+#proto.phone-only .player-notice {
+  position: absolute;
+  bottom: 100px;
+  left: 18px;
+  right: 18px;
+  z-index: 10;
+  padding: 12px;
+  font: 400 13px/1.5 var(--body);
+  color: var(--c0);
+  pointer-events: none;
+}
+
+/* 원본 스타일은 이 파일보다 늦게 붙는다(originalRuntime) — 같은 선택자로는 지므로 .phone-only를 더해 우선한다. */
+/* 좌상단 로고: 원본(skin_line.py)과 같은 앱 아이콘 모양에 선(24/750)을 덧그려 더 굵게(2026-11-13). 선이 잘리지 않게 viewBox를 12씩 넓혔다. 원본 파일은 해시로 고정이라 여기서 덮는다. */
+#proto.line.phone-only .ph .sbar::before {
+  -webkit-mask: url('./logo-bold.svg') center/contain no-repeat;
+  mask: url('./logo-bold.svg') center/contain no-repeat;
+}
+
+/* ── 1부 태블릿 화면과 같은 모양(2026-11-13) ──
+   기준: site/src/design/tokens.css(색·글꼴), desk.css(로그인 .hud-frame 틀·.hud-inset 판·.login__title 반전 띠·.login__btn·글자 칸), keyboard.css(화면 키보드).
+   배치·기능은 원본 그대로 두고 색·글꼴·선만 덮는다. 글꼴은 사이트 서브셋을 같이 쓴다(새 글자가 생기면 site/scripts/build-fonts.sh). */
+@font-face { font-family: 'Orbitron'; src: url('../../site/src/assets/fonts/orbitron.woff2') format('woff2'); font-weight: 400 900; font-display: block; }
+@font-face { font-family: 'Orbit'; src: url('../../site/src/assets/fonts/orbit-regular.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'D2Coding'; src: url('../../site/src/assets/fonts/d2coding-regular.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'D2Coding'; src: url('../../site/src/assets/fonts/d2coding-bold.woff2') format('woff2'); font-weight: 700; font-display: block; }
+#proto.line.phone-only .ph {
+  /* 태블릿 인물색(tokens.css --c-*): 1부 릴리, 2부 비아, 방 이름 */
+  --c1: #b98aff; --c2: #ff9a1f;
+  --cht-alex: #f55538; --cht-ophelia: #ffe047; --cht-noah: #62f98f; --cht-eva: #429eff; --cht-lily: #b98aff;
+  /* 사이트 tokens.css와 같은 짝: 본문·라벨·코드는 영문·숫자 Orbitron + 한글 Orbit(--font-ui/--font-cyber), 시계 숫자만 D2Coding(--font-mono, 메인 컴퓨터 시계처럼) */
+  --body: 'Orbitron', 'Orbit', 'D2Coding', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --display: var(--body);
+  --mono: 'D2Coding', 'IBM Plex Mono', monospace;
+  /* 한 색(--a: 프롤로그 회색 · 1부 릴리 · 2부 비아)의 밝기 단계 — 로그인(.login)의 --login-on > --hud > --hud-line > --hud-faint, 액자 띠 --login-bezel과 같은 비율 */
+  --on: color-mix(in oklab, var(--a) 85%, #fff);
+  --hud: color-mix(in oklab, var(--a) 78%, transparent);
+  --hud-line: color-mix(in oklab, var(--a) 40%, transparent);
+  --hud-faint: color-mix(in oklab, var(--a) 16%, transparent);
+  --bezel: color-mix(in oklab, color-mix(in oklab, var(--a) 55%, #1e1416) 78%, #000);
+  background: radial-gradient(ellipse at 50% 48%, color-mix(in oklab, var(--a) 5%, transparent), transparent 70%) #0d0d10;
+}
+/* 화면 테두리: .hud-frame처럼 바깥 가는 선 + 인물색 7px 띠 + 안쪽 흐린 선 */
+#proto.line.phone-only .ph::after {
+  border: 1px solid var(--hud-line);
+  box-shadow: inset 0 0 0 7px var(--bezel), inset 0 0 0 8px var(--hud-faint);
+}
+/* 주사선·가장자리 어둡게(.login::after): 띠 위까지 덮어야 띠에 줄무늬가 보여 틀보다 위(z 7)에 따로 깐다.
+   iPad·갤럭시 탭에서 타이머가 매초 다시 그려질 때 가볍게: 움직임·blur·filter·blend 없이 그라데이션 한 장(번진 inset 그림자 대신 radial). */
+#proto.line.phone-only .ph::before {
+  content: ''; position: absolute; inset: 0; z-index: 7; pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 22%) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 50% 50%, transparent 62%, rgb(0 0 0 / 35%));
+}
+#proto.line.phone-only .ph:has(.black)::before { display: none; }
+/* 판·카드: .hud-inset처럼 두 겹 둥근 선(바깥 인물색, 안쪽 흐리게) */
+#proto.line.phone-only .ph .glass:not(.lb-chatbox, .lb-code, .kbd), #proto.line.phone-only .ph .card, #proto.line.phone-only .ph .story {
+  border: 1.5px solid color-mix(in oklab, var(--a) 55%, transparent);
+  border-radius: 10px;
+  outline: 1px solid color-mix(in oklab, var(--a) 16%, transparent);
+  outline-offset: -4px;
+  background: color-mix(in oklab, var(--a) 5%, transparent);
+}
+#proto.line.phone-only .ph .mapbox.glass { background: color-mix(in oklab, var(--a) 5%, #0d0d10); }
+#proto.line.phone-only .ph .card.ansc { border-color: color-mix(in oklab, var(--a) 85%, #fff); }
+/* 라벨: 태블릿 제목 띠(--font-cyber/-ko)처럼 영문·숫자 Orbitron + 한글 Orbit, 글자 사이를 조금 벌린다 */
+#proto.line.phone-only .ph :is(.lbl, .card .k, .lb-stats .st, .lb-stats .st b, .timer .prog, .timer .prog b, .head .tm) { font-family: var(--body); letter-spacing: 0.08em; }
+/* 머리 라벨(‘현재 목표’·‘힌트 n’): 로그인 틀의 ‘ACCESS’ 태그(.hud-tag)처럼 둥근 짧은 막대 + 넓게 벌린 고정폭 글자 */
+#proto.line.phone-only .ph :is(.lb-goal .lbl, .card .k) { display: flex; align-items: center; gap: 8px; color: var(--on); letter-spacing: 0.2em; }
+#proto.line.phone-only .ph .card .k { display: inline-flex; }
+#proto.line.phone-only .ph :is(.lb-goal .lbl, .card .k)::before { content: ''; flex: none; width: 20px; height: 5px; border-radius: 3px; background: var(--hud); }
+/* 타이머 칸 네 귀퉁이 꺾쇠(원본 .idle::before) 대신 로그인 틀 장식을 같은 크기로(tablet 2026-11-13 스샷):
+   왼쪽 위 태그(.hud-tag 26×6 막대 + ‘STATUS’), 오른쪽 위 긴 막대 94×5 + 그 오른쪽 아래 58×1 머리카락 선(.hud-access-rail),
+   왼쪽 아래 짧은 밝은 막대 42×4 위·긴 흐린 선 112×2 아래(.hud-user-rail — 아래 .lb-stats 줄에). 둥근 막대는 겹쳐 칠해도 진해지지 않게 바탕과 섞은 불투명 색으로 그린다. */
+#proto.line.phone-only .ph .idle { --tag: color-mix(in oklab, var(--a) 78%, #0d0d10); --rail: color-mix(in oklab, var(--a) 40%, #0d0d10); }
+#proto.line.phone-only .ph .idle::before {
+  content: 'STATUS'; inset: 0 auto auto 0; height: 12px; padding-left: 36px;
+  font: 400 12px/12px var(--body); letter-spacing: 0.2em; color: var(--on);
+  background:
+    radial-gradient(circle closest-side, var(--tag) 90%, transparent) 0 50% / 6px 6px no-repeat,
+    radial-gradient(circle closest-side, var(--tag) 90%, transparent) 20px 50% / 6px 6px no-repeat,
+    linear-gradient(var(--tag) 0 0) 3px 50% / 20px 6px no-repeat;
+}
+#proto.line.phone-only .ph .idle::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle closest-side, var(--rail) 90%, transparent) right 0 top 4px / 5px 5px no-repeat,
+    radial-gradient(circle closest-side, var(--rail) 90%, transparent) right 89px top 4px / 5px 5px no-repeat,
+    linear-gradient(var(--rail) 0 0) right 2.5px top 4px / 89px 5px no-repeat,
+    linear-gradient(var(--hud-faint) 0 0) right 0 top 15px / 58px 1px no-repeat;
+}
+/* 왼쪽 아래 두 막대는 ‘힌트 사용 / n회’ 줄 왼쪽에 — 두 막대 묶음(4 + 사이 6 + 2 = 12px)의 가운데를 글자 줄 가운데에 맞춘다 */
+#proto.line.phone-only .ph .lb-stats { position: relative; }
+#proto.line.phone-only .ph .lb-stats::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: -4px; /* .st의 아래 여백 -4px만큼 줄 상자가 글자보다 짧다 */ margin: auto 0; width: 112px; height: 12px; pointer-events: none;
+  background:
+    linear-gradient(var(--hud) 0 0) left 0 top 0 / 42px 4px no-repeat,
+    linear-gradient(var(--hud-line) 0 0) left 0 bottom 0 / 112px 2px no-repeat;
+}
+/* 남은 시간: 메인 컴퓨터 시계(.mm-clock__n)처럼 D2Coding 굵게 — Orbitron 서브셋은 숫자 폭이 달라(1이 좁다, tnum 없음) 매초 흔들린다 */
+#proto.line.phone-only .ph .timer { font-family: var(--mono); }
+/* 글자 칸: 로그인 글자 칸(.code-boxes__cell)처럼 밝은 선의 각진 칸 */
+#proto.line.phone-only .ph .input, #proto.line.phone-only .ph .input:focus, #proto.line.phone-only .ph .chatin input {
+  border: 1.5px solid color-mix(in oklab, var(--a) 85%, #fff);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.05);
+}
+#proto.line.phone-only .ph .input { font: 500 20px var(--body); letter-spacing: 0.12em; }
+#proto.line.phone-only .ph .input:focus, #proto.line.phone-only .ph .chatin input:focus { background: rgba(255, 255, 255, 0.12); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 22%, transparent); }
+/* 버튼: 로그인 버튼(.login__btn)처럼 밝은 선 + 옅은 칠, 누르면 반전 */
+#proto.line.phone-only .ph .btn, #proto.line.phone-only .ph .btn.ans, #proto.line.phone-only .ph .send {
+  border: 1.5px solid color-mix(in oklab, var(--a) 85%, #fff);
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--a) 14%, transparent);
+  color: color-mix(in oklab, var(--a) 85%, #fff);
+}
+#proto.line.phone-only .ph .btn { font: 500 15px var(--body); letter-spacing: 0.12em; }
+/* 글자 가운데 맞춤: 마지막 글자 뒤 자간(0.12em)만큼 왼쪽 여백을, 한글(Orbit)이 Orbitron 줄 상자에서 아래로 처지는 만큼(잉크 측정 약 2px) 아래 여백을 준다.
+   여백이 키를 키우지 않게 border-box로 원본 겉 키(52 + 선 1.5×2)를 지킨다. */
+#proto.line.phone-only .ph .btn { box-sizing: border-box; height: 55px; padding: 0 0 0.2em 0.12em; }
+#proto.line.phone-only .ph .srow .btn { height: auto; }
+#proto.line.phone-only .ph :is(.btn, .send):active { background: color-mix(in oklab, var(--a) 85%, #fff); color: #0d0d10; }
+/* 키보드: 태블릿 화면 키보드(.skb-key)처럼 옅은 흰 칸 */
+#proto.line.phone-only .ph .key { border: 1px solid rgba(242, 242, 242, 0.22); border-radius: 5px; background: rgba(242, 242, 242, 0.06); font-family: var(--body); font-weight: 500; }
+#proto.line.phone-only .ph .key:active, #proto.line.phone-only .ph .key:focus-visible { background: rgba(242, 242, 242, 0.2); }
+#proto.line.phone-only .ph .key.mid.on { background: rgba(242, 242, 242, 0.24); border-color: #f2f2f2; }
+/* 채팅 머리·입력 줄의 구분선도 틀 선 굵기·농도로 */
+#proto.line.phone-only .ph .head { border-bottom-color: color-mix(in oklab, var(--a) 40%, transparent); }
+#proto.line.phone-only .ph .chatin { border-top-color: color-mix(in oklab, var(--a) 40%, transparent); }
+#proto.line.phone-only .ph .head .tm { border-radius: 2px; border-color: color-mix(in oklab, var(--a) 55%, transparent); }
+/* 2부 목표 창(player-adapter.js vMain): 비아 얼굴은 왼쪽에 두고 그 옆에 1부와 같은 목표·방 줄(누르면 지도). 말하는 동안은 그 자리에 파형. */
+#proto.line.phone-only .ph .vearow.p2q .vea { left: 0; }
+#proto.line.phone-only .ph .vearow.p2q .p2goal { flex: 1; min-width: 0; margin-left: 44px; display: flex; flex-direction: column; gap: 2px; }
+/* 노아 추가 잠금(phone.quest.locked, player-adapter.js): 지도 창이 잠겨 눌리지 않고, 목표 글자가 뭉개진다. 다음 방(오펠리아)은 알리지 않는다.
+   방 이름('노아의 방')은 읽히게 살짝만, 목표 제목은 더 번지게. 정적 blur 한 번뿐(움직임 없음 — iPad·갤럭시 탭 부하). */
+#proto.line.phone-only .ph .lb-goal.locked { cursor: default; }
+#proto.line.phone-only .ph .lb-goal.locked .goal { filter: blur(1.8px); opacity: 0.7; }
+#proto.line.phone-only .ph .lb-goal.locked .room { opacity: 0.8; }
+#proto.line.phone-only .ph .lb-goal.locked .room > span { filter: blur(0.7px); }
+#proto.line.phone-only .ph .lb-goal.locked .lockic { flex: none; color: var(--on); }
+
+/* 노아 추가 잠금: 지도 창을 초록 사슬로 감고 검은 반투명으로 덮는다(player-adapter lockChains). 누르면 살짝 흔들린다. */
+#proto.line.phone-only .ph .lb-goal.locked { position: relative; overflow: hidden; }
+#proto.line.phone-only .ph .lb-goal.locked::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / 0.5); pointer-events: none; }
+#proto.line.phone-only .ph .lb-goal.locked .lockchains { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; --rt-bg: #0b0b10; filter: drop-shadow(0 0 3px rgb(98 249 143 / 0.5)); }
+#proto.line.phone-only .ph .lockchains :is(.h) { fill: none; stroke: var(--rt-bg); stroke-width: 7; stroke-linecap: round; }
+#proto.line.phone-only .ph .lockchains .f { fill: none; stroke: #62f98f; stroke-width: 2.6; }
+#proto.line.phone-only .ph .lockchains .e { stroke: #62f98f; stroke-width: 4; stroke-linecap: round; }
+#proto.line.phone-only .ph .lockchains .lk { transform-box: fill-box; transform-origin: center; }
+
+/* 키보드가 올라오는 모션은 짧게(원본 .28s는 눌렀는데 늦게 뜨는 것처럼 느껴진다). */
+#proto .kbd.up { animation-duration: .1s; }
+
+/* 비아가 말하는 동안(talk) 파형: 크게, 활발하게(2026-11-14). 막대 높이는 원본이 inline으로 정하므로 세로 배율(scaleY)을 키우고,
+   막대마다 속도를 달리해 한꺼번에 오르내리지 않게 한다. 비아가 아닌 사람의 대사에서는 App.tsx가 talk를 켜지 않는다. */
+#proto.line .ph .vearow.talk .wave { height: 84px; gap: 5px; }
+#proto.line .ph .vearow.talk .wave span { width: 4px; animation-name: pwave-live; animation-duration: .42s; }
+#proto.line .ph .vearow.talk .wave span:nth-child(3n) { animation-duration: .31s; }
+#proto.line .ph .vearow.talk .wave span:nth-child(3n + 1) { animation-duration: .55s; }
+@keyframes pwave-live { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1.9); } }
+
+/* 메모(player-adapter.js vMemo): 채팅 단추 옆 단추, 머리 아래 화면 가득 그림판 + 아래 단추 둘(되돌리기·전체 지우기). 펜 색은 그 부의 테마색(--a). */
+/* 채팅·메모 단추(2026-11-14; 선택자에 .lb를 얹어 원본 CSS가 나중에 로드돼도 이기게): 상태 줄 구석의 작은 원 대신 머리 칸 맨 위에 큰 두 칸(60px, 아이콘만)을 따로 둔다. 목표 칸은 그 아래로 밀린다. 글자는 CSS(::before)로, 이름은 aria-label 그대로. */
+#proto.line .ph .lb .lb-top, #proto.line .ph .lb .lb-top:not(:has(.lb-goal)) { grid-template-columns: 1fr 1fr; grid-template-rows: 60px; grid-auto-rows: 68px; gap: 12px 10px; height: auto; margin-bottom: 0; }
+#proto.line .ph .lb .lb-chatbox.glass { position: static; width: auto; height: 60px; border: var(--w2) solid var(--a); border-radius: 4px; }
+#proto.line .ph .lb .lb-top:not(:has(.lb-memobox)) .lb-chatbox, #proto.line .ph .lb .lb-goal { grid-column: 1 / -1; }
+#proto.line .ph .lb .lb-chat { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#proto.line .ph .lb .lb-chat::after { inset: 0; }
+#proto.line .ph .lb .lb-chat b svg { width: 38px; height: 34px; } /* 글자 없이 아이콘만(2026-11-14 사용자) */
+#proto.line .ph .lb .lb-chat .badge { right: -5px; top: -4px; width: 10px; height: 10px; }
+#proto.line .ph#pv .sbar { padding-right: 24px; }
+#proto .ph .memopad { flex: 1; min-height: 0; position: relative; margin: 12px 0; border: 1.5px solid color-mix(in oklab, var(--a) 85%, #fff); border-radius: 2px; background: rgba(255, 255, 255, 0.05); }
+#proto .ph #pv-memo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; color: var(--a); }
+#proto.line.phone-only .ph .memotool { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#proto.line.phone-only .ph .memotool .btn { height: 48px; font-size: 14px; }
+
+/* 운영자 말풍선: 원본은 폭 60% 고정 — 글 길이에 맞춘다(최대 76%는 .msg 그대로) */
+#proto .ph .msg.them { width: fit-content; }
+
+/* 비아 등장 중 힌트폰이 말하지 않을 때(파형 없음): V가 가운데에서 나타나기만 한다(player-adapter vIntro). */
+#proto .vearow.vin .vea { animation: vea-in .5s ease-out both; }
+@keyframes vea-in { from { opacity: 0; scale: .85; } }
+
+/* 힌트 창이 길면 화면 밖으로 잘리던 것(2026-11-15): 덮개가 grid(행 높이 auto)라 .hpop의 max-height: 80%가 먹지 않았다.
+   행을 덮개 높이로 고정해 80%가 잡히게 하고, 넘치는 힌트는 창 안(.scroll)에서 스크롤한다. */
+/* 위 채팅·메모 칸(아래 끝 126px)과 아래 힌트 사용·입력 칸(위 끝 약 718px)은 가리지 않는다 — 그 사이에서만 뜬다. */
+#proto.line.phone-only .mapov.hpov { grid-template-rows: minmax(0, 1fr); padding-top: 136px; padding-bottom: 112px; }
+#proto.line.phone-only .hpop { min-height: 0; max-height: 100%; }
+#proto.line.phone-only .hpop .scroll { min-height: 0; flex: 1 1 auto; }
+
+/* 스토리카드(player-adapter.js storyCard, 2026-11-15): 인쇄 스토리카드(tools/hint-stickers)와 같은 정사각형 틀·배치.
+   치수는 인쇄판 단위(카드 한 변 1559)를 카드 폭 비율로: 1 단위 = 100cqw / 1559. 글자 70.2(= 3.9 mm), 양옆 140, 위아래 65.4(글자 윗끝·아랫끝이 틀에서 같은 거리), 서명 아래 121.6.
+   틀 색은 화면 힌트 배지(HintCode)의 어두운 판과 같다. 글(서명 뺀)은 카드 정가운데, 서명은 글 오른쪽 끝에 맞춰 아래에. */
+#proto .ph .scard {
+  --ink: color-mix(in oklab, var(--t) 85%, #fff);
+  --mid: color-mix(in oklab, var(--t) 50%, transparent);
+  --plate: color-mix(in oklab, var(--t) 7%, #0d0d10);
+  position: relative; width: 100%; aspect-ratio: 1; flex: none; container-type: inline-size; margin-bottom: 12px;
+}
+#proto .ph .scard svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#proto .ph .scard .plate { fill: var(--plate); }
+#proto .ph .scard .edge { fill: none; stroke: var(--mid); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+#proto .ph .scard .bracket { fill: none; stroke: var(--ink); stroke-width: 10; stroke-linejoin: round; stroke-linecap: round; }
+#proto .ph .scard .label { font: 700 40px 'Orbitron', monospace; letter-spacing: 6px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+#proto .ph .scard .scol {
+  position: absolute; inset: 0 calc(140 * 100cqw / 1559);
+  display: grid; grid-template-columns: fit-content(100%); grid-template-rows: 100%; justify-content: center;
+  font: 400 calc(70.2 * 100cqw / 1559) / 1.5 'Orbit', sans-serif; color: #ece8f2; word-break: keep-all; text-align: left;
+}
+#proto .ph .scard .sin { position: relative; box-sizing: border-box; padding: calc(65.4 * 100cqw / 1559) 0; display: flex; flex-direction: column; justify-content: safe center; }
+#proto .ph .scard p { margin: 0 0 0.35em; }
+#proto .ph .scard .stext p:last-child { margin-bottom: 0; }
+#proto .ph .scard b { font-weight: 400; color: var(--ink); }
+#proto .ph .scard .ssig { position: absolute; right: 0; bottom: calc(121.6 * 100cqw / 1559); margin: 0; white-space: nowrap; color: var(--ink); }
+/* 대사 앞 '-'(공동 연구 카드): 말한 사람 색, 내어쓰기. data-who로 다른 인물 색을 칠한다. */
+#proto .ph .scard p:has(> .dash:first-child) { padding-left: 0.9em; }
+#proto .ph .scard .dash { display: inline-block; width: 0.9em; margin-left: -0.9em; }
+#proto .ph .scard [data-who='alex'] { color: color-mix(in oklab, #f55538 85%, #fff); }
+#proto .ph .scard [data-who='lily'] { color: color-mix(in oklab, #b98aff 85%, #fff); }
+#proto .ph .scard [data-who='ophelia'] { color: color-mix(in oklab, #ffe047 85%, #fff); }
+#proto .ph .scard [data-who='noah'] { color: color-mix(in oklab, #62f98f 85%, #fff); }
+#proto .ph .scard [data-who='eva'] { color: color-mix(in oklab, #429eff 85%, #fff); }
+
+/* 보너스 문제(패턴) 화면은 에바 색(2026-11-15) — 원본 patSvg는 --c2(비아 주황)를 쓴다 */
+#proto .pat, #proto.bonus-eva, #proto.line.phone-only.bonus-eva .ph { --c1: #429eff; --c2: #429eff; } /* .ph가 인물색을 다시 정의하므로 거기까지 덮는다 */
+#proto .pat-title { margin: 0; color: #429eff; font: 700 18px/1.4 var(--body); letter-spacing: 0.04em; }
+
+/* 힌트코드 입력은 어느 화면에서도 막지 않는다(2026-11-16): 원본은 전환부·비아 등장에 아래 칸을 흐리고 못 누르게 한다(.lb.off) —
+   채팅만 그대로 흐리고, 입력칸·「스토리」·힌트 사용은 늘 누를 수 있게 둔다. 원본 규칙(같은 특이성, 마운트 때 뒤에 붙는다)을 이기려고 클래스를 겹친다. */
+#proto .lb.off .lb-code.lb-code, #proto .lb.off .lb-used.lb-used { opacity: 1; pointer-events: auto; animation: none; }
+/* 보너스 코드(FUEL) 안내 팝업(2026-11-16): 화면을 어둡게 덮고 가운데 판 + 「확인」 → 스토리카드 13.5. 에바 파랑(보너스 화면과 같은 색). */
+#proto.phone-only .player-bonus-intro { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / 72%); --a: #429eff; }
+/* 원본 판 규칙(.ph .glass:not(…) — 반투명 칠)보다 우선하도록 같은 줄기를 쓴다: 판은 불투명하게 */
+#proto.line.phone-only .ph .player-bonus-intro .box.glass, #proto.phone-only .player-bonus-intro .box { display: grid; gap: 14px; padding: 22px 20px 18px; background: color-mix(in oklab, #429eff 6%, #0d0d10); }
+#proto.phone-only .player-bonus-intro .k { margin: 0; font: 700 14px/1 var(--body); letter-spacing: 0.12em; color: #429eff; }
+#proto.phone-only .player-bonus-intro p { margin: 0; font: 400 15px/1.65 var(--body); color: var(--c0); word-break: keep-all; }
+
+/* 힌트 속 살아 있는 그림(hintWidgets.tsx, 2026-11-16) — 문제 16 힌트 4: planet(파랑) / 3D 로고(화살표가 지구를 가리킨다, 끌어서 돌린다) / escape. */
+[data-hint-widget][data-filled] { display: block; margin-top: 10px; }
+.hw-pe { display: flex; flex-direction: column; align-items: center; padding: 12px 0 10px; background: #0b0b0e; border-radius: 6px; user-select: none; -webkit-user-select: none; }
+.hw-pe__word { font-family: 'Orbitron', sans-serif; font-weight: 500; font-size: 26px; letter-spacing: 0.02em; color: #d9d9de; line-height: 1.2; }
+.hw-pe__word--planet { color: #429eff; }
+/* 무대: 로고 좌표로 행성 중심(345,429) 둘레 ±640(한 변 1280)을 정사각형에 담는다(크게 돌리면 지구가 가장자리에서 조금 잘릴 수 있다) — 로고 폭 735.59/1280, 왼쪽·위는 중심이 가운데 오게. */
+.hw-pe__stage { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; }
+/* 원본 힌트폰의 svg 크기 규칙이 더 세다 — 폭·높이만 !important로 고정한다. */
+.hw-pe__logo { position: absolute; width: 57.47% !important; left: 23.05%; top: 16.48%; height: auto !important; max-width: none !important; color: #d9d9de; touch-action: none; cursor: grab; overflow: visible; }
+.hw-pe__logo[data-grabbing] { cursor: grabbing; }
+.hw-pe__logo [data-globe] { color: #429eff !important; }
+
+/* 상태 줄 배터리 채움 = 실제 잔량(player-adapter.js가 --batt 0~1을 넣는다). 안쪽 최대 폭 12.4, 값이 없으면 원본 폭 8.8 */
+#proto .ph .sbar .ic > svg > rect:last-child { width: calc(12.4px * var(--batt, 0.71)); }
+
+/* 진행 속도 경고(player-adapter.js PACE_*, 2026-11-21): 테마색(--a, 1부 보라·2부 주황) 모래시계. 늦어진 순간 중앙 창(「확인」까지 진동),
+   그 뒤 상태 줄 오른쪽 위 아이콘. 네온(drop-shadow)은 창 속 모래시계 하나에만 — 화면 전체 효과가 아니다. */
+#proto .ph .sbar .ic .pace-ic { display: flex; align-items: center; margin-right: 4px; color: var(--a); transform-origin: center; pointer-events: auto; cursor: pointer; }
+#proto .ph .sbar .ic .pace-ic svg { display: block; width: 22px !important; height: 26px !important; max-width: none !important; overflow: visible; }
+#proto.phone-only .player-pace { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / 55%); animation: pace-back 0.25s ease-out; }
+#proto.line.phone-only .ph .player-pace .box.glass, #proto.phone-only .player-pace .box { display: grid; justify-items: center; gap: 16px; width: 100%; box-sizing: border-box; padding: 26px 20px 18px; border: 2px solid var(--a); border-radius: 4px; background: #0b0b0d; }
+#proto.phone-only .player-pace p { margin: 0; font: 400 15px/1.6 var(--body); color: var(--c0); text-align: center; word-break: keep-all; }
+#proto.phone-only .player-pace .btn { justify-self: stretch; }
+#proto.phone-only .player-pace .pace-glass { color: var(--a); animation: pace-pop 0.3s cubic-bezier(0.3, 1.4, 0.6, 1); }
+#proto.phone-only .player-pace .pace-glass svg { display: block; width: 52px !important; height: 62px !important; max-width: none !important; overflow: visible; animation: pace-glow 2.5s ease-in-out 0.3s infinite; }
+#proto .pace-stream { animation: pace-fall 0.6s linear infinite; }
+@keyframes pace-back { from { opacity: 0; } }
+@keyframes pace-pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes pace-glow { 0%, 100% { opacity: 1; filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 9px currentColor); } 50% { opacity: 0.3; filter: none; } } /* 진동 간격(2.5초)과 같은 박자 */
+@keyframes pace-fall { to { stroke-dashoffset: -3; } }
+
+/* 영어판 자막(player-adapter.js veaCap): 비아가 힌트폰에서 말하는 동안 파형 옆에 그 줄의 영어 글. 음성은 한국어 그대로다.
+   긴 줄은 목표 칸이 아래로 늘어난다(파형은 줄여 옆에 둔다). */
+#proto.line .ph .lb .lb-top:has(.veacap) { grid-auto-rows: minmax(68px, auto); }
+#proto.line .ph .lb .lb-goal:has(.veacap) { height: auto; min-height: 68px; }
+#proto.line .ph .lb .lb-goal:has(.veacap) > .vearow { flex: 1 1 0; min-width: 0; } /* 원본 .lb-goal > * { flex: none }이면 줄이 접히지 않는다 */
+#proto.line .ph .vearow.talk:has(.veacap) .wave { flex: none; height: 56px; gap: 3px; }
+#proto.line .ph .vearow .veacap { flex: 1; min-width: 0; margin: 0 0 0 10px; font: 400 12px/15px var(--body); color: #f2eef6; white-space: normal; overflow-wrap: anywhere; }

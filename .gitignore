@@ -1,0 +1,52 @@
+# 의존성 · 빌드 결과 (site/, phone/ 등 모든 하위 프로젝트)
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# 환경 변수 · 비밀 값
+.env
+.env.local
+.env.*.local
+
+# 로그
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# 테스트 커버리지
+coverage/
+
+# OS가 만드는 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 에디터 설정
+.vscode/
+.idea/
+
+# 개인 로컬 설정 (Claude Code 미리보기·개인 설정)
+# .claude/skills/, .agents/skills/는 rk skill install이 만드는 팀 공용 파일이라 커밋한다.
+.claude/launch.json
+.claude/settings.local.json
+
+# 개인 작업 메모
+TODO.txt
+
+# Python 캐시 (힌트폰/src 스크립트)
+__pycache__/
+*.pyc
+
+# pnpm 저장소 (설치 캐시)
+.pnpm-store/
+
+# tools/dev-session.mjs가 마지막으로 만든 테스트 세션 id
+.dev-session
+
+# 총괄 AI 스크린샷·기록 파일
+ops/shots/*
+!ops/shots/.gitkeep
+
+# 총괄 노트북 전용: 루트에서 운영 규칙(ops/CLAUDE.md)을 불러온다
+CLAUDE.local.md

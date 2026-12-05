@@ -1,0 +1,541 @@
+/* 연출(FX) 공통 스타일 — components/fx/*. 타이밍은 각 컴포넌트의 상수(…_MS)가 정하고, 여기서는 모양만 정한다. */
+
+/* ── 공통 오버레이 ───────────────────────────── */
+.fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.fx-block { pointer-events: auto; }
+/* 공통 질감(실제 모니터에서 잘 읽히도록 동심원·방사형 무늬는 쓰지 않는다 — 2026-11-10 플레이테스트):
+   --fx-grain = 잔 노이즈(SVG feTurbulence 타일), --fx-scan = 가로 주사선. */
+:root {
+  --fx-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fx-scan: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+}
+
+/* ── 글리치 ─────────────────────────────────── */
+.fx-glitch { position: absolute; inset: 0; overflow: hidden; contain: layout paint style; isolation: isolate; }
+.fx-glitch__slice {
+  position: absolute;
+  left: -4%;
+  width: 108%;
+  mix-blend-mode: difference;
+  background: rgba(255, 255, 255, 0.9);
+  animation: fx-slice var(--fx-dur, 400ms) steps(6) both;
+}
+.fx-glitch__rgb {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(255, 0, 60, 0.18), transparent 30%, transparent 70%, rgba(0, 220, 255, 0.18)),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 4px);
+  animation: fx-rgb var(--fx-dur, 400ms) steps(5) both;
+}
+.fx-glitch__noise {
+  /* 잔 노이즈 + 가로 주사선. 위치만 계단식으로 튄다(동심원 무늬 없음). */
+  position: absolute;
+  inset: -12% 0;
+  opacity: 0.16;
+  background-image: var(--fx-scan), var(--fx-grain);
+  background-size: auto, 180px 180px;
+  animation: fx-noise 140ms steps(2) infinite;
+}
+.fx-glitch[data-kind='vea'] .fx-glitch__rgb {
+  background:
+    linear-gradient(90deg, rgba(251, 140, 0, 0.35), transparent 35%, transparent 65%, rgba(251, 140, 0, 0.35)),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0 2px, transparent 2px 4px);
+}
+.fx-glitch[data-kind='noah'] .fx-glitch__rgb {
+  background:
+    linear-gradient(90deg, rgba(67, 160, 71, 0.35), transparent 35%, transparent 65%, rgba(67, 160, 71, 0.35)),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 2px, transparent 2px 4px);
+}
+@keyframes fx-slice {
+  0% { transform: translateX(0); opacity: 0; }
+  20% { transform: translateX(-3%); opacity: 1; }
+  40% { transform: translateX(4%); }
+  60% { transform: translateX(-2%); opacity: 0.6; }
+  80% { transform: translateX(1%); opacity: 1; }
+  100% { transform: translateX(0); opacity: 0; }
+}
+@keyframes fx-rgb {
+  0% { opacity: 0; transform: translateX(0); }
+  25% { opacity: 1; transform: translateX(-6px); }
+  50% { opacity: 0.7; transform: translateX(5px); }
+  75% { opacity: 1; transform: translateX(-2px); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+@keyframes fx-noise {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(-3px, 5%); }
+  100% { transform: translate(2px, -4%); }
+}
+
+/* 멈춤(freeze): 화면 전체의 애니메이션을 멈추고 프레임이 끊기듯 덜컥거린다. */
+.game[data-fx-freeze='true'] > :not(.fx-layer) { animation: fx-stutter 260ms steps(2) infinite; filter: contrast(1.25) saturate(0.6); }
+.game[data-fx-freeze='true'] > :not(.fx-layer) * { animation-play-state: paused !important; transition: none !important; }
+@keyframes fx-stutter {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(-3px, 1px); }
+  100% { transform: translate(2px, -1px); }
+}
+.fx-freeze-bar { position: absolute; left: 0; right: 0; height: 18px; background: rgba(255, 255, 255, 0.14); animation: fx-freeze-bar 0.9s linear infinite; }
+@keyframes fx-freeze-bar { from { top: -20px; } to { top: 100%; } }
+
+/* 주황 V 등장(fx orange-v): 가로로 잘린 주황 띠들이 좌우로 어긋난 채(색 번짐) 들어와 V 하나로 모인다 → 은은하게 고정된 빛.
+   다 모이면(--fx-dur) ack, V는 그대로 남는다(data-phase='hold' — 깜박임·맥동 없음). orange-v-clear면 data-phase='leaving'으로 사라진다. */
+.fx-vea { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: rgba(7, 8, 11, 0.86); }
+.fx-vea::before { content: ''; position: absolute; inset: 0; background-image: var(--fx-scan); opacity: 0.55; pointer-events: none; }
+.fx-vea[data-phase='appear'] { animation: fx-vea-dim calc(var(--fx-dur, 1400ms) * 0.4) ease-out both; }
+.fx-vea[data-phase='leaving'] { animation: fx-vea-leave 450ms ease-in both; }
+.fx-vea[data-backdrop='false'] { background: transparent; animation: none; }
+.fx-vea[data-backdrop='false']::before { display: none; }
+.fx-vea__stack { position: relative; width: calc(var(--fx-vea-size, 220px) * 1.05); height: var(--fx-vea-size, 220px);
+  /* Orbitron V의 실제 획은 글자 칸보다 오른쪽·아래에 앉는다(220px에서 3px·5px) — 획 가운데를 화면 가운데에 맞춘다. */
+  left: calc(var(--fx-vea-size, 220px) * -0.014); top: calc(var(--fx-vea-size, 220px) * -0.023); }
+.fx-vea__glyph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0;
+  font: 900 var(--fx-vea-size, 220px)/1 var(--font-ui); color: var(--c-vea); user-select: none; }
+.fx-vea__glyph--main, .fx-vea__glyph--spell { text-shadow: 0 0 22px rgba(251, 140, 0, 0.55), 0 0 64px rgba(251, 140, 0, 0.28); }
+/* 비아 소개 "줄여서 V.E.A."(VeaMark spread): V가 한 칸 왼쪽으로 비키고 E가 가운데에, A가 오른쪽으로 미끄러지며 나타났다가(지연은 VEA_SPELL_MS) 다시 V 하나로 접힌다. */
+.fx-vea__glyph--main, .fx-vea__glyph--spell { transition: transform 420ms cubic-bezier(.3, .7, .2, 1), opacity 320ms ease-out; }
+.fx-vea__glyph--spell { opacity: 0; }
+.fx-vea__glyph--a { transform: translateX(calc(var(--fx-vea-size, 220px) * 0.45)); }
+.fx-vea[data-spread='true'] .fx-vea__glyph--main { transform: translateX(calc(var(--fx-vea-size, 220px) * -1.02)); }
+.fx-vea[data-spread='true'] .fx-vea__glyph--e { opacity: 1; transition-delay: var(--vea-e-delay, 0ms); }
+.fx-vea[data-spread='true'] .fx-vea__glyph--a { opacity: 1; transform: translateX(calc(var(--fx-vea-size, 220px) * 1.02)); transition-delay: var(--vea-a-delay, 0ms); }
+.fx-vea[data-phase='appear'] .fx-vea__glyph--main { animation: fx-vea-settle var(--fx-dur, 1400ms) ease-out both; }
+/* 띠: 글자를 가로로 잘라(clip-path) 띠마다 다른 거리에서 들어오게 한다. 앞뒤로 붉은·호박색 번짐이 붙는다. */
+.fx-vea__slice { clip-path: inset(var(--t) 0 var(--b) 0); text-shadow: -7px 0 rgba(255, 64, 40, 0.75), 7px 0 rgba(255, 196, 92, 0.6);
+  animation: fx-vea-slice var(--fx-dur, 1400ms) cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d, 0ms); }
+.fx-vea__bar { position: absolute; left: -10%; width: 120%; height: var(--h, 6px); top: var(--y, 50%); background: linear-gradient(90deg, transparent, rgba(251, 140, 0, 0.55) 30%, rgba(255, 200, 120, 0.8) 50%, rgba(251, 140, 0, 0.55) 70%, transparent);
+  mix-blend-mode: screen; animation: fx-vea-bar calc(var(--fx-dur, 1400ms) * 0.55) steps(4) both; animation-delay: var(--d, 0ms); }
+@keyframes fx-vea-dim { from { background-color: rgba(7, 8, 11, 0); } to { background-color: rgba(7, 8, 11, 0.86); } }
+@keyframes fx-vea-leave { to { opacity: 0; } }
+@keyframes fx-vea-slice {
+  0% { opacity: 0; transform: translateX(var(--dx, 80px)) skewX(-10deg); }
+  12% { opacity: 1; }
+  45% { transform: translateX(calc(var(--dx, 80px) * -0.18)) skewX(3deg); }
+  62% { opacity: 1; transform: translateX(0) skewX(0); text-shadow: -2px 0 rgba(255, 64, 40, 0.5), 2px 0 rgba(255, 196, 92, 0.4); }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes fx-vea-settle { 0%, 52% { opacity: 0; } 70% { opacity: 1; filter: brightness(1.35); } 100% { opacity: 1; filter: none; } }
+@keyframes fx-vea-bar { 0% { opacity: 0; transform: translateX(-6%); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateX(6%); } }
+
+/* 플래시(문제 16: 파란 메모 한 줄 · 눈금 링이 끼워진 레버 도면) */
+.fx-flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55);
+  animation: fx-flash-in var(--fx-dur, 1500ms) steps(12) both; }
+.fx-flash__memo { font: 700 30px/1.5 var(--np-font); color: var(--c-eva); max-width: 900px; text-align: center; word-break: keep-all; text-wrap: balance; /* 두 줄이면 고르게 나눈다(둘째 줄에 글자 하나만 남지 않게) */ text-shadow: 0 0 18px rgba(30, 136, 229, 0.6); }
+.fx-flash__image { width: 420px; height: 420px; color: #dbe7f5; display: flex; align-items: center; justify-content: center; } /* 번짐(drop-shadow) 없음 — 회색 레버 그림이 그대로 보이게(2026-11-15) */
+.fx-flash__lever { display: block; height: 100%; width: auto; max-width: 100%; } /* LeverRig 세로 그림(430×735)을 420 상자 높이에 맞춘다 */
+/* 남는 플래시(HeldFlash): 들어올 때만 지직이고 off가 올 때까지 그대로 */
+.fx-flash--hold { animation: fx-flash-hold 700ms steps(7) both; }
+@keyframes fx-flash-hold { 0% { opacity: 0; } 20% { opacity: 1; } 35% { opacity: 0.3; } 50%, 100% { opacity: 1; } }
+@keyframes fx-flash-in {
+  0% { opacity: 0; } 8% { opacity: 1; } 14% { opacity: 0.3; } 20% { opacity: 1; }
+  85% { opacity: 1; } 92% { opacity: 0.2; } 100% { opacity: 0; }
+}
+
+/* ── 페이드 · 암전 ─────────────────────────────── */
+.fx-fade { position: absolute; inset: 0; background: var(--fx-fade-color, #000); }
+.fx-fade[data-mode='out'] { animation: fx-fade-in-soft var(--fx-dur, 600ms) ease-in forwards; }
+.fx-fade[data-mode='in'] { animation: fx-fade-out-soft var(--fx-dur, 600ms) ease-out forwards; }
+/* 암전: 화면은 완전히 검지만 자막(Player가 그린다)과 caption 슬롯은 위에 남는다. */
+.fx-blackout { position: absolute; inset: 0; background: #000; }
+.fx-blackout__caption { position: absolute; left: 0; right: 0; bottom: 72px; text-align: center; color: #fff; font: 500 26px/1.5 var(--np-font); }
+/* 제한 시간 종료(fx time-up): 모든 것(다이얼로그·연출·덮개) 위로 2초에 걸쳐 검게 덮고 입력을 막는다. ui.reset이 걷는다. */
+.game-timeup { position: absolute; inset: 0; z-index: 100; background: #000; animation: fx-fade-in-soft 2000ms ease-in forwards; }
+
+/* ── 심장박동 펄스 ─────────────────────────────── */
+.fx-heartbeat { position: absolute; inset: 0; pointer-events: none;
+  /* 가장자리만 붉게(사각 비네트 — 방사형 무늬 없음) */
+  box-shadow: inset 0 0 180px 70px var(--fx-pulse-color, rgba(160, 20, 30, 0.55));
+  opacity: 0; animation: fx-heartbeat var(--fx-beat, 1000ms) ease-out infinite; }
+.fx-heartbeat[data-stopped='true'] { animation: none; opacity: 0; }
+@keyframes fx-heartbeat {
+  0% { opacity: 0; } 8% { opacity: 1; } 20% { opacity: 0.25; } 30% { opacity: 0.8; } 60% { opacity: 0.05; } 100% { opacity: 0; }
+}
+
+/* ── 파형 ─────────────────────────────────────── */
+.fx-wave { display: block; width: 100%; height: 100%; }
+.fx-wave path { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.fx-progress { height: 10px; border: 1px solid currentColor; position: relative; overflow: hidden; }
+.fx-progress__bar { position: absolute; inset: 0 auto 0 0; background: currentColor; transition: width 200ms linear; }
+.fx-progress[data-indeterminate='true'] .fx-progress__bar { width: 30% !important; animation: fx-progress-run 1.4s ease-in-out infinite; }
+/* 막대 폭(30%) 기준: -100% = 왼쪽 밖, 333% = 오른쪽 밖. left 대신 transform으로 움직인다(레이아웃 없음). */
+@keyframes fx-progress-run { from { transform: translateX(-100%); } to { transform: translateX(333.34%); } }
+
+/* ── 로고 ─────────────────────────────────────── */
+.fx-logo { color: #e8ecef; }
+.fx-logo--breathe { animation: fx-breathe 4.5s ease-in-out infinite; }
+@keyframes fx-breathe { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+/* 부팅 화면은 design/main.css(.mm-boot). 아래 키프레임은 여러 연출이 함께 쓴다. */
+@keyframes fx-blink { 50% { opacity: 0; } }
+@keyframes fx-fade-in-soft { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-fade-out-soft { from { opacity: 1; } to { opacity: 0; } }
+
+/* ── 로그인 ───────────────────────────────────── */
+.fx-login { position: relative; width: var(--np-screen-w); height: var(--np-screen-h); overflow: hidden; background: #0d1014; color: #e8ecef;
+  font-family: var(--np-font); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+.fx-login__bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0.32; color: var(--fx-person); }
+.fx-login__avatar { width: 150px; height: 150px; border-radius: 50%; border: 4px solid var(--fx-person); display: flex; align-items: center; justify-content: center;
+  font: 800 64px/1 var(--np-font); color: var(--fx-person); box-shadow: 0 0 40px color-mix(in srgb, var(--fx-person) 45%, transparent); position: relative; background: #0d1014; }
+.fx-login__name { font: 700 40px/1.2 var(--np-font); letter-spacing: 0.04em; position: relative; }
+.fx-login__btn { position: relative; font: 700 22px/1 var(--np-font); padding: 16px 64px; border-radius: 999px; border: 2px solid var(--fx-person); background: var(--fx-person); color: #0d1014; cursor: pointer; }
+.fx-login__btn:disabled { background: transparent; color: #5c6168; border-color: #3a3f45; cursor: default; }
+.fx-vea-badge { position: absolute; right: 22px; bottom: 18px; font: 900 34px/1 var(--np-font); color: var(--c-vea); text-shadow: 0 0 12px rgba(251, 140, 0, 0.6); }
+.fx-vea-badge[data-speaking='true'] { animation: fx-vea-pulse 0.9s ease-in-out infinite; }
+@keyframes fx-vea-pulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.25); opacity: 1; } }
+
+/* 잠금 해제 · WELCOME BACK */
+.fx-transition { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #0d1014; color: var(--fx-person, #e8ecef);
+  animation: fx-transition-out var(--fx-dur, 1200ms) ease-in both; z-index: 55; pointer-events: auto; }
+@keyframes fx-transition-out { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.fx-lock { width: 120px; height: 140px; overflow: visible; }
+/* 고리가 위로 살짝 들려 왼쪽 끝이 몸통에서 빠지고, 오른쪽 기둥(x=90)을 축으로 뒤집혀 열린다. */
+.fx-lock__shackle { transform-box: view-box; transform-origin: 90px 64px; animation: fx-shackle var(--fx-dur, 1600ms) both; }
+@keyframes fx-shackle {
+  0%, 12% { transform: perspective(360px) translateY(0) rotateY(0deg); animation-timing-function: cubic-bezier(.3,0,.2,1); }
+  28%, 34% { transform: perspective(360px) translateY(-18px) rotateY(0deg); animation-timing-function: cubic-bezier(.45,0,.25,1); }
+  58%, 100% { transform: perspective(360px) translateY(-18px) rotateY(180deg); }
+}
+.fx-welcome { font: 800 64px/1 var(--np-font-mono); letter-spacing: 0.18em; animation: fx-welcome var(--fx-dur, 1400ms) steps(14) both; color: #e8ecef; }
+@keyframes fx-welcome { 0% { clip-path: inset(0 100% 0 0); } 45%, 100% { clip-path: inset(0 0 0 0); } }
+
+/* 1부 승인 코드 전송("승인 코드 전송 중…" → "전송 완료"). 끝나면 GameApp이 완료 트리거를 보낸다.
+   우상단 알림 카드 — 화면을 덮지 않고 터치도 막지 않는다(2026-11-15: 승인되는 동안에도 문서를 계속 볼 수 있게). */
+.fx-approval { position: absolute; top: 24px; right: 24px; z-index: 57; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 16px; row-gap: 10px;
+  width: 380px; padding: 18px 20px; border-radius: 14px; border: 2px solid var(--fx-person, #e8ecef); background: rgba(13, 16, 20, 0.94);
+  color: #e8ecef; font-family: var(--np-font); pointer-events: none; animation: fx-fade-in-soft 200ms ease-out both; }
+.fx-approval__mark { grid-row: span 2; width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--fx-person, #e8ecef); color: var(--fx-person, #e8ecef); display: flex; align-items: center; justify-content: center; }
+.fx-approval__mark svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.fx-approval[data-phase='sending'] .fx-approval__mark { animation: fx-approval-send 0.9s ease-in-out infinite; }
+.fx-approval[data-phase='done'] .fx-approval__mark { background: var(--fx-person, #e8ecef); color: #0d1014; animation: fx-approval-done 320ms ease-out both; }
+.fx-approval__title { margin: 0; font: 700 24px/1.3 var(--np-font); letter-spacing: 0.04em; }
+.fx-approval__sub { grid-column: 1 / -1; margin: 0; font: 500 13px/1 var(--np-font-mono); letter-spacing: 0.3em; color: #8d9295; }
+.fx-approval .fx-progress { width: 100%; color: var(--fx-person, #e8ecef); }
+.fx-approval__notice { grid-column: 1 / -1; margin: 4px 0 0; font: 700 18px/1.4 var(--np-font); color: #e8ecef; animation: fx-endcard-in 400ms ease both; } /* 다음 방 지도 대신(2026-11-16) */
+.fx-approval .fx-progress__bar { transition: width var(--fx-dur, 1500ms) linear; }
+@keyframes fx-approval-send { 0%, 100% { transform: translateY(0); opacity: 0.75; } 50% { transform: translateY(-6px); opacity: 1; } }
+@keyframes fx-approval-done { from { transform: scale(0.8); } 60% { transform: scale(1.12); } to { transform: scale(1); } }
+
+/* 비아 — 차례 아님: 비아가 화면 왼쪽 위 모서리 바깥(가운데 (−130, −130) — 완전히 화면 밖)에서 모서리를 뚫고 튀어나와 곡선으로 한가운데까지
+   날아와 커진 채 말하고(파장 출렁임) 다시 왼쪽 위 모서리 바깥으로 쏙 들어간다. 페이드 없음·알림창·글자 없음.
+   출발점은 화면 크기로만 정한다(재지 않는다): 가운데 기준 (−130 − w/2, −130 − h/2). 0–27% 튀어나오기 · 27–77% 말하기 · 77–100% 들어가기. */
+.fx-vea-turn { position: absolute; left: 0; top: 0; width: var(--np-screen-w, 100%); height: var(--np-screen-h, 100%); z-index: 56; overflow: hidden; pointer-events: auto;
+  background: rgba(5, 6, 8, 0); animation: fx-vea-turn-dim var(--fx-dur, 2600ms) ease both;
+  --fx-dx: calc(-130px - var(--np-screen-w, 1280px) / 2); --fx-dy: calc(-130px - var(--np-screen-h, 720px) / 2); }
+.fx-vea-turn__x { position: absolute; left: 50%; top: 50%; animation: fx-vea-fly-x var(--fx-dur, 2600ms) both; }
+.fx-vea-turn__y { animation: fx-vea-fly-y var(--fx-dur, 2600ms) both; }
+.fx-vea-turn__s { position: relative; left: -87px; top: -87px; width: 174px; height: 174px; animation: fx-vea-fly-s var(--fx-dur, 2600ms) both; }
+/* 날아가는 비아는 상자를 꽉 채운다(로그인의 .login .vea-orb 자리 규칙보다 우선). */
+.fx-vea-turn .fx-vea-turn__s > .vea-orb { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* 가로는 빨리 출발(ease-out), 세로는 늦게 출발(ease-in) → 오른쪽으로 먼저 나가며 아래로 휘어 들어온다. 돌아갈 때는 반대. */
+@keyframes fx-vea-fly-x {
+  0% { transform: translateX(var(--fx-dx)); animation-timing-function: cubic-bezier(.12, .7, .3, 1); }
+  27% { transform: none; }
+  77% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .85, .4); }
+  100% { transform: translateX(var(--fx-dx)); }
+}
+@keyframes fx-vea-fly-y {
+  0% { transform: translateY(var(--fx-dy)); animation-timing-function: cubic-bezier(.15, .55, .3, 1); }
+  27% { transform: none; }
+  77% { transform: none; animation-timing-function: cubic-bezier(.55, 0, .8, .55); }
+  100% { transform: translateY(var(--fx-dy)); }
+}
+/* 커지기: 도착할 때 살짝 더 커졌다가(튀어나온 기세) 1.5배로 자리 잡는다. 페이드 없음. */
+@keyframes fx-vea-fly-s {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  22% { transform: scale(calc(var(--fx-s1, 1.5) * 1.08)); animation-timing-function: ease-in-out; }
+  30% { transform: scale(var(--fx-s1, 1.5)); }
+  77% { transform: scale(var(--fx-s1, 1.5)); animation-timing-function: ease-in; }
+  100% { transform: scale(1); }
+}
+@keyframes fx-vea-turn-dim { 0%, 100% { background: rgba(5, 6, 8, 0); } 27%, 77% { background: rgba(5, 6, 8, 0.35); } }
+
+/* 안전 모드 링(사슬·원·중앙 DB·노아 메모)은 design/main.css(.mm-ring). */
+
+/* 본인 확인 실패 경고(ACCESS DENIED): 어둡게 가라앉은 화면 + 가장자리 붉은 비네트(사각, 천천히 숨쉰다) + 가로 주사선·붉은 띠
+   + 처음 한 번 흔들리는 테두리 경고판. 화면 전체가 깜박이지 않는다. */
+.fx-alert { position: absolute; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff;
+  font-family: var(--font-ui); background: rgba(16, 4, 6, 0.9); animation: fx-fade-in-soft 220ms ease-out both; }
+.fx-alert__vignette { position: absolute; inset: -40px; pointer-events: none; box-shadow: inset 0 0 160px 60px rgba(190, 18, 28, 0.62), inset 0 0 0 40px rgba(150, 10, 18, 0.35);
+  animation: fx-alert-breathe 2.6s ease-in-out infinite; }
+.fx-alert__scan { position: absolute; inset: 0; pointer-events: none; background-image: var(--fx-scan); opacity: 0.6; }
+.fx-alert__bar { position: absolute; left: 0; right: 0; height: var(--h, 4px); top: var(--y, 30%); background: rgba(255, 70, 60, 0.32); mix-blend-mode: screen; pointer-events: none;
+  animation: fx-alert-bar var(--s, 3.2s) steps(24) infinite; animation-delay: var(--d, 0s); }
+.fx-alert__plate { position: relative; min-width: 620px; max-width: calc(100% - 96px); padding: 30px 48px 34px; border: 2px solid #ff5a4e; background: rgba(40, 6, 8, 0.78);
+  box-shadow: 0 0 0 6px rgba(255, 90, 78, 0.12), 0 24px 60px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
+  animation: fx-alert-shake 420ms cubic-bezier(.36, .07, .19, .97) 60ms both; }
+.fx-alert__plate::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: #ff5a4e; }
+.fx-alert__kind { margin: 0; font: 700 15px/1 var(--font-mono); letter-spacing: 0.42em; color: #ff8a80; padding-left: 0.42em; }
+.fx-alert__title { margin: 0; font: 700 58px/1 var(--font-mono); letter-spacing: 0.12em; color: #fff; padding-left: 0.12em; }
+.fx-alert__text { margin: 0; font: 500 22px/1.45 var(--font-ui); color: #ffd9d4; word-break: keep-all; }
+@keyframes fx-alert-breathe { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
+@keyframes fx-alert-bar { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 60% { transform: translateY(180px); opacity: 0.7; } 61% { transform: translateY(-40px); } 100% { transform: translateY(260px); opacity: 0; } }
+@keyframes fx-alert-shake { 0% { transform: translateX(0); } 15% { transform: translateX(-14px); } 30% { transform: translateX(11px); } 45% { transform: translateX(-8px); } 60% { transform: translateX(5px); } 80% { transform: translateX(-2px); } 100% { transform: none; } }
+
+/* 경고 → 안전 모드 전환(SafeModeTransition): 경고판이 세로로 접혀 한 줄 → 점 → 암전 → "SAFE MODE"가 한 글자씩 → 가운데에서 갈라지며 흰 링 화면이 드러난다. */
+.fx-safemode { position: absolute; inset: 0; z-index: 30; pointer-events: auto; overflow: hidden; }
+.fx-safemode__black { position: absolute; inset: 0; }
+/* 검은 화면 두 쪽: 가운데에서 위아래로 갈라져 밀려난다. */
+.fx-safemode__half { position: absolute; left: 0; right: 0; height: 50.5%; background: #07080a; animation: fx-half-open var(--fx-open, 600ms) cubic-bezier(.7, 0, .3, 1) var(--fx-open-at, 2000ms) both; }
+.fx-safemode__half::before { content: ''; position: absolute; inset: 0; background-image: var(--fx-scan); opacity: 0.5; }
+.fx-safemode__half[data-half='top'] { top: 0; --dir: -1; }
+.fx-safemode__half[data-half='bottom'] { bottom: 0; --dir: 1; }
+.fx-safemode__alert { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(16, 4, 6, 0.9);
+  animation: fx-safemode-alert-out 260ms ease-in 300ms both; }
+.fx-safemode__alert .fx-alert__plate { animation: fx-crt-collapse 420ms cubic-bezier(.6, 0, .9, .4) both; }
+.fx-safemode__line { position: absolute; left: 50%; top: 50%; width: 70%; height: 2px; margin: -1px 0 0 -35%; background: #fff; box-shadow: 0 0 18px #fff; opacity: 0;
+  animation: fx-safemode-line 360ms ease-in 380ms forwards; }
+.fx-safemode__text { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 18px;
+  animation: fx-fade-out-soft 260ms ease-in calc(var(--fx-open-at, 2000ms) - 220ms) both; }
+.fx-safemode__title { margin: 0; min-height: 1em; font: 700 64px/1 var(--font-mono); letter-spacing: 0.32em; padding-left: 0.32em; color: #f2f2f2; white-space: nowrap; }
+.fx-safemode__caret { display: inline-block; width: 0.5em; height: 0.9em; margin-left: 0.1em; vertical-align: -0.08em; background: #f2f2f2; animation: fx-blink 0.8s steps(1) infinite; }
+.fx-safemode__sub { margin: 0; font: 400 21px/1.4 var(--font-mono); letter-spacing: 0.04em; color: #9da1a8; opacity: 0; animation: fx-fade-in-soft 300ms ease-out var(--fx-sub-at, 1500ms) both; }
+@keyframes fx-crt-collapse { 0% { transform: none; filter: none; } 55% { transform: scale(1.02, 0.02); filter: brightness(2.4); } 100% { transform: scale(0, 0.02); filter: brightness(3); } }
+@keyframes fx-safemode-alert-out { to { opacity: 0; } }
+@keyframes fx-safemode-line { 0% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(0); opacity: 0; } }
+/* 가운데에서 위아래로 갈라지며 아래의 흰 링 화면을 드러낸다. */
+@keyframes fx-half-open { from { transform: none; } to { transform: translateY(calc(var(--dir, 1) * 102%)); } }
+
+/* 대기·꺼짐 전환(PowerTransition): 화면이 로고 대기(idle logo)나 꺼짐(idle off)으로 바뀔 때 앞 화면의 사본(유령)을 위에 겹쳐 사라지게 한다.
+   logo: 열린 창이 작아지며 닫히고 → 화면이 어두워지며 로고 대기가 드러난다. off: CRT처럼 세로로 접혀 한 줄 → 점 → 검정. */
+.fx-power { position: absolute; inset: 0; z-index: 65; pointer-events: auto; overflow: hidden; }
+.fx-power__ghost { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.fx-power__ghost > * { position: absolute !important; inset: 0; }
+.fx-power[data-to='logo'] .fx-power__ghost { animation: fx-power-dim var(--fx-dur, 1300ms) ease-in both; }
+.fx-power[data-to='logo'] .fx-power__ghost :is(.mn-overlay, .report-overlay, .np-overlay, .fx-transition) { animation: fx-window-close 380ms cubic-bezier(.5, 0, .75, 0) both; }
+.fx-power[data-to='logo'] .fx-power__ghost :is(.paper, .code-dialog, .mn-dialog, .report-dialog, .np-dialog) { animation: fx-window-shrink 380ms cubic-bezier(.5, 0, .75, 0) both; }
+.fx-power[data-to='off'] { background: #000; }
+.fx-power[data-to='off'] .fx-power__ghost { animation: fx-crt-off var(--fx-dur, 700ms) cubic-bezier(.6, 0, .9, .4) both; }
+.fx-power__dot { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 3px rgba(255, 255, 255, 0.8); opacity: 0;
+  animation: fx-crt-dot calc(var(--fx-dur, 700ms) * 0.5) ease-out calc(var(--fx-dur, 700ms) * 0.62) both; }
+/* 창이 닫히고(0–30%) → 화면이 어둠으로 가라앉고(–68%) → 어둠이 걷히며 로고 대기가 드러난다(겹쳐 보이는 이중 노출 없이). */
+@keyframes fx-power-dim { 0%, 30% { opacity: 1; filter: none; } 68% { opacity: 1; filter: brightness(0) blur(3px); } 100% { opacity: 0; filter: brightness(0) blur(3px); } }
+@keyframes fx-window-close { to { opacity: 0; backdrop-filter: none; } }
+@keyframes fx-window-shrink { to { transform: scale(0.86); opacity: 0; } }
+@keyframes fx-crt-off { 0% { transform: none; filter: none; } 45% { transform: scale(1, 0.006); filter: brightness(3); } 70% { transform: scale(0.004, 0.006); filter: brightness(4); } 100% { transform: scale(0, 0); opacity: 0; } }
+@keyframes fx-crt-dot { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.2); } }
+
+/* ── 문서(에바) ───────────────────────────────── */
+.fx-doc-p { transition: background 300ms ease; border-radius: 4px; padding: 2px 4px; }
+.fx-doc-p[data-highlight='true'] { background: color-mix(in srgb, var(--fx-hl, var(--c-vea)) 22%, transparent); } /* 왼쪽 선 없이 바탕만(2026-11-12) */
+/* 알렉스 2부 fx comm-restore: 잠금 줄이 깜박이다 사라지고 그 자리에 복구 문구가 뜬다(--fx-blink 동안 깜박임). 이어지는 글리치는 GameApp. */
+.fx-restore { position: relative; align-self: flex-start; padding: 8px 16px; border: 1px solid var(--rt-line); border-radius: 8px; }
+.fx-restore__lock { display: inline-flex; align-items: center; gap: 8px; animation: fx-restore-blink var(--fx-blink, 900ms) steps(1) both; }
+.fx-restore__text { position: absolute; left: 16px; top: 8px; white-space: nowrap; font-family: var(--np-font-mono); color: var(--c-alex); opacity: 0;
+  animation: fx-restore-in 260ms ease-out var(--fx-blink, 900ms) both; }
+@keyframes fx-restore-blink { 0%, 30%, 60% { opacity: 1; } 15%, 45%, 75% { opacity: 0.15; } 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fx-restore-in { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+
+/* fx attention {target}: 비아가 짚은 것 — 상자 테두리 없이 글자 둘레에 주황 네온이 숨쉰다(메인 DB '진짜진짜 기밀정보'와 같은 형식, 2026-11-13).
+   text-shadow는 자식 글자에 이어진다. 바탕화면 타일은 desk.css에서 아이콘 빛까지 따로 맞춘다. */
+.is-attention { animation: fx-vea-neon 1.6s ease-in-out infinite; }
+@keyframes fx-vea-neon {
+  0%, 100% { text-shadow: 0 0 3px rgb(251 140 0 / 55%), 0 0 8px rgb(251 140 0 / 25%), 0 0 16px rgb(251 140 0 / 0%); }
+  50% { text-shadow: 0 0 3px #fb8c00, 0 0 9px #fb8c00, 0 0 20px rgb(251 140 0 / 90%); }
+}
+
+.fx-rainbow { text-decoration: none; background-image: linear-gradient(90deg, var(--c-alex) 0 20%, var(--c-lily) 20% 40%, var(--c-ophelia) 40% 60%, var(--c-noah) 60% 80%, var(--c-eva) 80% 100%);
+  background-size: 100% 4px; background-repeat: no-repeat; background-position: 0 100%; padding-bottom: 3px; }
+.fx-art { width: 100%; max-width: 420px; color: var(--rt-on); border: 1px solid var(--rt-line); border-radius: 12px; background: var(--rt-panel); }
+/* 실제 레버 그림(에바 설계): 테두리·배경 없이 문단 아래 가운데. 그림이 세로로 길어 높이로 맞춘다. */
+.fx-art.fx-art--lever { display: block; width: auto; max-width: 100%; height: 340px; margin: 18px auto 0; border: 0; border-radius: 0; background: none; }
+
+/* ── 뇌파 전송 ────────────────────────────────── */
+/* 간격은 창 본문(.mn-dialog__body gap 12px)과 같게. */
+.fx-transmit { width: 760px; display: flex; flex-direction: column; gap: 12px; color: var(--rt-text); }
+.fx-transmit[data-step='code'] { width: min(600px, 100%); gap: 22px; }
+.fx-transmit__prompt { font-size: 21px; line-height: 1.55; text-align: center; }
+.code-dialog .fx-transmit .mn-input { font-size: 24px; }
+/* 높이 = 안쪽 폭(760 − 테두리 2 − 여백 16 = 742) ÷ 6 — Waveform이 그리는 비율(viewBox 600×100)대로, 위아래로 늘어나 빈 칸이 커지지 않게. */
+.fx-transmit__wave { height: 124px; background: #09090b; color: #6ee7f9; border: 1px solid var(--rt-line); border-radius: 12px; padding: 8px; }
+.fx-transmit__wave[data-flat='true'] { color: #8d9295; }
+.fx-transmit__sys { font: 500 17px/1.6 var(--np-font-mono); color: var(--rt-text-dim); min-height: 108px; }
+/* 뇌파 전송 창의 닫기: 상자 없이 X만. */
+.mn-dialog[data-kind='transmit'] .mn-close-x, .mn-dialog[data-kind='transmit'] .mn-close-x:hover:not(:disabled) { color: var(--rt-on); margin-left: auto; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; background: none; box-shadow: none; }
+.mn-dialog[data-kind='transmit'] .mn-close-x:hover:not(:disabled) { color: #fff; }
+.fx-transmit[data-step='done'] { width: min(560px, 100%); gap: 22px; }
+.fx-transmit[data-step='done'] .fx-transmit__wave { height: 96px; }
+.fx-transmit__done { margin: 0; font: 500 22px/1.5 var(--np-font-mono); letter-spacing: 0.04em; color: var(--rt-text); text-align: center; }
+.fx-transmit__lock { position: absolute; inset: 0; z-index: 45; pointer-events: auto; cursor: default; }
+
+/* ── 이름 치환 ────────────────────────────────── */
+.fx-name { font-weight: 700; }
+/* 이름 치환 마지막 장: 이름이 모두 '에바'가 된 뒤 '나'가 잠시 하얗게 빛난다(바뀌지 않는다) */
+.fx-me { transition: color 400ms ease, text-shadow 400ms ease; }
+.fx-me[data-glow] { color: #fff; text-shadow: 0 0 10px #fff, 0 0 22px var(--c-eva), 0 0 40px var(--c-eva); animation: fx-me-glow 1.4s ease-in-out both; }
+@keyframes fx-me-glow { 0% { text-shadow: none; } 35% { text-shadow: 0 0 14px #fff, 0 0 30px var(--c-eva), 0 0 54px var(--c-eva); } 100% { text-shadow: 0 0 6px #fff, 0 0 16px var(--c-eva); } }
+.fx-name[data-glitching='true'] { animation: fx-name-glitch 90ms steps(2) infinite; text-shadow: -2px 0 rgba(255, 0, 60, 0.6), 2px 0 rgba(0, 220, 255, 0.6); }
+@keyframes fx-name-glitch { 50% { transform: translateX(2px); opacity: 0.6; } }
+/* 몽타주 바탕: 차분한 어둠 + 아주 느리게 흐르는 잔 노이즈·주사선(글자 글리치가 연출을 맡는다 — 바탕은 깜박이지 않는다). */
+.fx-montage { position: absolute; inset: 0; z-index: 50; background: #0b0d10; color: #e8ecef; display: flex; align-items: center; justify-content: center; pointer-events: auto; overflow: hidden;
+  animation: fx-fade-in-soft 600ms ease-out both; }
+.fx-montage::before { content: ''; position: absolute; inset: -180px; pointer-events: none; background-image: var(--fx-grain); background-size: 180px 180px; opacity: 0.07;
+  animation: fx-grain-drift 14s linear infinite; }
+.fx-montage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: var(--fx-scan); opacity: 0.35;
+  box-shadow: inset 0 0 180px 40px rgba(0, 0, 0, 0.7); }
+.fx-montage > * { position: relative; z-index: 1; }
+@keyframes fx-grain-drift { from { transform: translate(0, 0); } to { transform: translate(180px, 90px); } }
+.fx-montage__sheet { width: 980px; max-width: calc(100% - 48px); box-sizing: border-box; max-height: 620px; overflow: hidden; background: var(--rt-panel); color: var(--rt-text); border: 1px solid var(--rt-line); border-radius: 18px; padding: 28px 36px; font: 400 19px/1.75 var(--np-font); box-shadow: 0 20px 80px rgba(0,0,0,.6); }
+.fx-montage__title { font: 700 22px/1.2 var(--np-font); margin: 0 0 12px; border-bottom: 1px solid var(--rt-line); color: var(--rt-on); padding-bottom: 8px; }
+.fx-montage__sheet--full { width: 1040px; max-width: calc(100% - 32px); max-height: 700px; padding: 20px 40px 16px; font-size: 16.5px; line-height: 1.5; }
+.fx-montage__sheet--full .fx-montage__title { margin-bottom: 10px; }
+.fx-montage__card { animation: fx-card-in 500ms ease-out both; }
+@keyframes fx-card-in { from { opacity: 0; transform: translateY(30px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+/* ── 엔딩 ─────────────────────────────────────── */
+.fx-shutdown { position: absolute; inset: 0; z-index: 50; pointer-events: auto; display: flex; flex-direction: column; justify-content: flex-end; padding: 40px 56px;
+  font: 500 18px/1.6 var(--np-font-mono); color: #ff8a65; background: rgba(0, 0, 0, var(--fx-dim, 0)); transition: background 600ms ease; }
+.fx-shutdown__head { font: 800 30px/1.3 var(--np-font); color: #fff; margin-bottom: 14px; }
+.fx-shutdown__line[data-off='true'] { color: #5c6168; }
+.fx-shutdown[data-black='true'] { background: #000; }
+.fx-shutdown[data-black='true'] > * { opacity: 0; transition: opacity 400ms ease; }
+/* 엔딩 끝 카드(EndCard): 두 엔딩이 끝난 뒤 어두운 막 위에 한 줄 + (탈출 엔딩) 다시 시도 질문. 투명도 애니메이션만 쓴다. */
+.fx-endcard { position: absolute; inset: 0; z-index: 52; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 56px;
+  background: rgba(2, 3, 5, 0.9); animation: fx-endcard-in 1600ms ease both; }
+.fx-endcard__title { margin: 0; font: 700 40px/1.4 var(--np-font); letter-spacing: 0.04em; color: var(--np-ink); text-align: center; }
+.fx-endcard__head { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.fx-endcard__thanks { margin: 0; font: 500 28px/1.4 var(--np-font); letter-spacing: 0.04em; color: var(--np-ink); opacity: 0.85; text-align: center; } /* 끝 문구 아래 「감사합니다.」(2026-11-16) */
+.fx-endcard__ask { display: flex; flex-direction: column; align-items: center; gap: 22px; visibility: hidden; }
+.fx-endcard__ask[data-open='true'] { visibility: visible; animation: fx-endcard-in 900ms ease both; }
+.fx-endcard__q { margin: 0; font: 500 24px/1.4 var(--np-font); color: var(--np-ink-2); }
+.fx-endcard__btns { display: flex; gap: 20px; }
+.fx-endcard__btn { min-width: 132px; padding: 10px 28px; border: 1px solid var(--np-line); border-radius: var(--np-radius-sm); background: transparent; color: var(--np-ink); font: 700 22px/1.2 var(--np-font); cursor: pointer; }
+.fx-endcard__btn:hover, .fx-endcard__btn:focus-visible { background: var(--np-ink); color: var(--np-bar); outline: none; }
+@keyframes fx-endcard-in { from { opacity: 0; } to { opacity: 1; } }
+.fx-signal { position: relative; width: var(--np-screen-w); height: var(--np-screen-h); overflow: hidden; background: #05080c; color: color-mix(in oklab, var(--c-eva) 35%, white); font-family: var(--np-font-mono); }
+.fx-signal__intro { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 38px/1.4 var(--np-font); color: #e8ecef; }
+.fx-signal__memo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 120px; }
+.fx-signal__memo p { margin: 0; font: 700 28px/1.5 var(--np-font); color: var(--c-eva); text-align: center; text-shadow: 0 0 14px rgba(30, 136, 229, 0.5); animation: fx-card-in 700ms ease-out both; }
+.fx-signal__tx { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 40px 56px; gap: 18px; }
+.fx-signal__head { font: 800 34px/1.2 var(--np-font); color: #fff; display: flex; align-items: center; gap: 14px; }
+.fx-signal__dot { width: 16px; height: 16px; border-radius: 50%; background: #ff5252; animation: fx-blink 1s steps(1) infinite; }
+.fx-signal__ecg { position: absolute; left: 56px; right: 56px; top: 50%; translate: 0 -50%; /* 2026-11-14: 파형(전파)을 화면 가운데에(증폭 애니메이션의 transform과 겹치지 않게 translate) */ height: 220px; color: var(--c-eva); border-top: 1px solid #1b2f4a; border-bottom: 1px solid #1b2f4a; }
+.fx-signal__log { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font-size: 20px; line-height: 1.6; }
+.fx-signal[data-burst='true'] .fx-signal__ecg { animation: fx-burst 900ms ease-out; }
+.fx-signal[data-burst='true'] .fx-signal__tx { animation: fx-burst-bg 900ms ease-out; }
+@keyframes fx-burst { 0% { transform: scaleY(1); filter: none; } 25% { transform: scaleY(1.9); filter: brightness(2) drop-shadow(0 0 20px var(--c-eva)); } 100% { transform: scaleY(1); filter: none; } }
+@keyframes fx-burst-bg { 0% { background: transparent; } 20% { background: rgba(66, 158, 255, 0.18); } 100% { background: transparent; } }
+
+/* 레버 위치 표시 */
+.fx-lever { display: flex; align-items: center; gap: 24px; }
+.fx-lever__track { position: relative; width: 46px; height: 200px; border: 1.5px solid var(--rt-line); border-radius: 23px; background: var(--rt-panel-2); }
+.fx-lever__knob { position: absolute; left: 50%; width: 60px; height: 30px; margin-left: -30px; border-radius: 8px; background: var(--rt-on); box-shadow: 0 0 16px var(--rt-faint); transition: top 400ms ease; }
+.fx-lever[data-off='true'] { opacity: 0.25; }
+
+
+/* 『행성·탈출』 로고 — 고리가 3D로 도는 판(components/ui/OrbitLogo.tsx). 움직임은 컴포넌트가 프레임마다 고리 모양을 고친다. */
+.orbit-logo { overflow: visible; }
+/* turn: 잡고 돌릴 수 있다(OrbitLogo의 포인터 처리). */
+.orbit-logo[data-motion='turn'] { cursor: grab; touch-action: none; }
+.orbit-logo[data-grabbing] { cursor: grabbing; }
+
+/* ── 비아 상징(VeaBadge, components/ui/VeaBadge.tsx): 좌상단 주황 원 안 V + 곡선 파장(가운데일수록 진한 주황) ── */
+/* 크기 174(2026-11-13: 116의 1.5배). 안의 SVG가 상자를 따라 같이 커진다. */
+.vea-orb { position: absolute; left: 14px; top: 10px; z-index: 75; width: 174px; height: 174px; pointer-events: none; }
+.vea-orb svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.vea-orb__wave { stroke-width: 2.6; stroke-linejoin: round; }
+.vea-orb__core { fill: rgba(12, 8, 4, 0.92); stroke: #ff7a00; stroke-width: 3; }
+.vea-orb__v { fill: #ff8a00; font: 900 34px/1 var(--np-font); }
+/* 말하는 동안은 원 전체가 커진다(왼쪽 위 모서리 기준 1.45배). 날아와 상자를 채우는 비아(VeaTurnNotice)·쇼케이스 크게 보기는 이미 크므로 제외. */
+.vea-orb { transition: transform 280ms ease-out; transform-origin: top left; will-change: transform; }
+.vea-orb[data-speaking='true'] { transform: scale(1.45); }
+.fx-vea-turn .vea-orb[data-speaking='true'], .vea-orb-big > .vea-orb[data-speaking='true'] { transform: none; }
+/* 로그인 화면: 맨 위 띠(AUTHORIZATION TERMINAL)를 피해 왼쪽 USER 틀의 좌상단(USER 표시 아래)에 둔다 */
+.login .vea-orb { left: 36px; top: 120px; }
+/* 쇼케이스 크게 보기(fx-vea-orb) */
+.vea-orb-big > .vea-orb { left: 0; top: 0; width: 100%; height: 100%; }
+
+.fx-safemode[data-hold] .fx-safemode__half { animation: none; } /* 서버가 링으로 넘길 때까지 SAFE MODE에서 멈춘다 */
+/* 다른 방의 연출을 보는 동안: 이 화면을 반투명 막으로 덮어 누르지 못하게 한다(game-timeup 100 아래). */
+.game-watch { position: absolute; inset: 0; z-index: 90; background: none; } /* 다른 방이 말하는 동안 누름만 막는다 — 밝기는 그대로(2026-11-15) */
+
+/* ── 환청 지직거림(화자 색): 높이가 제각각인 띠가 좌우로 찢기고, 가는 선이 번쩍이며, 가장자리가 그 색으로 물든다(안전 모드 전환의 번쩍이는 흰 줄·주사선과 같은 결). ── */
+.fx-glitch[data-tint] { --fx-c: var(--fx-tint); }
+.fx-glitch[data-tint] .fx-glitch__rgb {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--fx-c) 38%, transparent), transparent 32%, transparent 68%, color-mix(in srgb, var(--fx-c) 38%, transparent)),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px);
+}
+.fx-glitch__vignette {
+  position: absolute; inset: 0;
+  /* 블러 큰 inset box-shadow(120px)는 전체 화면을 매번 다시 번지게 했다 — 같은 모양의 방사형 그라데이션으로. */
+  background: radial-gradient(ellipse at center, transparent 58%, color-mix(in srgb, var(--fx-c) 38%, transparent) 84%, color-mix(in srgb, var(--fx-c) 62%, transparent) 100%);
+  animation: fx-vignette var(--fx-dur, 400ms) ease-out both;
+}
+.fx-glitch__tear {
+  position: absolute; left: -16%; width: 132%;
+  background: color-mix(in srgb, var(--fx-c, #fff) 80%, transparent);
+  opacity: 0;
+  animation: fx-tear var(--fx-dur, 400ms) steps(1, end) both;
+}
+.fx-glitch__tear[data-tone='white'] { background: rgba(255, 255, 255, 0.78); } /* difference 혼합은 아래 화면 전체를 합쳐 그려야 해서 뺐다(2026-11-14) */
+.fx-glitch__tear[data-tone='deep'] { background: color-mix(in srgb, var(--fx-c, #fff) 45%, #000); }
+.fx-glitch__hair {
+  position: absolute; left: 0; right: 0; height: 2px; background: #fff; opacity: 0;
+  box-shadow: 0 0 6px 1px var(--fx-c, #fff);
+  animation: fx-hair calc(var(--fx-dur, 400ms) * 0.3) steps(2, end) both;
+}
+@keyframes fx-tear {
+  0% { opacity: 0; transform: translateX(0); }
+  14% { opacity: var(--a, 0.8); transform: translateX(var(--dx)); }
+  34% { opacity: 0; }
+  48% { opacity: calc(var(--a, 0.8) * 0.8); transform: translateX(calc(var(--dx) * -0.6)); }
+  70% { opacity: calc(var(--a, 0.8) * 0.5); transform: translateX(calc(var(--dx) * 0.35)); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+/* 작은 지직거림(환청이 끝나며 잦아드는 꼬리): 번쩍이는 가는 선과 테두리 번짐은 빼고, 띠는 얇고 흐리게. */
+.fx-glitch[data-small] .fx-glitch__vignette, .fx-glitch[data-small] .fx-glitch__hair { display: none; }
+.fx-glitch[data-small] .fx-glitch__tear { filter: opacity(0.45); }
+.fx-glitch[data-small] .fx-glitch__rgb { opacity: 0.5; }
+@keyframes fx-hair { 0% { opacity: 0; } 30% { opacity: 1; } 70% { opacity: 0.6; } 100% { opacity: 0; } }
+@keyframes fx-vignette { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 전환부 비아 소개(VeaIntro, 2026-11-15): 주황 V가 다 나타나고 조금 뒤 좌상단 비아 상징(VeaBadge)을 그대로 크게 — 물결·원 — V 둘레에 띄우고 큰 V를 그 위에 얹는다. 한글 이름은 띄우지 않는다. 주황 V 덮개(.fx-layer) 위. */
+/* 선택지가 뜨고 걷힐 때 이미 떠 있는 비아(물결·원·V)가 그 자리에서 작아지며 위로, 다시 커지며 가운데로 모핑한다 — 전환은 양방향(2026-11-15). 크기·위치는 minimal.css의 :has(.mm-vea-choice) 규칙. */
+.fx-vea-intro { position: absolute; inset: 0; z-index: 80; pointer-events: none; transform-origin: 50% 50%; transition: translate 700ms cubic-bezier(.4, 0, .2, 1), scale 700ms cubic-bezier(.4, 0, .2, 1); }
+/* 비아 상징 크기: 상징 안 V(34)와 큰 V(220px)의 비가 상징(174px 안 V 48px)과 같도록 — 760px. 말할 때 커지는 배율(좌상단 기준)은 가운데라 쓰지 않는다(물결 출렁임은 그대로). */
+.fx-vea-intro > .vea-orb { left: 50%; top: 50%; z-index: auto; width: 760px; height: 760px; margin: -380px 0 0 -380px; animation: fx-vea-intro-in 700ms ease-out backwards; transition: opacity 320ms ease-out; }
+/* V가 VEA로 벌어지는 동안은 물결·원을 걷고(글자만), V로 접히면 다시 띄운다(2026-11-15 피드백). 등장 애니메이션은 backwards라 끝난 뒤 이 opacity 전환이 먹는다. */
+.fx-vea-intro[data-spread='true'] > .vea-orb { opacity: 0; }
+.fx-vea-intro > .vea-orb[data-speaking='true'] { transform: none; }
+/* 덮개가 뜬 동안 연출 레이어에 남은 V는 숨긴다(덮개의 V가 같은 자리에 대신 보인다). 덮개가 걷히면 다시 보이고 orange-v-clear로 사라진다. */
+.game:has(> .fx-vea-intro) > .fx-layer .fx-vea[data-phase='hold'] .fx-vea__stack { visibility: hidden; }
+@keyframes fx-vea-intro-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 비아가 말하는 동안 큰 V(·VEA)가 엔딩의 말하는 글자처럼 툭툭 떨리며 주황 잔상으로 갈라진다(2026-11-15, main.css mn-letter-speak 참고). 글자 둘레 빛은 그대로 두고 덩어리만 움직인다. */
+.fx-vea-intro[data-speaking='true'] .fx-vea__stack { animation: fx-vea-speak 0.5s steps(1, end) infinite; }
+@keyframes fx-vea-speak {
+  0% { transform: translate(0, 0); filter: none; }
+  12% { transform: translate(-3px, 1px); filter: drop-shadow(4px 0 rgba(255, 138, 0, 0.75)); }
+  24% { transform: translate(2px, -1px); filter: drop-shadow(-4px 0 rgba(255, 138, 0, 0.65)); }
+  36% { transform: translate(0, 0); filter: none; }
+  52% { transform: translate(3px, 1px) skewX(-4deg); filter: drop-shadow(-6px 0 rgba(255, 138, 0, 0.8)); }
+  60% { transform: translate(-1px, 0); filter: drop-shadow(2px 0 rgba(255, 138, 0, 0.55)); }
+  76% { transform: translate(0, 0); filter: none; }
+  88% { transform: translate(-2px, -1px); filter: drop-shadow(4px 0 rgba(255, 138, 0, 0.7)); }
+}
+/* 엔딩 크레딧(행성 엔딩, EndCard credits — 2026-11-16): 끝 카드와 같은 어두운 막 위로 명단이 아래에서 위로 한 번 올라간다. transform만 움직인다. */
+.fx-credits { justify-content: flex-start; overflow: hidden; container-type: size; }
+.fx-credits__roll { display: flex; flex-direction: column; align-items: center; gap: 64px; width: min(900px, 86%); padding-bottom: 40px; text-align: center;
+  transform: translateY(100cqh); animation: fx-credits-roll var(--credits-ms, 45000ms) linear forwards; will-change: transform; }
+@keyframes fx-credits-roll { from { transform: translateY(100cqh); } to { transform: translateY(-100%); } }
+.fx-credits__head { margin: 0 0 24px; font: 700 40px/1.4 var(--np-font); letter-spacing: 0.04em; color: var(--np-ink); }
+.fx-credits__sec { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.fx-credits__sec[data-page] { position: relative; align-self: stretch; min-height: 100cqh; justify-content: center; } /* 화면 한 장을 혼자 차지하는 묶음(레버 — 2026-11-18): 가운데 왔을 때 위아래 묶음이 보이지 않는다 */
+.fx-credits__sec[data-page] > :not(.fx-credits__art) { position: relative; } /* 글자는 그림 위 */
+.fx-credits__sec[data-page] .fx-credits__names { font-size: 36px; } /* 이름 살짝 더 크게 */
+.fx-credits__art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0.3; pointer-events: none; } /* 뒤에 깔리는 레버 그림(LeverRig) */
+.fx-credits__art > svg { display: block; flex: none; height: 84cqh; width: auto; overflow: visible; } /* overflow: 그림 틀 왼쪽으로 나가는 지구가 잘리지 않게 */
+.fx-credits__role { margin: 0; font: 500 20px/1.3 var(--np-font); letter-spacing: 0.24em; color: var(--np-ink-3); }
+.fx-credits__names { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 36px; font: 600 28px/1.4 var(--np-font); color: var(--np-ink); word-break: keep-all; }
+.fx-credits__cast { margin: 0; display: grid; gap: 12px; }
+.fx-credits__cast > div { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; font: 600 28px/1.4 var(--np-font); }
+.fx-credits__cast dt { text-align: right; }
+.fx-credits__cast dd { margin: 0; text-align: left; color: var(--np-ink); }
+@media (prefers-reduced-motion: reduce) { .fx-credits__roll { animation-timing-function: steps(40); } }
+.fx-credits, .fx-endcard[data-after-credits] { background: rgb(2, 3, 5); } /* 뒤 송출 화면 글자가 이름 사이로 비치지 않게 불투명 */
+/* 크레딧 뒤 끝 카드: 막은 이미 깔려 있으니 다시 페이드하지 않고 문구만 서서히 */
+.fx-endcard[data-after-credits] { animation: none; }
+.fx-endcard[data-after-credits] .fx-endcard__title { animation: fx-endcard-in 1600ms ease both; }
+.fx-endcard[data-after-credits] .fx-endcard__thanks { animation: fx-endcard-in 1600ms ease 900ms both; }

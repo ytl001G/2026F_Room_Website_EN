@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>힌트코드 스티커</title>
+<style>
+  @font-face { font-family: 'Orbitron'; src: url('/orbitron.woff2') format('woff2'); font-weight: 400 900; }
+  @font-face { font-family: 'Orbit'; src: url('/orbit'); }
+  @font-face { font-family: 'Kefa Film'; src: url('/kefa'); font-weight: 100 900; }
+  :root { --ui: -apple-system, 'Apple SD Gothic Neo', sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 var(--ui); background: #d9d9de; color: #1b1b1f; display: flex; min-height: 100vh; }
+  aside { width: 340px; flex: none; background: #fff; border-right: 1px solid #ccc; padding: 14px 16px; overflow: auto; height: 100vh; position: sticky; top: 0; }
+  aside h1 { font-size: 15px; margin: 0 0 4px; }
+  aside p.note { color: #666; margin: 0 0 12px; font-size: 12px; }
+  fieldset { border: 1px solid #ddd; border-radius: 6px; margin: 0 0 12px; padding: 8px 10px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  label.row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  label.row > span:first-child { width: 92px; color: #444; }
+  input[type=number] { width: 64px; padding: 2px 4px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 3px 4px; border-bottom: 1px solid #eee; text-align: left; font-weight: normal; }
+  th { color: #777; font-size: 11px; }
+  td.code { font: 700 13px 'Orbitron', monospace; letter-spacing: 1px; }
+  td.what { color: #555; font-size: 11px; }
+  td input { width: 44px; }
+  select { font-size: 12px; }
+  .chip { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; margin-right: 3px; }
+  .btns { display: flex; gap: 6px; margin: 6px 0 12px; flex-wrap: wrap; }
+  button { padding: 5px 10px; border: 1px solid #bbb; background: #f6f6f8; border-radius: 5px; cursor: pointer; font: inherit; }
+  button.primary { background: #1b1b1f; color: #fff; border-color: #1b1b1f; }
+  #summary { color: #444; margin: 0 0 8px; }
+  main { flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 20px; overflow: auto; }
+
+  .page { width: 210mm; height: 297mm; background: #fff; position: relative; box-shadow: 0 2px 10px rgba(0,0,0,.18); overflow: hidden; flex: none; }
+  .cell { position: absolute; }
+  .cell.guide { outline: 0.15mm solid #c4c4c8; outline-offset: 0; }
+  .cell svg { position: absolute; display: block; overflow: visible; }
+
+  .hc { --ink: color-mix(in oklab, var(--t) 85%, #fff); --mid: color-mix(in oklab, var(--t) 50%, transparent); --plate: color-mix(in oklab, var(--t) 7%, #0d0d10); }
+  .light .hc { --ink: color-mix(in oklab, var(--t) 72%, #000); --mid: color-mix(in oklab, var(--ink) 55%, #fff); --plate: #fff; }
+  .light .dark-plate .hc { --ink: color-mix(in oklab, var(--t) 85%, #fff); --mid: color-mix(in oklab, var(--t) 50%, transparent); --plate: color-mix(in oklab, var(--t) 7%, #0d0d10); }
+  .hc .plate { fill: var(--plate); stroke: none; }
+  .hc .bonuspill { fill: var(--ink); }
+  .hc text.bonuslabel { fill: var(--plate); font-size: 46px; letter-spacing: 7px; }
+  .story-body { height: 100%; display: flex; flex-direction: column; justify-content: safe center; font-family: 'Orbit', sans-serif; color: #2a2a2e; line-height: 1.5; word-break: keep-all; }
+  .story-body p { margin: 0 0 0.35em; }
+  .story-body p:last-child { margin-bottom: 0; }
+  .story-inner { width: fit-content; max-width: 100%; margin: 0 auto; }
+  /* 카드 안(2026-11-15): 글(서명 뺀)은 카드 위아래 같은 여백 안에서 세로 가운데, 서명은 따로 아래 오른쪽에 */
+  .story-box .story-inner { height: 100%; display: flex; flex-direction: column; justify-content: safe center; }
+  .story-signbox .story-body { justify-content: flex-end; }
+  .story-signbox .story-sig { margin: 0; }
+  .story-signbox .story-inner { margin: 0 0 0 auto; }
+  .story-text p:last-child { margin-bottom: 0; }
+  .story-body p:has(> .dash:first-child) { padding-left: 0.9em; }
+  .story-body .dash { display: inline-block; width: 0.9em; margin-left: -0.9em; }
+  .nameframe .edge, .nameframe .inner, .nameframe .tick { stroke-width: 4.25; }
+  .nameframe .bracket { stroke-width: 6.5; }
+  .nametag { position: absolute; inset: 0; }
+  /* 영문 이름: 가로 가운데, 세로는 가운데에서 dy만큼(글자 칸 가운데 기준). 한글 이름: 오른쪽 아래 끝 기준(r·b). 둘 다 끌어서 옮긴다. */
+  .nametag .en, .nametag .ko { position: absolute; white-space: nowrap; cursor: move; }
+  .nametag .en { left: 0; right: 0; text-align: center; transform: translateY(-50%); padding-left: 0.12em; }
+  @media screen { .nametag .en:hover, .nametag .ko:hover { outline: 0.3mm dashed #999; outline-offset: 1mm; } }
+  .nametag .en { font-family: 'Orbitron', sans-serif; font-weight: 700; line-height: 1; letter-spacing: 0.12em; }
+  .nametag .ko { font-family: 'Orbit', sans-serif; line-height: 1; letter-spacing: 0.2em; margin-right: -0.2em; }
+  .story-body b { font-weight: 400; color: var(--sink); }
+  .story-body .story-sig { text-align: right; color: var(--sink); margin: 0.55em 0 0; }
+  .hc .edge, .hc .inner, .hc .tick { fill: none; stroke: var(--mid); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+  .hc .bracket { fill: none; stroke: var(--ink); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+  .hc .cellbox { fill: none; stroke: var(--ink); stroke-width: 6; opacity: .6; }
+  .hc .ch { font: 700 88px 'Orbitron', monospace; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+  .hc .label { font: 700 40px 'Orbitron', monospace; letter-spacing: 6px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; display: block; }
+    aside { display: none; }
+    main { padding: 0; gap: 0; display: block; }
+    .page { box-shadow: none; break-after: page; }
+    .page:last-child { break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>힌트코드 스티커</h1>
+  <div class="btns"><label><input type="radio" name="mode" value="sticker"> 스티커</label><label><input type="radio" name="mode" value="story"> 스토리카드</label><label><input type="radio" name="mode" value="name"> 이름표</label></div>
+  <p class="note">화면 배지와 같은 모양. 장수·색을 정하고 「인쇄」 → Chrome 인쇄 창에서 배율 <b>100%(기본값)</b>, 여백 <b>없음</b>으로 출력하거나 PDF로 저장.</p>
+
+  <fieldset>
+    <legend>용지·크기</legend>
+    <label class="row"><span>스티커 너비</span><input id="w" type="number" min="20" max="190" step="1"> mm <span id="hOut" style="color:#888"></span></label>
+    <label class="row"><span>스티커 사이</span><input id="gap" type="number" min="0" max="20" step="0.5"> mm</label>
+    <label class="row"><span>용지 여백</span><input id="margin" type="number" min="0" max="30" step="0.5"> mm</label>
+    <label class="row"><span>바탕 여유</span><input id="pad" type="number" min="0" max="10" step="0.5"> mm</label>
+  </fieldset>
+  <fieldset>
+    <legend>모양</legend>
+    <label class="row"><span>판 색</span><select id="tone"><option value="light">흰 바탕</option><option value="dark">어두운 판(화면과 같음)</option></select></label>
+    <label class="row"><span>사각 바탕</span><input id="fill" type="checkbox"> 칸 전체를 판 색으로(자르기 쉽게)</label>
+    <label class="row"><span>자르는 선</span><input id="guide" type="checkbox"> 칸 테두리에 얇은 회색 선</label>
+  </fieldset>
+
+  <div id="nameCtl">
+  <fieldset>
+    <legend>이름표 — 다섯 장 같이</legend>
+    <p class="note">영문 이름은 가로 가운데, 한글 이름은 오른쪽 아래. 미리보기에서 <b>끌어서</b> 옮긴다(영문은 위아래만).</p>
+    <label class="row"><span>영문 크기</span><input id="nfs" type="number" min="5" max="60" step="0.5"> mm <input id="nfsR" type="range" min="5" max="60" step="0.5" style="flex:1"></label>
+    <div class="row" style="flex-wrap:wrap;gap:4px 8px"><span style="width:100%;color:#444">사람별 영문 크기(mm, 비우면 위 값)</span><span id="nfsEach"></span></div>
+    <label class="row"><span>영문 위아래</span><input id="ndy" type="number" min="-45" max="45" step="0.5"> mm (가운데에서, − 위)</label>
+    <label class="row"><span>한글 크기</span><input id="nko" type="number" min="3" max="40" step="0.5"> mm <input id="nkoR" type="range" min="3" max="40" step="0.5" style="flex:1"></label>
+    <label class="row"><span>한글 오른쪽</span><input id="nr" type="number" min="0" max="190" step="0.5"> mm (틀 오른쪽 끝에서)</label>
+    <label class="row"><span>한글 아래</span><input id="nb" type="number" min="0" max="90" step="0.5"> mm (틀 아래 끝에서)</label>
+    <div class="btns"><button id="nSave" class="primary">이 배치를 파일로 저장</button><button id="nReset">이름 자리 기본값</button><span id="nSaved" style="color:#2a7"></span></div>
+  </fieldset>
+  </div>
+  <div id="storyCtl">
+  <fieldset>
+    <legend>스토리카드 — 힌트 배지 틀, 위 글자 STORY</legend>
+    <label class="row"><span>최대 폭</span><input id="sw" type="number" min="40" max="190" step="1"> mm</label>
+    <label class="row"><span>정사각형</span><input id="ssq" type="checkbox"> 모두 같은 정사각형(가장 긴 글이 들어가는 가장 작은 크기)</label>
+    <label class="row"><span>세로 장수</span><input id="srows" type="number" min="0" max="6" step="1"> 장 (정사각형일 때 A4 높이에 이만큼 — 글자는 들어가는 만큼 크게, 0이면 끔)</label>
+    <label class="row"><span>같은 크기</span><input id="suni" type="checkbox"> 정사각형이 아닐 때: 가장 큰 카드 크기로(끄면 글 양에 맞춤)</label>
+    <label class="row"><span>글자 크기</span><input id="sfs" type="number" min="1.5" max="10" step="0.1"> mm</label>
+    <div class="btns"><span>전체</span><input id="storyAll" type="number" min="0" max="99" value="1" style="width:48px"><button id="storySet">장씩</button></div>
+    <table><tbody id="storyRows"></tbody></table>
+  </fieldset>
+  </div>
+  <div id="stickerCtl">
+  <fieldset>
+    <legend>보너스 FUEL — 사다리꼴(오른쪽 직각)</legend>
+    <label class="row"><span>사다리꼴로</span><input id="trap" type="checkbox"> FUEL은 사다리꼴 스티커</label>
+    <label class="row"><span>아랫변</span><input id="tb" type="number" min="10" max="190" step="0.5"> mm</label>
+    <label class="row"><span>윗변</span><input id="tt" type="number" min="5" max="190" step="0.5"> mm</label>
+    <label class="row"><span>높이</span><input id="th" type="number" min="5" max="150" step="0.5"> mm</label>
+  </fieldset>
+  <fieldset>
+    <legend>문구 스티커 — 같은 틀, HINT 없이 글자만</legend>
+    <div id="notes"></div>
+    <div class="btns"><button id="addNote">문구 추가</button></div>
+  </fieldset>
+  <fieldset>
+    <legend>원 스티커(버튼)</legend>
+    <label class="row"><span>글자</span><input id="circleText" type="text" style="width:120px"></label>
+    <label class="row"><span>지름</span><input id="circleD" type="number" min="10" max="190" step="1"> mm</label>
+    <label class="row"><span>장수</span><input id="circleQty" type="number" min="0" max="99"></label>
+    <label class="row"><span>색</span><select id="circleColor"></select></label>
+  </fieldset>
+  <fieldset>
+    <legend>별자리 이름 — 필름과 같은 크기·글꼴(Kefa III)</legend>
+    <label class="row"><span>색</span><select id="filmColor"></select> <span id="filmSizeOut" style="color:#888"></span></label>
+    <div class="btns"><span>전체</span><input id="filmAll" type="number" min="0" max="99" value="1" style="width:48px"><button id="filmSet">장씩</button></div>
+    <table><tbody id="filmRows"></tbody></table>
+  </fieldset>
+  <fieldset>
+    <legend>코드별 장수·색</legend>
+    <div class="btns">
+      <span>전체</span><input id="allQty" type="number" min="0" max="99" value="1" style="width:48px"><button id="setAll">장씩</button>
+      <button id="byRoom">색: 문제 방대로</button>
+    </div>
+    <table><thead><tr><th>코드</th><th>문제</th><th>장</th><th>색</th></tr></thead><tbody id="rows"></tbody></table>
+  </fieldset>
+  </div>
+
+  <p id="summary"></p>
+  <div class="btns"><button class="primary" onclick="print()">인쇄</button><button id="reset">처음 값으로</button></div>
+  <p class="note">D와 O가 헷갈려도 힌트폰은 바꾼 조합(예: KYBO)도 받는다.</p>
+</aside>
+<main id="sheets"></main>
+
+<script>
+// 코드 목록: tools/roomkit/author.mjs의 hint(...)와 FUEL. room = 문제 방(기본 색).
+const CODES = [
+  ['NAME', 'lily', '0 이름 입력'], ['SELF', 'lily', '1 본인 확인'], ['ALEX', 'alex', '2 항법판'], ['OPHE', 'ophelia', '3 보고서 규칙'],
+  ['NOAH', 'noah', '4 책장'], ['HIDE', 'ophelia', '5 숨겨진 기록'], ['EVA', 'eva', '6 말장난'], ['LILY', 'lily', '7 사원증'],
+  ['WHOU', 'lily', '8 이름 재입력'], ['NONE', 'lily', '9 ALONE'], ['MIND', 'alex', '10 마인드맵'], ['SGMT', 'ophelia', '11 7세그먼트'],
+  ['CUBE', 'noah', '12 큐브'], ['BELL', 'eva', '13 핸드벨'], ['SECU', 'lily', '14 보안 파일'], ['LAST', 'lily', '15 LOVE'],
+  ['LVER', 'lily', '16 최종 레버'], ['FUEL', 'eva', '13.5 보너스'],
+  ['REVIVE', 'eva', '에바 머리띠 장치 코드(라벨 없음)'],
+];
+// 스토리 코드가 아닌 코드(2026-11-16): 윗선에 STORY 라벨 없이, 글자 수만큼 칸을 늘려 배지를 옆으로 넓힌다(글자 칸 크기는 같다).
+// 2026-11-16: REVIVE는 스토리 배지와 다른 틀(모서리를 깎은 장치 판 + 위쪽 채운 이름표)에 「전파 장치에 입력」.
+const PLAIN = ['REVIVE'];
+const PLAIN_LABEL = { REVIVE: 'Enter on transmitter' };
+// 인물색(site/src/design/tokens.css). white = 메인 데이터베이스 화면의 흰색.
+const COLORS = { alex: ['알렉스', '#f55538'], lily: ['릴리', '#b98aff'], ophelia: ['오펠리아', '#ffe047'], noah: ['노아', '#62f98f'], eva: ['에바', '#429eff'], vea: ['비아', '#ff9a1f'], white: ['흰색', '#ece6da'] };
+// 기본 장수(2026-11-15): 화면에만 뜨는 0·1·3·5·7·8·9·15·16번은 뽑지 않고, 12번(CUBE)·13번(BELL)은 두 장.
+// 2026-11-16: 코드는 새로 바뀐·생긴 SECU·REVIVE만(나머지 스토리 코드·FUEL은 이미 뽑았다). 다 뽑으려면 화면의 「모두」로.
+const QTY = Object.fromEntries(CODES.map(([c]) => [c, ['SECU', 'REVIVE'].includes(c) ? 1 : 0]));
+// 별자리 이름: 「별자리 필름.pdf」 1~2쪽 그림(800 × 504 px, PDF에 146.2 mm 폭으로 놓임)의 이름을 Kefa III 일반체로 다시 쓴다(배경 없이).
+// 글자 크기는 필름에 찍힌 이름의 폭(px, 그림에서 잼)과 같아지게 이름 8개의 가운값으로 정한다.
+const FILM_MM_PER_PX = 146.2 / 800;
+const FILM_NAMES = [['obsid', 83], ['voluta', 109], ['lucia', 81], ['thalass', 128], ['nivis', 75], ['celest', 101], ['igna', 69], ['aetra', 94]];
+// 스토리카드: tools/roomkit/author.mjs의 story(...)와 같은 문구(원본은 docs/final_scenario.md). 5번은 없다. 사람이 없는 8번은 흰색.
+// 프롤로그 카드(P)는 힌트 코드가 없어 author.mjs에는 없고 인쇄물로만 쓴다 — docs/final_scenario.md 「프롤로그 스토리 카드」 그대로, 라벨은 PROLOGUE.
+const STORIES = [
+  ['P', 'white', 'I wake up somewhere I don\'t know. I can\'t remember anything. Stars are drifting past the window, so this must be a spaceship. There\'s someone\'s observation log in my hand, and an ID badge on the desk. But no matter where I look, there\'s no one here but me. Where did everyone go?'],
+  ['0', 'lily', 'Grab <b>your ID badge</b> before you use the computer!<br>Just don\'t pick up someone else\'s by mistake. <b>And don\'t toss it just anywhere, you might need it again later!</b><br>— Lily'],
+  ['1', 'lily', 'If knowing my name were enough to open all my records, that wouldn\'t be security, would it?<br>So I set it up so you have to pass an <b>identity check</b> too. Ta-da.<br>…I wouldn\'t forget this myself, would I?<br>— Lily'],
+  ['2', 'alex', 'The harder the voyage, the more I steered by the stars.<br>I never leave checking the course to anyone else. Knowing the destination and knowing the way are different things.<br>I built my password from constellations too. I will not forget something I have checked every day.<br><b>When you are done with the constellation films, put them back where they belong.</b><br>— Alex'],
+  ['3', 'ophelia', '<b>The password is REPORT.</b> Research reports should be open to everyone, so I\'m making it public for now. That doesn\'t mean you get to dig through everything, though!<br>— Ophelia'],
+  ['4', 'noah', 'There\'s nothing to do. Really, nothing. At first I thought some rest would be nice, but doing this every day is unbearably boring.<br>So I ended up reading. At least time passes while I read.<br><b>Books are what I look at every day now, so if I make my password out of them, I won\'t forget it.</b><br>— Noah'],
+  ['6', 'eva', 'What on earth is this, you ask?<br>When my head gets noisy with thoughts pulling in different directions, making <b>silly jokes</b> sometimes shakes loose something I never expected.<br>Even when things are serious, looking at this always makes me laugh, and I like that.<br>— Eva'],
+  // 7번 인쇄본은 「어차피 매일 들고 다닐 거면 조금은 내 물건 같아야 하지 않겠어?」를 뺀다(2026-11-15, 인쇄 카드만 — 힌트폰 문구는 author.mjs 그대로).
+  ['7', 'lily', 'ID badges look so stiff. I never liked them.<br>So I gave mine a special design. I like it better than a card with just a name and a photo.<br><b>I decided to use this badge for my password too.</b> I feel safer leaving important things to something I always carry.<br>— Lily'],
+  ['8', 'white', 'Who am I?'],
+  ['9', 'eva', 'Picking one favorite word is harder than I thought. A word I like today might not be one I like tomorrow.<br>After thinking it over for a long time, <b>I ended up picturing the people I know best.</b> Better than some meaningless number. They\'re the names that are part of every single day here.<br>— Eva'],
+  ['10', 'alex', 'I tried to write a report, but it would not come together in sentences. I wrote down every possible way and drew lines between the thoughts that were connected. I thought if I laid it out the way I chart a course, I would see what to do. It was the method I knew best.<br><b>If you find a constellation of your own, you will find the answer one day.</b><br>— Alex'],
+  ['11', 'ophelia', '<span class="dash" style="color:color-mix(in oklab, #ffe047 72%, #000)">-</span>Let\'s give the joint research record its own password. We did the research together, so it feels wrong if I\'m the only one who can open it.<br><span class="dash" style="color:color-mix(in oklab, #429eff 72%, #000)">-</span>Then how about this? <span style="color:color-mix(in oklab, #429eff 72%, #000)">I like making letters out of simple shapes.</span><br><span class="dash" style="color:color-mix(in oklab, #ffe047 72%, #000)">-</span>Sounds good. For the word, let\'s use the reason we keep doing this research. So we don\'t forget it even on days a hypothesis fails.<br>— Ophelia · <span style="color:color-mix(in oklab, #429eff 72%, #000)">Eva</span>'],   // 공동 연구: 대사마다 앞의 '-'를 말한 사람 색(오펠리아 노랑·에바 파랑), 에바의 '나는 단순한…'과 서명의 에바는 에바 파랑
+  ['12', 'noah', 'I like the cube. However complicated it looks, it moves exactly as calculated. People don\'t. They know there\'s no chance and still go on about hope and responsibility.<br><b>If you\'re looking for something, I hid it in the cube program on the desktop.</b> Not that anyone who can\'t calculate will get it open.<br>— Noah'],
+  ['13', 'eva', 'I\'m taking over the follow-up checks for the experiment I ran with Ophelia.<br>Experiments really are no fun. <b>At least for the lock, I picked music I like.</b><br>I keep forgetting complicated things, but a familiar melody stays with you. I hope this box won\'t only remind me of the experiment every time I see it.<br>— Eva'],
+  ['14', 'lily', 'Even while you had forgotten, I remembered. For a long time I was glad you never asked. Then, the first time you did ask, I dodged the question.<br>But I can\'t let you go on not knowing forever. In case I lose the nerve to say it again, I\'m leaving it here.<br>— Lily'],
+  ['15', 'vea', 'Not alone anymore.'],
+  ['16', 'eva', 'When you hit a dead end, the road in front of you can feel like the only one there is.<br>That\'s exactly when you should stop for a moment and look around. Whatever comes, if you keep your head, you\'ll find the next place to step.<br>— Eva'],
+];
+// 뽑지 않는 스토리카드(2026-11-15): 화면·힌트폰에서만 쓰는 1·8·9·15·16번
+const STORY_SKIP = ['1', '8', '9', '15', '16'];
+const DEFAULTS = { w: 50, gap: 4, margin: 10, pad: 1.5, tone: 'light', fill: true, guide: true, trap: true, tb: 50, tt: 36, th: 25, rows: Object.fromEntries(CODES.map(([c, r]) => [c, { qty: QTY[c] ?? 1, color: r }])),
+  notes: [
+    { text: 'Press three times\nto turn on the light.', color: 'alex', qty: 0, size: 6, arrow: 'right' },
+    { text: 'Handle with care', color: 'white', qty: 2, size: 6, arrow: 'none', tone: 'dark' },
+    // 2026-11-16 에바 2부 전파 장치(머리띠) 안내 — 크게, 「~도록」 문구는 붉은색(알렉스)
+    { text: 'Enter three times to turn on.', color: 'alex', qty: 1, size: 9, arrow: 'none', tone: 'page' },
+    { text: 'Long use may be dangerous.\nTurn it off as soon as you are done.', color: 'alex', qty: 1, size: 9, arrow: 'none', tone: 'page' },
+  ],
+  circle: { text: 'START', color: 'eva', qty: 0, d: 40 },   // 2026-11-16 기본 = 지금까지 뽑은 것 누적(스토리·보너스·REVIVE·「~도록」 문구·「조심해서」 2장·별자리 이름; START·「세 번 눌러」는 0장)
+  films: Object.fromEntries(FILM_NAMES.map(([n]) => [n, 1])), filmColor: 'alex',
+  nm: { v: 2, fs: 35, each: { alex: 35, lily: 35, ophelia: 23.5, noah: 35, eva: 35 }, dy: 0, ko: 11, r: 22, b: 17.5 },   // 2026-11-15 사용자가 맞춘 배치
+  mode: 'sticker', sw: 90, sfs: 3, suni: true, ssq: true, srows: 3, stories: Object.fromEntries(STORIES.map(([n]) => [n, STORY_SKIP.includes(n) ? 0 : 1])) };
+// 파일로 저장한 이름표 배치(serve.mjs /layout.json)가 있으면 그것이 기본값
+try { const x = new XMLHttpRequest(); x.open('GET', '/layout.json', false); x.send(); const L = JSON.parse(x.responseText || '{}'); if (L.nm) DEFAULTS.nm = { ...DEFAULTS.nm, ...L.nm }; } catch {}
+const KEY = 'hint-stickers.v3';
+let S;
+try { S = { ...structuredClone(DEFAULTS), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = structuredClone(DEFAULTS); }
+for (const [c, r] of CODES) S.rows[c] ??= { qty: QTY[c] ?? 1, color: r };
+// 예전 저장값(문구 하나 — S.note)은 첫 문구로 옮기고 새 기본 문구를 뒤에 붙인다.
+if (!S.notes) { S.notes = structuredClone(DEFAULTS.notes); if (S.note) S.notes[0] = { ...S.notes[0], ...S.note }; }
+delete S.note;
+// 2026-11-15: 「조심해서 다뤄주세요」는 어두운 판에 흰 글씨
+for (const n of S.notes) n.tone ??= ['조심해서 다뤄주세요', 'Handle with care'].includes(n.text) ? 'dark' : 'page';
+S.circle ??= structuredClone(DEFAULTS.circle);
+S.films ??= structuredClone(DEFAULTS.films);
+S.filmColor ??= 'alex';
+for (const k of ['mode', 'sw', 'sfs', 'suni', 'ssq', 'srows']) S[k] ??= DEFAULTS[k];
+S.stories ??= structuredClone(DEFAULTS.stories);
+S.nm = S.nm?.v === 2 ? { ...DEFAULTS.nm, ...S.nm } : structuredClone(DEFAULTS.nm);
+S.stories.P ??= 1;
+if (!S.storySkipped) { for (const n of STORY_SKIP) S.stories[n] = 0; S.storySkipped = true; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+// ── 배지 모양: site/src/components/ui/HintCode.tsx의 kranox()를 그대로 옮김(Arwes FrameKranox, MIT © Romel Perez).
+const W = 900, H = 280;
+function kranoxPts(W, H, p, sw, bsw, ss, sll, lll) {
+  const bso = bsw / 2, so = sw / 2, X = (v) => W - v, Y = (v) => H - v, q = p + bso;
+  const lt = [[q + 2 * ss, Y(q + 2 * sw)], [q + ss, Y(q + 2 * sw + ss)], [q + ss, q + 2 * sw + lll + 3 * ss + sll], [q, q + 2 * sw + lll + 2 * ss + sll],
+    [q, q + 2 * sw + 2 * ss + sll], [q + ss, q + 2 * sw + sll + ss], [q + ss, q + sw + ss], [q + 2 * ss - sw, q + 2 * sw], [X(q + 2 * ss), q + 2 * sw]];
+  const rb = [[X(q + ss), q + 2 * sw + ss], [X(q + ss), Y(q + 2 * sw + 3 * ss + sll + lll)], [X(q), Y(q + 2 * sw + 2 * ss + sll + lll)],
+    [X(q), Y(q + 2 * sw + 2 * ss + sll)], [X(q + ss), Y(q + 2 * sw + ss + sll)], [X(q + ss), Y(q + sw + ss)], [X(q + 2 * ss - sw), Y(q + 2 * sw)], [q + 2 * ss, Y(q + 2 * sw)]];
+  const d1 = [[p + so - 2 * sw + ss, p + so + ss + sll], [p + so - 2 * sw + ss, p + so + ss], [p + so - 2 * sw + 2 * ss, p + so], [p + so - 2 * sw + 2 * ss + lll, p + so]];
+  const d2 = [[X(p + so + ss) + 2 * sw, Y(p + so + ss + sll)], [X(p + so + ss) + 2 * sw, Y(p + so + ss)], [X(p + so + 2 * ss) + 2 * sw, Y(p + so)], [X(p + so + 2 * ss + lll) + 2 * sw, Y(p + so)]];
+  return { lt, rb, d1, d2 };
+}
+function kranox(...args) {
+  const { lt, rb, d1, d2 } = kranoxPts(W, H, ...args), pts = (ps) => ps.map(([x, y]) => `${x},${y}`).join(' ');
+  return { plate: pts([...lt, ...rb]), d1: pts(d1), d2: pts(d2) };
+}
+const OUTER = kranox(20, 5, 3, 18, 22, 72), INNER = kranox(32, 5, 0, 14, 18, 72);
+const LABEL_W = 262, LABEL_X = (W - LABEL_W) / 2, LABEL_Y = 37;   // 2026-11-15 HINT → STORY(다섯 글자라 262로 끊는다)
+let uid = 0;
+const CELL_W = 118, CELL_GAP = 26, CELL_MX = (W - (4 * CELL_W + 3 * CELL_GAP)) / 2;   // 4칸 배지의 양옆 여백(175)
+const badgeW = (code) => PLAIN.includes(code) ? Math.max(W, 2 * CELL_MX + code.length * CELL_W + (code.length - 1) * CELL_GAP) : W;
+function badge(code, tint) {
+  const plain = PLAIN.includes(code), BW = badgeW(code);
+  const letters = [...code.toUpperCase()].slice(0, plain ? 12 : 4);
+  const cw = CELL_W, ch = 112, gap = CELL_GAP, x0 = (BW - (letters.length * cw + (letters.length - 1) * gap)) / 2, y0 = H / 2 - ch / 2;
+  const m = `cut${uid++}`, LX = (BW - LABEL_W) / 2;
+  const pts = (ps) => ps.map(([x, y]) => `${x},${y}`).join(' ');
+  const ko = kranoxPts(BW, H, 20, 5, 3, 18, 22, 72), ki = kranoxPts(BW, H, 32, 5, 0, 14, 18, 72);
+  const O = { plate: pts([...ko.lt, ...ko.rb]), d1: pts(ko.d1), d2: pts(ko.d2) }, I = pts([...ki.lt, ...ki.rb]);
+  if (plain) return deviceBadge(letters, BW, x0, y0, cw, ch, gap, PLAIN_LABEL[code] ?? '', tint);
+  return `<svg class="hc" style="--t:${tint}" viewBox="0 0 ${BW} ${H}">
+    ${plain ? '' : `<defs><clipPath id="${m}"><path clip-rule="evenodd" d="M-20 -20H${BW + 20}V${H + 20}H-20Z M${LX} 0h${LABEL_W}v60h-${LABEL_W}Z"/></clipPath></defs>`}
+    <polygon class="plate" points="${O.plate}"/>
+    <g${plain ? '' : ` clip-path="url(#${m})"`}><polygon class="edge" points="${O.plate}"/><polygon class="inner" points="${I}"/></g>
+    ${plain ? '' : `<text class="label" x="${BW / 2}" y="${LABEL_Y}">STORY</text>`}
+    <polyline class="bracket" points="${O.d1}"/><polyline class="bracket" points="${O.d2}"/>
+    <path class="tick" d="M${BW - 166} 68H${BW - 66} M${BW - 116} 80H${BW - 66} M66 ${H - 80}H116 M66 ${H - 68}H166"/>
+    ${letters.map((c, i) => { const x = x0 + i * (cw + gap); return `<rect class="cellbox" x="${x}" y="${y0}" width="${cw}" height="${ch}" rx="8"/><text class="ch" x="${x + cw / 2}" y="${y0 + ch / 2}">${c}</text>`; }).join('')}
+  </svg>`;
+}
+
+// 장치 판 틀: 모서리를 깎은 굵은 바깥선 + 얇은 안쪽 선, 위 가운데에 잉크로 채운 이름표(Orbit, 판 색 글씨), 양옆 가운데에 짧은 눈금.
+function deviceBadge(letters, BW, x0, y0, cw, ch, gap, label, tint_) {
+  const c1 = 48, i1 = 22, c2 = 36, i2 = 42, poly = (i, c) => `${i + c},${i} ${BW - i - c},${i} ${BW - i},${i + c} ${BW - i},${H - i - c} ${BW - i - c},${H - i} ${i + c},${H - i} ${i},${H - i - c} ${i},${i + c}`;
+  const ctx = (deviceBadge.cv ??= document.createElement('canvas')).getContext('2d');
+  const lfs = 54; ctx.font = `${lfs}px Orbit`;
+  const lw = ctx.measureText(label).width + label.length * 3 + 64, lh = 72, lx = (BW - lw) / 2, ly = i1 - lh / 2;
+  return `<svg class="hc" style="--t:${tint_}" viewBox="0 0 ${BW} ${H}">
+    <polygon class="plate" points="${poly(i1, c1)}"/>
+    <polygon points="${poly(i1, c1)}" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linejoin="round"/>
+    <polygon points="${poly(i2, c2)}" fill="none" stroke="var(--mid)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M${i1 - 1} ${H / 2 - 34}V${H / 2 + 34} M${BW - i1 + 1} ${H / 2 - 34}V${H / 2 + 34}" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+    ${label ? `<rect x="${lx}" y="${ly + 4}" width="${lw}" height="${lh}" rx="12" fill="var(--ink)"/><text x="${BW / 2}" y="${ly + 4 + lh / 2 + 2}" style="font-family:Orbit,sans-serif;font-size:${lfs}px;letter-spacing:3px;fill:var(--plate);text-anchor:middle;dominant-baseline:central">${label}</text>` : ''}
+    ${letters.map((c, i) => { const x = x0 + i * (cw + gap); return `<rect class="cellbox" x="${x}" y="${y0 + 14}" width="${cw}" height="${ch}" rx="8"/><text class="ch" x="${x + cw / 2}" y="${y0 + 14 + ch / 2}">${c}</text>`; }).join('')}
+  </svg>`;
+}
+
+// ── 문구 배지: 일반 배지와 같은 틀(kranox)에 글자만(HINT 없음). 단위 1/18 mm(일반 배지와 같은 축척).
+// 글자 윗끝·아랫끝이 오른쪽 위·왼쪽 아래 눈금 높이(68)에 오게 위아래를 비우고(2026-11-15),
+// 양옆은 힌트 배지의 글자 칸 시작(175)과 같게 둬 아랫줄이 왼쪽 아래 눈금(x 66~166)과 겹치지 않게 한다.
+// gm = 실제 글자의 윗끝(asc)·아랫끝(desc), 글자 크기 1에 대한 비율(캔버스 textBaseline 'alphabetic' 기준으로 잰 값 — SVG도 같은 기준선에 쓴다).
+const NOTE_MX = 175, NOTE_MY = 68, NOTE_LH = 1.35;
+// 화살표(arrow: 'right'|'none'): 문구 오른쪽, 문구 위아래 가운데. 폭 1.6 em, 문구와 0.7 em 띄운다.
+const ARROW_W = 1.6, ARROW_GAP = 0.7;
+function noteSize(lines, sizeMm, measure, gm, arrow) {
+  const U = 18, fs = sizeMm * U, tw = Math.max(...lines.map(measure)) * fs;
+  const gh = (lines.length - 1) * fs * NOTE_LH + (gm.asc + gm.desc) * fs;
+  const cw = tw + (arrow === 'right' ? (ARROW_GAP + ARROW_W) * fs : 0);
+  // 높이는 힌트 배지(H = 280, 15.6 mm)보다 낮아지지 않게 — 한 줄 문구에서 눈금이 글자에 붙지 않는다
+  return { w: (cw + 2 * NOTE_MX) / U, h: Math.max(gh + 2 * NOTE_MY, H) / U, tw };
+}
+function noteBadge(lines, tint, sizeMm, wMm, hMm, gm, tw, arrow) {
+  const U = 18, BW = wMm * U, BH = hMm * U, fs = sizeMm * U, lh = fs * NOTE_LH;
+  const k = kranoxPts(BW, BH, 20, 5, 3, 18, 22, 72), ki = kranoxPts(BW, BH, 32, 5, 0, 14, 18, 72);
+  const pts = (ps) => ps.map(([x, y]) => `${x},${y}`).join(' ');
+  const gh = (lines.length - 1) * lh + (gm.asc + gm.desc) * fs;
+  const c0 = BH / 2 - gh / 2 + (gm.asc + gm.desc) * fs / 2;       // 첫 줄 글자의 위아래 가운데
+  const right = arrow === 'right', cw = tw + (right ? (ARROW_GAP + ARROW_W) * fs : 0);
+  const tx = BW / 2 - cw / 2 + tw / 2;                                   // 문구 가운데(화살표가 있으면 왼쪽으로 비킨다)
+  const ay = c0 + ((lines.length - 1) * lh) / 2, ax0 = BW / 2 - cw / 2 + tw + ARROW_GAP * fs, ax1 = ax0 + ARROW_W * fs, ah = fs * 0.42;
+  const arrowSvg = right ? `<path class="bracket" style="stroke-linecap:round;stroke-linejoin:round" d="M${ax0} ${ay}H${ax1} M${ax1 - ah} ${ay - ah}L${ax1} ${ay}L${ax1 - ah} ${ay + ah}"/>` : '';
+  const lineY = (i) => c0 + i * lh + ((gm.asc - gm.desc) / 2) * fs;   // 'alphabetic' 기준선 자리
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return `<svg class="hc" style="--t:${tint}" viewBox="0 0 ${BW} ${BH}" width="100%" height="100%">
+    <polygon class="plate" points="${pts([...k.lt, ...k.rb])}"/>
+    <polygon class="edge" points="${pts([...k.lt, ...k.rb])}"/><polygon class="inner" points="${pts([...ki.lt, ...ki.rb])}"/>
+    <polyline class="bracket" points="${pts(k.d1)}"/><polyline class="bracket" points="${pts(k.d2)}"/>
+    <path class="tick" d="M${BW - 166} 68H${BW - 66} M${BW - 116} 80H${BW - 66} M66 ${BH - 80}H116 M66 ${BH - 68}H166"/>
+    ${lines.map((l, i) => `<text x="${tx}" y="${lineY(i)}" style="font-family:Orbit,sans-serif;font-size:${fs}px;fill:var(--ink);text-anchor:middle;dominant-baseline:alphabetic;white-space:pre">${esc(l)}</text>`).join('')}
+    ${arrowSvg}
+  </svg>`;
+}
+
+// ── 원 배지(버튼용): 지름 d mm. 바깥 원이 곧 자르는 선. 일반 배지처럼 두 겹 테두리 + 왼쪽 위·오른쪽 아래 꺾쇠(호) + 오른쪽 위·왼쪽 아래 눈금(호).
+// 단위 1/18 mm(일반 배지와 같은 축척이라 선 굵기·간격이 같다). 글자는 Orbitron 굵게, 안쪽 원 지름의 약 70% 폭.
+function arc(cx, cy, r, a0, a1) {
+  const p = (a) => [cx + r * Math.cos((a * Math.PI) / 180), cy + r * Math.sin((a * Math.PI) / 180)];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+function circleBadge(text, tint, dMm, guide) {
+  const U = 18, D = dMm * U, c = D / 2, r0 = c, r1 = r0 - 48, r2 = r1 - 11, rb = r1 + 8;
+  const t = text.toUpperCase(), fs = Math.min(D * 0.16, (r2 * 2 * 0.7) / Math.max(1, t.length * 0.95));
+  return `<svg class="hc" style="--t:${tint}" viewBox="0 0 ${D} ${D}" width="100%" height="100%">
+    <circle class="plate" cx="${c}" cy="${c}" r="${r0}"/>
+    <circle class="edge" cx="${c}" cy="${c}" r="${r1}"/><circle class="inner" cx="${c}" cy="${c}" r="${r2}"/>
+    <path class="bracket" d="${arc(c, c, rb, 198, 248)} ${arc(c, c, rb, 18, 68)}"/>
+    <path class="tick" d="${arc(c, c, r2 - 22, 296, 330)} ${arc(c, c, r2 - 34, 312, 330)} ${arc(c, c, r2 - 22, 116, 150)} ${arc(c, c, r2 - 34, 116, 134)}"/>
+    <text class="ch" x="${c}" y="${c}" style="font-size:${fs}px;letter-spacing:${fs * 0.08}px">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>
+    ${guide ? `<circle cx="${c}" cy="${c}" r="${r0 - 1}" fill="none" stroke="#c4c4c8" stroke-width="2.7"/>` : ''}
+  </svg>`;
+}
+
+// ── 스토리카드: 힌트 배지 틀(kranox)에 위 테두리 글자 「STORY #번호」. 단위 1/18 mm(일반 배지와 같은 선 굵기).
+// 카드 크기: 본문(Orbit)을 최대 폭 안에서 재고 둘레에 같은 여백을 둔 뒤, 기본(같은 크기)은 가장 큰 카드에 모두 맞춘다.
+// 양옆은 안쪽 테두리 안(70), 위아래는 글자 윗끝·아랫끝이 눈금(68~80)보다 안쪽(90)에 오게 — 위아래 여백이 같아 본문이 가운데 온다.
+// 틀이 너무 작아지지 않게 높이는 힌트 배지(280), 폭은 라벨 + 양쪽 꺾쇠·눈금 자리(라벨 폭 + 420) 이상.
+// 아래는(2026-11-15) 마지막 줄이 서명(오른쪽 끝)이면 왼쪽 아래 눈금과 겹치지 않으니 안쪽 테두리 가까이(56)까지만 비운다.
+// 양옆 여백(2026-11-15): 140(7.8 mm) — 안쪽 테두리에서 넉넉히 띄운다.
+const STORY_SIDE = 140, STORY_GLYPH_PAD = 90, STORY_GLYPH_PAD_SIG = 56, STORY_HALF_LEADING = 0.35;   // 줄 상자 위·아래 끝에서 글자까지 ≈ 0.35 em(줄 높이 1.5)
+const storyLabel = (n) => (n === 'P' ? 'PROLOGUE' : `STORY #${n}`);
+function storyLabelW(n) {
+  const ctx = (storyLabelW.cv ??= document.createElement('canvas')).getContext('2d');
+  ctx.font = `700 40px Orbitron`;
+  const t = storyLabel(n);
+  return ctx.measureText(t).width + 6 * t.length + 52;
+}
+function storyFrame(tint, n, BW, BH) {
+  const m = `cut${uid++}`, lw = storyLabelW(n);
+  const k = kranoxPts(BW, BH, 20, 5, 3, 18, 22, 72), ki = kranoxPts(BW, BH, 32, 5, 0, 14, 18, 72);
+  const pts = (ps) => ps.map(([x, y]) => `${x},${y}`).join(' ');
+  return `<svg class="hc" style="--t:${tint};position:absolute;inset:0" viewBox="0 0 ${BW} ${BH}" width="100%" height="100%">
+    <defs><clipPath id="${m}"><path clip-rule="evenodd" d="M-20 -20H${BW + 20}V${BH + 20}H-20Z M${(BW - lw) / 2} 0h${lw}v60h-${lw}Z"/></clipPath></defs>
+    <polygon class="plate" points="${pts([...k.lt, ...k.rb])}"/>
+    <g clip-path="url(#${m})"><polygon class="edge" points="${pts([...k.lt, ...k.rb])}"/><polygon class="inner" points="${pts([...ki.lt, ...ki.rb])}"/></g>
+    <text class="label" x="${BW / 2}" y="${LABEL_Y}">${storyLabel(n)}</text>
+    <polyline class="bracket" points="${pts(k.d1)}"/><polyline class="bracket" points="${pts(k.d2)}"/>
+    <path class="tick" d="M${BW - 166} 68H${BW - 66} M${BW - 116} 80H${BW - 66} M66 ${BH - 80}H116 M66 ${BH - 68}H166"/>
+  </svg>`;
+}
+function storyBody(html, tint, part = 'all') {
+  const ink = `color-mix(in oklab, ${tint} 72%, #000)`;
+  const parts = html.split('<br>');
+  const sig = parts.length > 1 && parts[parts.length - 1].startsWith('—') ? parts.pop() : null;
+  const text = part === 'sig' ? '' : `<div class="story-text">${parts.map((p) => `<p>${p}</p>`).join('')}</div>`;
+  const sg = sig && part !== 'text' ? `<p class="story-sig">${sig}</p>` : '';
+  return `<div class="story-body" style="--sink:${ink}"><div class="story-inner">${text}${sg}</div></div>`;
+}
+// ── 이름표(2026-11-15): 다섯 사람 이름을 스토리카드와 같은 틀(kranox, 위 테두리 끊김 없이)에 크게. A4 한 장에 세로 3장(폭은 용지 여백 안 가득).
+// 영문 이름(Orbitron)을 크게, 그 아래 한글 이름(Orbit). 색은 인물색(흰 바탕이면 72% + 검정).
+const NAME_SCALE = 4.8, NAME_MARGIN = 5, NAME_GAP = 3, NAME_SIDE = 16;   // 용지 여백·이름표 사이(mm, 2026-11-15 「더 크게」), 이름 양옆 여유(mm)
+const NAMES = [['alex', 'ALEX', '알렉스'], ['lily', 'LILY', '릴리'], ['ophelia', 'OPHELIA', '오펠리아'], ['noah', 'NOAH', '노아'], ['eva', 'EVA', '에바']];
+// 이름 끌기: 미리보기 화면의 px 이동을 mm로 바꾼다(다섯 장 같이). 영문 이름은 위아래(dy)만, 한글 이름은 오른쪽·아래 거리(r·b).
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest?.('.nametag .en, .nametag .ko');
+  if (!el || S.mode !== 'name') return;
+  e.preventDefault();
+  const isEn = el.classList.contains('en'), pxPerMm = el.closest('.page').getBoundingClientRect().width / 210, x0 = e.clientX, y0 = e.clientY, { dy: dy0, r: r0, b: b0 } = S.nm;
+  const half = (v) => Math.round(v * 2) / 2;
+  const move = (ev) => {
+    const dx = (ev.clientX - x0) / pxPerMm, dyv = (ev.clientY - y0) / pxPerMm;
+    if (isEn) {
+      const dy = half(dy0 + dyv); $('ndy').value = dy;
+      document.querySelectorAll('.nametag .en').forEach((x) => { x.style.top = `calc(50% + ${dy}mm)`; });
+    } else {
+      const r = Math.max(0, half(r0 - dx)), b = Math.max(0, half(b0 - dyv)); $('nr').value = r; $('nb').value = b;
+      document.querySelectorAll('.nametag .ko').forEach((x) => { x.style.right = `${r}mm`; x.style.bottom = `${b}mm`; });
+    }
+  };
+  const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); render(); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
+});
+function renderNames() {
+  const U = 18, rows = 3, M = NAME_MARGIN, G = NAME_GAP, cellH = (297 - 2 * M - (rows - 1) * G) / rows, cellW = 210 - 2 * M;
+  const BW = (cellW - 2 * S.pad) * U, BH = (cellH - 2 * S.pad) * U;
+  // 틀 장식(깎은 모서리·꺾쇠·눈금)과 선 굵기를 NAME_SCALE배로: 작은 좌표계(BW/s × BH/s)에 그려 그대로 키운다(2026-11-15 「테두리 더 굵게, 액자 좀 작아」).
+  const sc = NAME_SCALE, FW = BW / sc, FH = BH / sc;
+  const pts = (ps) => ps.map(([x, y]) => `${x},${y}`).join(' ');
+  const k = kranoxPts(FW, FH, 20, 5, 3, 18, 22, 72), ki = kranoxPts(FW, FH, 32, 5, 0, 14, 18, 72);
+  const tag = ([who, en, ko]) => {
+    const tint = COLORS[who][1], ink = `color-mix(in oklab, ${tint} 72%, #000)`;
+    return `<svg class="hc nameframe" style="--t:${tint};position:absolute;inset:0" viewBox="0 0 ${FW} ${FH}" width="100%" height="100%">
+      <polygon class="plate" points="${pts([...k.lt, ...k.rb])}"/><polygon class="edge" points="${pts([...k.lt, ...k.rb])}"/><polygon class="inner" points="${pts([...ki.lt, ...ki.rb])}"/>
+      <polyline class="bracket" points="${pts(k.d1)}"/><polyline class="bracket" points="${pts(k.d2)}"/>
+      <path class="tick" d="M${FW - 166} 68H${FW - 66} M${FW - 116} 80H${FW - 66} M66 ${FH - 80}H116 M66 ${FH - 68}H166"/></svg>
+      <div class="nametag" style="color:${ink}"><div class="en" style="font-size:${S.nm.each?.[who] ?? S.nm.fs}mm;top:calc(50% + ${S.nm.dy}mm)">${en}</div><div class="ko" style="font-size:${S.nm.ko}mm;right:${S.nm.r}mm;bottom:${S.nm.b}mm">${ko}</div></div>`;
+  };
+  const items = NAMES.flatMap((n) => Array(S.names?.[n[0]] ?? 1).fill(n));
+  const pages = [];
+  items.forEach((n, i) => { (pages[Math.floor(i / rows)] ??= []).push(n); });
+  $('sheets').innerHTML = pages.map((page) => `<div class="page light">${page.map((n, r) => `<div class="cell${S.guide ? ' guide' : ''}" style="left:${M}mm;top:${M + r * (cellH + G)}mm;width:${cellW}mm;height:${cellH}mm;background:#fff">
+      <div style="position:absolute;left:${S.pad}mm;top:${S.pad}mm;width:${BW / U}mm;height:${BH / U}mm">${tag(n)}</div></div>`).join('')}</div>`).join('');
+  $('summary').textContent = `이름표 ${items.length}장 · A4 ${pages.length}장 · ${(BW / U).toFixed(1)} × ${(BH / U).toFixed(1)} mm`;
+}
+function renderStory() {
+  const U = 18, PX_PER_MM = 96 / 25.4;
+  let fs = S.sfs, vIn, vInSig;
+  const setFs = (f) => { fs = f; vIn = Math.max(30, STORY_GLYPH_PAD - STORY_HALF_LEADING * f * U); vInSig = Math.max(30, STORY_GLYPH_PAD - STORY_HALF_LEADING * f * U) + 0.8 * f * U; };
+  setFs(S.sfs);
+  const hasSig = (html) => { const ps = html.split('<br>'); return ps.length > 1 && ps[ps.length - 1].startsWith('—'); };
+  // 본문 크기 재기(화면 밖 상자에서, 주어진 폭 안에서 줄바꿈)
+  const meas = (renderStory.m ??= Object.assign(document.body.appendChild(document.createElement('div')), { className: 'measure' }));
+  const picked = STORIES.filter(([n]) => (S.stories[n] ?? 0) > 0);
+  const measure = (frameWmm) => {
+    meas.style.cssText = `position:absolute;left:-10000px;top:0;visibility:hidden;font-size:${fs}mm;width:${Math.max(10, frameWmm - (2 * STORY_SIDE) / U)}mm`;
+    return picked.map(([n, who, html]) => {
+      const tint = COLORS[who][1];
+      // 서명 뺀 글과 서명을 따로 잰다. 글은 카드 정가운데, 서명은 아래 여백(vInSig) 위에 — 글 아래와 서명 사이는 한 줄의 0.5만큼은 띄운다
+      const toU = (px) => px / PX_PER_MM * U;
+      meas.innerHTML = storyBody(html, tint, 'text');
+      const r = meas.querySelector('.story-inner').getBoundingClientRect();
+      let sh = 0, sw = 0;
+      if (hasSig(html)) { meas.innerHTML = `<div class="story-signbox">${storyBody(html, tint, 'sig')}</div>`; const q = meas.querySelector('.story-sig').getBoundingClientRect(); sh = toU(q.height); sw = toU(q.width); }
+      const tch = toU(r.height), tw = toU(r.width);
+      const BW = Math.max(tw + 2 * STORY_SIDE, storyLabelW(n) + 420);
+      const BH = Math.max(tch + 2 * vIn, sh ? tch + 2 * (vInSig + sh + 0.5 * fs * U) : 0, H);
+      return { n, who, html, tint, vB: vIn, sh, tw, ch: tch, BW, BH, w: BW / U + 2 * S.pad, h: BH / U + 2 * S.pad, qty: S.stories[n] };
+    });
+  };
+  const maxFrame = Math.min(S.sw, 190) - 2 * S.pad;
+  let cards = measure(maxFrame);
+  // 정사각형(2026-11-15): 모든 카드가 들어가는 가장 작은 정사각형 틀(1 mm 단위)을 찾아 모두 그 크기로
+  // 한 쪽 세로 N장(2026-11-15): 정사각형 크기를 A4 높이에 N장이 들어가게 정하고, 글자는 모든 카드가 들어가는 가장 큰 크기(0.1 mm 단위)로
+  const rows = S.ssq ? Number(S.srows) || 0 : 0;
+  if (rows > 0 && cards.length) {
+    const side = Math.floor(((297 - 2 * S.margin - (rows - 1) * S.gap) / rows - 2 * S.pad) * 10) / 10, F = side * U;
+    for (let f = 8; f >= 1.5; f = Math.round((f - 0.1) * 10) / 10) {
+      setFs(f); cards = measure(side);
+      if (Math.max(...cards.map((c) => c.BH)) <= F && Math.max(...cards.map((c) => c.BW)) <= F) break;
+    }
+    for (const c of cards) Object.assign(c, { BW: F, BH: F, w: side + 2 * S.pad, h: side + 2 * S.pad, vB: vIn });
+  } else if (S.ssq && cards.length) {
+    let side = maxFrame;
+    for (let f = 30; f <= maxFrame; f += 1) {
+      const cs = measure(f);
+      if (Math.max(...cs.map((c) => c.BH)) <= f * U && Math.max(...cs.map((c) => c.BW)) <= f * U) { side = f; cards = cs; break; }
+    }
+    if (side === maxFrame) cards = measure(maxFrame);
+    const F = Math.max(side * U, ...cards.map((c) => c.BH));
+    for (const c of cards) Object.assign(c, { BW: F, BH: F, w: F / U + 2 * S.pad, h: F / U + 2 * S.pad, vB: vIn });
+  } else if (S.suni && cards.length) {
+    // 같은 크기: 가장 넓은·가장 높은 카드에 맞추고, 본문은 그 안에서 가로·세로 가운데
+    const BW = Math.max(...cards.map((c) => c.BW)), BH = Math.max(...cards.map((c) => c.BH));
+    // 위아래 같은 여백(vIn)으로도 들어가는 카드는 정확히 가운데, 꽉 차는 카드만 아래를 줄인 여백을 쓴다
+    for (const c of cards) Object.assign(c, { BW, BH, w: BW / U + 2 * S.pad, h: BH / U + 2 * S.pad, vB: vIn });
+  }
+  const items = cards.flatMap((c) => Array(c.qty).fill(c));
+  const maxY = 297 - S.margin, pages = [[]];
+  // 같은 크기 카드는 한 줄을 가로 가운데로
+  const cw = items[0]?.w ?? 0, cols = Math.max(1, Math.floor((210 - 2 * S.margin + S.gap + 0.01) / (cw + S.gap)));
+  const x0 = rows > 0 || S.ssq || S.suni ? Math.max(S.margin, (210 - cols * cw - (cols - 1) * S.gap) / 2) : S.margin;
+  const maxX = 210 - x0;
+  let x = x0, y = S.margin, rowH = 0;
+  for (const it of items) {
+    if (x > x0 && x + it.w > maxX + 0.01) { x = x0; y += rowH + S.gap; rowH = 0; }
+    if (y > S.margin && y + it.h > maxY + 0.01) { pages.push([]); x = x0; y = S.margin; rowH = 0; }
+    pages[pages.length - 1].push({ ...it, x, y });
+    x += it.w + S.gap; rowH = Math.max(rowH, it.h);
+  }
+  uid = 0;
+  $('sheets').innerHTML = pages.map((page) => `<div class="page light">${page.map((it) => `<div class="cell${S.guide ? ' guide' : ''}" style="left:${it.x}mm;top:${it.y}mm;width:${it.w}mm;height:${it.h}mm;background:#fff">
+      <div style="position:absolute;left:${S.pad}mm;top:${S.pad}mm;width:${it.BW / U}mm;height:${it.BH / U}mm">${storyFrame(it.tint, it.n, it.BW, it.BH)}
+        <div class="story-box" style="position:absolute;left:${STORY_SIDE / U}mm;right:${STORY_SIDE / U}mm;top:${vIn / U}mm;bottom:${it.vB / U}mm;font-size:${fs}mm">${storyBody(it.html, it.tint, 'text')}</div>${it.sh ? `
+        <div class="story-signbox" style="position:absolute;left:${STORY_SIDE / U}mm;right:${(STORY_SIDE + Math.max(0, (it.BW - 2 * STORY_SIDE - it.tw) / 2)) / U}mm;bottom:${vInSig / U}mm;font-size:${fs}mm">${storyBody(it.html, it.tint, 'sig')}</div>` : ''}</div></div>`).join('')}</div>`).join('');
+  $('summary').textContent = `스토리카드 ${items.length}장 · A4 ${pages.length}장` + (rows > 0 ? ` · ${(items[0]?.BW ?? 0) / U} mm 정사각형, 글자 ${fs} mm` : '');
+}
+
+// ── 사다리꼴 배지(보너스 FUEL): 오른쪽이 직각, 왼쪽이 빗변. 바깥 사다리꼴이 곧 자르는 선이다.
+// 일반 배지와 같은 틀(kranox — 깎은 모서리·옆 홈·꺾쇠·눈금·HINT)을 같은 실제 크기(50 mm 배지의 단위 = 1/18 mm)로 그린 뒤
+// 위 테두리 글자는 HINT 대신 BONUS. 왼쪽 부분만 빗변을 따라 옆으로 민다(오른쪽 부분은 그대로, 가운데 가로선만 늘고 준다). 글자 칸·선 굵기도 일반 배지와 같다(첫 칸만 빗변을 따라 기울인다).
+function trapBadge(code, tint, tb, tt, th, guide, padMm) {
+  const U = 18, VW = tb * U, VH = th * U, pad = padMm * U;      // 단위: 1/18 mm(일반 배지 viewBox와 같은 축척)
+  const slope = (tb - tt) / th, cosA = 1 / Math.hypot(1, slope);
+  const Lb = (y) => slope * (VH - y) + pad / cosA;               // 빗변에서 pad만큼 안쪽 경계(높이 y)
+  const Rb = VW - pad, top = pad, RH = VH - 2 * pad, Lbot = Lb(VH - pad), RW = Rb - Lbot;
+  const a = 200, b = RW - 200;                                    // 이 사이에서만 늘고 준다(가로선뿐)
+  const g = (u) => (u <= a ? 1 : u >= b ? 0 : (b - u) / (b - a));
+  const map = ([u, v]) => { const y = top + v; return [Lbot + u + (Lb(y) - Lbot) * g(u), y]; };
+  const P = (ps) => ps.map((p) => map(p)).map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const O = kranoxPts(RW, RH, 20, 5, 3, 18, 22, 72), I = kranoxPts(RW, RH, 32, 5, 0, 14, 18, 72);
+  const outer = [[0, VH], [VW, VH], [VW, 0], [VW * 0 + (tb - tt) * U, 0]].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  // BONUS(보너스 문제라 HINT 대신): 위 테두리 가운데(빗변~오른쪽 사이)를 끊고 쓴다 — 일반 배지와 같은 폭·글자
+  const [lxl] = map([0, LABEL_Y]), lx = (lxl + Rb) / 2, BONUS_W = 330, BONUS_PILL = [300, 58];   // 2026-11-15: 보너스가 더 눈에 띄게 — 채운 띠(반전) + 큰 글자   // 다섯 글자라 HINT(210)보다 넓게 끊는다
+  // 눈금: 일반 배지와 같은 자리(오른쪽 위·왼쪽 아래)
+  const tk = [[[RW - 166, 68], [RW - 66, 68]], [[RW - 116, 80], [RW - 66, 80]], [[66, RH - 80], [116, RH - 80]], [[66, RH - 68], [166, RH - 68]]]
+    .map(([p, q]) => { const [x1, y1] = map(p), [x2, y2] = map(q); return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; }).join(' ');
+  // 글자 칸: 일반 배지와 같은 크기(118 × 112, 간격 26), 빗변 쪽 틀과 오른쪽 사이 가운데
+  const letters = [...code.toUpperCase()].slice(0, 4), n = letters.length, cw = 118, ch = 112, gap = 26;
+  const cy = top + RH * 0.54, ctop = cy - ch / 2;
+  const [innerL] = map([46, ctop - top]);
+  const x0 = (innerL + Rb - 46) / 2 - (n * cw + (n - 1) * gap) / 2, y0 = ctop;
+  const m = `cut${uid++}`;
+  return `<svg class="hc" style="--t:${tint}" viewBox="0 0 ${VW} ${VH}" width="100%" height="100%">
+    <defs><clipPath id="${m}"><path clip-rule="evenodd" d="M-20 -20H${VW + 20}V${VH + 20}H-20Z M${lx - BONUS_W / 2} 0h${BONUS_W}v${top + 60}h-${BONUS_W}Z"/></clipPath></defs>
+    <polygon class="plate" points="${outer}"/>
+    <g clip-path="url(#${m})"><polygon class="edge" points="${P([...O.lt, ...O.rb])}"/><polygon class="inner" points="${P([...I.lt, ...I.rb])}"/></g>
+    <rect class="bonuspill" x="${lx - BONUS_PILL[0] / 2}" y="${top + LABEL_Y - BONUS_PILL[1] / 2}" width="${BONUS_PILL[0]}" height="${BONUS_PILL[1]}" rx="${BONUS_PILL[1] / 2}"/>
+    <text class="label bonuslabel" x="${lx}" y="${top + LABEL_Y + 1}">BONUS</text>
+    <polyline class="bracket" points="${P(O.d1)}"/><polyline class="bracket" points="${P(O.d2)}"/>
+    <path class="tick" d="${tk}"/>
+    ${letters.map((c, i) => {
+      const x = x0 + i * (cw + gap);
+      // 첫 칸은 왼쪽 변을 빗변과 평행하게 기울인 직각 사다리꼴(가운데 높이의 폭은 다른 칸과 같다)
+      const box = i === 0
+        ? `<polygon class="cellbox" style="stroke-linejoin:round" points="${x + slope * ch / 2},${y0} ${x + cw},${y0} ${x + cw},${y0 + ch} ${x - slope * ch / 2},${y0 + ch}"/>`
+        : `<rect class="cellbox" x="${x}" y="${y0}" width="${cw}" height="${ch}" rx="8"/>`;
+      return `${box}<text class="ch" x="${x + cw / 2}" y="${y0 + ch / 2}">${c}</text>`;
+    }).join('')}
+    ${guide ? `<polygon points="${outer}" fill="none" stroke="#c4c4c8" stroke-width="2.7"/>` : ''}
+  </svg>`;
+}
+
+// ── 화면
+const $ = (id) => document.getElementById(id);
+function buildRows() {
+  $('rows').innerHTML = CODES.map(([c, , what]) => `<tr>
+    <td class="code">${c}</td><td class="what">${what}</td>
+    <td><input type="number" min="0" max="99" data-qty="${c}" value="${S.rows[c].qty}"></td>
+    <td><span class="chip" data-chip="${c}"></span><select data-color="${c}">${Object.entries(COLORS).map(([k, [n]]) => `<option value="${k}"${S.rows[c].color === k ? ' selected' : ''}>${n}</option>`).join('')}</select></td>
+  </tr>`).join('');
+}
+function render() {
+  for (const k of ['w', 'gap', 'margin', 'pad', 'tb', 'tt', 'th']) S[k] = Math.max(0, Number($(k).value) || 0);
+  S.notes = [...document.querySelectorAll('[data-note]')].map((el) => {
+    const v = (k) => el.querySelector(`[data-k="${k}"]`).value;
+    return { text: v('text'), size: Math.max(1, Number(v('size')) || 6), qty: Math.max(0, Math.floor(Number(v('qty')) || 0)), color: v('color'), arrow: v('arrow'), tone: v('tone') };
+  });
+  S.circle = { text: $('circleText').value, d: Math.max(10, Number($('circleD').value) || 60), qty: Math.max(0, Math.floor(Number($('circleQty').value) || 0)), color: $('circleColor').value };
+  S.filmColor = $('filmColor').value;
+  document.querySelectorAll('[data-film]').forEach((el) => { S.films[el.dataset.film] = Math.max(0, Math.floor(Number(el.value) || 0)); });
+  S.mode = document.querySelector('input[name=mode]:checked')?.value || 'sticker';
+  for (const k of ['sw', 'sfs']) S[k] = Math.max(0.5, Number($(k).value) || DEFAULTS[k]);
+  S.suni = $('suni').checked; S.ssq = $('ssq').checked; S.srows = Number($('srows').value) || 0;
+  document.querySelectorAll('[data-story]').forEach((el) => { S.stories[el.dataset.story] = Math.max(0, Math.floor(Number(el.value) || 0)); });
+  $('storyCtl').style.display = S.mode === 'story' ? '' : 'none';
+  $('nameCtl').style.display = S.mode === 'name' ? '' : 'none';
+  // 이름표: 숫자 칸과 막대가 서로 따라가게(마지막으로 만진 쪽이 이긴다)
+  const ae = document.activeElement?.id;
+  if (ae === 'nfsR') $('nfs').value = $('nfsR').value; else $('nfsR').value = $('nfs').value;
+  if (ae === 'nkoR') $('nko').value = $('nkoR').value; else $('nkoR').value = $('nko').value;
+  const each = {};
+  document.querySelectorAll('[data-nfs]').forEach((el) => { const v = Number(el.value); if (el.value !== '' && v > 0) each[el.dataset.nfs] = v; });
+  S.nm = { v: 2, each, fs: Number($('nfs').value) || DEFAULTS.nm.fs, dy: Number($('ndy').value) || 0, ko: Number($('nko').value) || DEFAULTS.nm.ko, r: Number($('nr').value) || 0, b: Number($('nb').value) || 0 };
+  $('stickerCtl').style.display = S.mode === 'sticker' ? '' : 'none';
+  S.tone = $('tone').value; S.fill = $('fill').checked; S.guide = $('guide').checked; S.trap = $('trap').checked;
+  document.querySelectorAll('[data-qty]').forEach((el) => { S.rows[el.dataset.qty].qty = Math.max(0, Math.floor(Number(el.value) || 0)); });
+  document.querySelectorAll('[data-color]').forEach((el) => { S.rows[el.dataset.color].color = el.value; });
+  document.querySelectorAll('[data-chip]').forEach((el) => { el.style.background = COLORS[S.rows[el.dataset.chip].color][1]; });
+  save();
+
+  if (S.mode === 'story') { renderStory(); return; }
+  if (S.mode === 'name') { renderNames(); return; }
+  const bw = Math.min(S.w, 190), bh = bw * H / W;
+  const cw = bw + 2 * S.pad, chh = bh + 2 * S.pad;
+  $('hOut').textContent = `× ${bh.toFixed(1)} mm`;
+  const maxX = 210 - S.margin, maxY = 297 - S.margin;
+  // 문구 스티커: 글자 크기(mm)로 줄마다 폭을 재서 틀 크기를 정하고, 사방에 바탕 여유를 둔다
+  const ctx = (render.cv ??= document.createElement('canvas')).getContext('2d');
+  ctx.font = `100px Orbit`;
+  ctx.textBaseline = 'alphabetic';
+  const notes = S.notes.filter((n) => n.text.trim()).map((n) => {
+    const lines = n.text.split('\n');
+    const gms = lines.filter((l) => l.trim()).map((l) => ctx.measureText(l));
+    const gm = { asc: Math.max(...gms.map((m) => m.actualBoundingBoxAscent)) / 100, desc: Math.max(...gms.map((m) => m.actualBoundingBoxDescent)) / 100 };
+    const nb = noteSize(lines, n.size, (l) => ctx.measureText(l).width / 100, gm, n.arrow);
+    nb.w = Math.min(nb.w, 190 - 2 * S.pad);
+    return { n, lines, gm, nb, item: { note: true, w: nb.w + 2 * S.pad, h: nb.h + 2 * S.pad } };
+  });
+  // 별자리 이름: Kefa III로 잰 폭이 필름 속 폭과 같아지는 글자 크기(가운값) → 글자 상자 + 바탕 여유
+  ctx.font = `400 100px 'Kefa Film'`;
+  const ks = FILM_NAMES.map(([n, px]) => (px * FILM_MM_PER_PX) / (ctx.measureText(n.toUpperCase()).width / 100)).sort((a, b) => a - b);
+  const filmFs = (ks[3] + ks[4]) / 2;
+  const fm = FILM_NAMES.map(([n]) => ctx.measureText(n.toUpperCase()));
+  const fAsc = Math.max(...fm.map((m) => m.actualBoundingBoxAscent)) / 100, fDesc = Math.max(...fm.map((m) => m.actualBoundingBoxDescent)) / 100;
+  $('filmSizeOut').textContent = `글자 ${filmFs.toFixed(2)} mm · 대문자 높이 ${(fAsc * filmFs).toFixed(2)} mm`;
+  const filmItem = (n) => ({ film: n, tw: (ctx.measureText(n.toUpperCase()).width / 100) * filmFs, w: (ctx.measureText(n.toUpperCase()).width / 100) * filmFs + 2 * S.pad, h: (fAsc + fDesc) * filmFs + 2 * S.pad });
+  const items = CODES.flatMap(([c]) => Array(S.rows[c].qty).fill(c)).map((c) =>
+    S.trap && c === 'FUEL' ? { c, trap: true, w: Math.min(S.tb, 190), h: S.th } : { c, trap: false, w: cw + bw * (badgeW(c) / W - 1), h: chh, bw: bw * badgeW(c) / W })
+    .concat(notes.flatMap((nt) => Array(nt.n.qty).fill({ ...nt.item, nt })))
+    .concat(FILM_NAMES.flatMap(([n]) => Array(S.films[n] ?? 0).fill(filmItem(n))))
+    .concat(S.circle.text.trim() ? Array(S.circle.qty).fill({ circle: true, w: Math.min(S.circle.d, 190), h: Math.min(S.circle.d, 277) }) : []);
+  // 줄 단위로 왼쪽부터 채운다(크기가 다른 사다리꼴도 같이 놓인다)
+  const pages = [[]];
+  let x = S.margin, y = S.margin, rowH = 0;
+  for (const it of items) {
+    if (x > S.margin && x + it.w > maxX + 0.01) { x = S.margin; y += rowH + S.gap; rowH = 0; }
+    if (y > S.margin && y + it.h > maxY + 0.01) { pages.push([]); x = S.margin; y = S.margin; rowH = 0; }
+    pages[pages.length - 1].push({ ...it, x, y });
+    x += it.w + S.gap; rowH = Math.max(rowH, it.h);
+  }
+  uid = 0;
+  let html = '';
+  for (const page of pages) {
+    html += `<div class="page ${S.tone}">`;
+    for (const it of page) {
+      if (it.film) {
+        const ink = `color-mix(in oklab, ${COLORS[S.filmColor][1]} 72%, #000)`;
+        html += `<div class="cell${S.guide ? ' guide' : ''}" style="left:${it.x}mm;top:${it.y}mm;width:${it.w}mm;height:${it.h}mm;background:#fff"><svg viewBox="0 0 ${it.w} ${it.h}" width="100%" height="100%" style="display:block;overflow:visible"><text x="${S.pad}" y="${S.pad + fAsc * filmFs}" style="font:400 ${filmFs}px 'Kefa Film';fill:${ink}">${it.film.toUpperCase()}</text></svg></div>`;
+        continue;
+      }
+      if (it.circle) {
+        html += `<div class="cell" style="left:${it.x}mm;top:${it.y}mm;width:${it.w}mm;height:${it.w}mm">${circleBadge(S.circle.text, COLORS[S.circle.color][1], it.w, S.guide)}</div>`;
+        continue;
+      }
+      if (it.note) {
+        const { n, lines, gm, nb } = it.nt, tint = COLORS[n.color][1], dark = n.tone === 'dark' || S.tone === 'dark';
+        const bg = S.fill || n.tone === 'dark' ? `background:${dark ? `color-mix(in oklab, ${tint} 7%, #0d0d10)` : '#fff'};` : '';
+        html += `<div class="cell${S.guide ? ' guide' : ''}${n.tone === 'dark' ? ' dark-plate' : ''}" style="left:${it.x}mm;top:${it.y}mm;width:${it.w}mm;height:${it.h}mm;${bg}"><div style="position:absolute;left:${S.pad}mm;top:${S.pad}mm;width:${nb.w}mm;height:${nb.h}mm">${noteBadge(lines, tint, n.size, nb.w, nb.h, gm, nb.tw, n.arrow)}</div></div>`;
+        continue;
+      }
+      const tint = COLORS[S.rows[it.c].color][1];
+      if (it.trap) {
+        html += `<div class="cell" style="left:${it.x}mm;top:${it.y}mm;width:${it.w}mm;height:${it.h}mm">${trapBadge(it.c, tint, it.w, Math.min(S.tt, it.w), it.h, S.guide, S.pad)}</div>`;
+        continue;
+      }
+      const bg = S.fill ? `background:${S.tone === 'dark' ? `color-mix(in oklab, ${tint} 7%, #0d0d10)` : '#fff'};` : '';
+      html += `<div class="cell${S.guide ? ' guide' : ''}" style="left:${it.x}mm;top:${it.y}mm;width:${it.w}mm;height:${it.h}mm;${bg}"><div style="position:absolute;left:${S.pad}mm;top:${S.pad}mm;width:${it.bw}mm;height:${bh}mm">${badge(it.c, tint).replace('<svg ', '<svg width="100%" height="100%" ')}</div></div>`;
+    }
+    html += '</div>';
+  }
+  $('sheets').innerHTML = html;
+  $('summary').textContent = `스티커 ${items.length}장 · A4 ${pages.length}장`;
+}
+function buildStories() {
+  $('storyRows').innerHTML = STORIES.map(([n, who, html]) => `<tr><td class="code">${n}</td><td><span class="chip" style="background:${COLORS[who][1]}"></span>${COLORS[who][0]}</td><td class="what">${html.replace(/<[^>]+>/g, ' ').slice(0, 16)}…</td><td><input type="number" min="0" max="99" data-story="${n}" value="${S.stories[n] ?? 0}"></td></tr>`).join('');
+}
+function buildFilms() {
+  $('filmColor').innerHTML = Object.entries(COLORS).map(([k, [n]]) => `<option value="${k}"${S.filmColor === k ? ' selected' : ''}>${n}</option>`).join('');
+  $('filmRows').innerHTML = FILM_NAMES.map(([n]) => `<tr><td class="code">${n.toUpperCase()}</td><td><input type="number" min="0" max="99" data-film="${n}" value="${S.films[n] ?? 0}"></td></tr>`).join('');
+}
+function buildNotes() {
+  const opt = (sel) => Object.entries(COLORS).map(([k, [n]]) => `<option value="${k}"${sel === k ? ' selected' : ''}>${n}</option>`).join('');
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  $('notes').innerHTML = S.notes.map((n, i) => `<div data-note="${i}" style="border-top:1px solid #eee;padding:6px 0">
+    <textarea data-k="text" rows="2" style="width:100%;font:14px 'Orbit',sans-serif;padding:4px">${esc(n.text)}</textarea>
+    <label class="row"><span>글자 크기</span><input data-k="size" type="number" min="2" max="40" step="0.5" value="${n.size}"> mm</label>
+    <label class="row"><span>장수</span><input data-k="qty" type="number" min="0" max="99" value="${n.qty}"></label>
+    <label class="row"><span>색</span><select data-k="color">${opt(n.color)}</select></label>
+    <label class="row"><span>화살표</span><select data-k="arrow"><option value="right"${n.arrow === 'right' ? ' selected' : ''}>오른쪽 →</option><option value="none"${n.arrow !== 'right' ? ' selected' : ''}>없음</option></select>
+      <button data-del="${i}" style="margin-left:auto">빼기</button></label>
+    <label class="row"><span>판</span><select data-k="tone"><option value="page"${n.tone !== 'dark' ? ' selected' : ''}>용지 설정대로</option><option value="dark"${n.tone === 'dark' ? ' selected' : ''}>어두운 판</option></select></label>
+  </div>`).join('');
+  $('notes').querySelectorAll('[data-del]').forEach((b) => { b.onclick = () => { S.notes.splice(Number(b.dataset.del), 1); buildNotes(); render(); }; });
+}
+function fill() {
+  buildNotes();
+  buildFilms();
+  buildStories();
+  document.querySelectorAll('input[name=mode]').forEach((r) => { r.checked = r.value === S.mode; });
+  $('sw').value = S.sw; $('sfs').value = S.sfs; $('suni').checked = S.suni; $('ssq').checked = S.ssq;
+  $('nfsEach').innerHTML = NAMES.map(([w, en]) => `<label style="display:inline-flex;gap:3px;align-items:center"><span class="chip" style="background:${COLORS[w][1]}"></span>${en}<input data-nfs="${w}" type="number" min="5" max="60" step="0.5" style="width:52px" value="${S.nm.each?.[w] ?? ''}" placeholder="${S.nm.fs}"></label>`).join('');
+  $('nfs').value = S.nm.fs; $('ndy').value = S.nm.dy; $('nko').value = S.nm.ko; $('nr').value = S.nm.r; $('nb').value = S.nm.b; $('srows').value = S.srows;
+  $('circleText').value = S.circle.text; $('circleD').value = S.circle.d; $('circleQty').value = S.circle.qty;
+  $('circleColor').innerHTML = Object.entries(COLORS).map(([k, [n]]) => `<option value="${k}"${S.circle.color === k ? ' selected' : ''}>${n}</option>`).join('');
+  $('w').value = S.w; $('tb').value = S.tb; $('tt').value = S.tt; $('th').value = S.th; $('trap').checked = S.trap; $('gap').value = S.gap; $('margin').value = S.margin; $('pad').value = S.pad;
+  $('tone').value = S.tone; $('fill').checked = S.fill; $('guide').checked = S.guide;
+  buildRows();
+}
+document.addEventListener('input', render);
+$('storySet').onclick = () => { const n = Math.max(0, Math.floor(Number($('storyAll').value) || 0)); for (const [k] of STORIES) S.stories[k] = n; buildStories(); render(); };
+$('filmSet').onclick = () => { const n = Math.max(0, Math.floor(Number($('filmAll').value) || 0)); for (const [f] of FILM_NAMES) S.films[f] = n; buildFilms(); render(); };
+$('addNote').onclick = () => { S.notes.push({ text: '', color: 'white', qty: 1, size: 6, arrow: 'none', tone: 'page' }); buildNotes(); render(); };
+$('setAll').onclick = () => { const n = Math.max(0, Math.floor(Number($('allQty').value) || 0)); for (const [c] of CODES) S.rows[c].qty = n; buildRows(); render(); };
+$('byRoom').onclick = () => { for (const [c, r] of CODES) S.rows[c].color = r; buildRows(); render(); };
+$('reset').onclick = () => { S = structuredClone(DEFAULTS); fill(); render(); };
+$('nSave').onclick = async () => {
+  const r = await fetch('/layout.json', { method: 'POST', body: JSON.stringify({ nm: S.nm }) });
+  $('nSaved').textContent = r.ok ? '저장됨' : '저장 실패';
+  if (r.ok) DEFAULTS.nm = structuredClone(S.nm);
+};
+$('nReset').onclick = () => { const D = DEFAULTS.nm; document.querySelectorAll('[data-nfs]').forEach((el) => { el.value = ''; }); $('nfs').value = D.fs; $('ndy').value = D.dy; $('nko').value = D.ko; $('nr').value = D.r; $('nb').value = D.b; render(); };
+fill();
+Promise.allSettled([document.fonts.load("400 20px 'Kefa Film'", 'OBSID'), document.fonts.load('700 20px Orbitron'), document.fonts.load('20px Orbit', 'Press')]).finally(render);
+</script>
+</body>
+</html>

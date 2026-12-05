@@ -1,0 +1,10 @@
+﻿session,at_kst,elapsed_s,checkpoint,action,name,note
+f0cd1bf3,2026-11-16 12:45:25,0,prologue-start,game-start,방탈출 시작 (시간 흐르기 시작),
+f0cd1bf3,2026-11-16 13:13:00,1655,p1-lily-approved,admin-trigger,bgm:lily,
+f0cd1bf3,2026-11-16 13:19:48,2063,tr-interrupt,pause,Session paused,
+f0cd1bf3,2026-11-16 13:23:07,2262,tr-interrupt,skip,건너뛰기 — 전환부 레버 안내,
+f0cd1bf3,2026-11-16 13:23:57,2312,tr-interrupt,resume,Session resumed,
+64476955,2026-11-16 14:26:40,0,prologue-start,game-start,방탈출 시작 (시간 흐르기 시작),
+2315f4f0,2026-11-16 18:33:27,0,prologue-start,game-start,방탈출 시작 (시간 흐르기 시작),
+2315f4f0,2026-11-16 19:12:06,2319,p1e-noah,chat-reply,op:reply,
+2315f4f0,2026-11-16 19:14:41,2475,p1-eva-approved,chat-reply,op:reply,

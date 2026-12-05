@@ -1,0 +1,7 @@
+{
+  "dlg.noah2-enter": { "2": [{ "line": 3, "ms": 1310 }], "4": [{ "line": 5, "ms": 4070 }] },
+  "dlg.noah2-after": { "11": [{ "line": 12, "ms": 5520 }], "13": [{ "line": 14, "ms": 5190 }, { "line": 15, "ms": 6970 }] },
+  "dlg.ending-planet-2": { "11": [{ "line": 12, "ms": 4100 }] },
+  "dlg.love-scene": { "22": [{ "line": 23, "ms": 2830 }], "26": [{ "line": 27, "ms": 6030 }] },
+  "dlg.ending-escape-1": { "12": [{ "line": 13, "ms": 1020 }] }
+}

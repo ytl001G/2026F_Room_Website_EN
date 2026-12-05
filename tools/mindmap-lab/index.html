@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마인드맵 편집기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gaegu&family=Gamja+Flower&family=Hi+Melody&display=swap">
+<style>
+  :root {
+    --bg: #f3f4f6; --panel: #ffffff; --line: #dfe2e7; --text: #1f2328; --muted: #6b7280;
+    --accent: #2563eb; --accent-soft: #e7eefe; --board: #c9ccd3; --danger: #c62828;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 13px/1.45 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--text); background: var(--bg); display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 14px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 700; }
+  #save { color: var(--muted); font-size: 12px; }
+  #toolopts { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  #toolopts label { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+  main { display: grid; grid-template-columns: 52px 1fr 320px; min-height: 0; }
+  nav { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; padding: 8px 6px; }
+  nav button { width: 40px; height: 40px; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; font-size: 17px; position: relative; color: var(--text); }
+  nav button:hover { background: var(--bg); }
+  nav button.on { background: var(--accent-soft); border-color: var(--accent); }
+  nav button small { position: absolute; right: 3px; bottom: 1px; font-size: 9px; color: var(--muted); }
+  nav hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+  #stage { position: relative; min-width: 0; min-height: 0; background: var(--board); overflow: hidden; }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  aside { background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; }
+  section { padding: 10px 12px 12px; border-bottom: 1px solid var(--line); }
+  section h2 { font-size: 12px; margin: 0 0 8px; color: var(--muted); font-weight: 700; letter-spacing: .02em; }
+  .row { display: flex; align-items: center; gap: 6px; margin: 5px 0; flex-wrap: wrap; }
+  .row > span:first-child { min-width: 64px; color: var(--muted); }
+  input[type=number] { width: 70px; }
+  input[type=range] { flex: 1; min-width: 80px; }
+  textarea { width: 100%; min-height: 56px; font: inherit; resize: vertical; }
+  button.btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 9px; cursor: pointer; font: inherit; }
+  button.btn:hover { border-color: var(--accent); }
+  button.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.btn.danger { color: var(--danger); }
+  .sheet { margin-bottom: 10px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .films { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .film { position: relative; border: 2px solid transparent; border-radius: 6px; overflow: hidden; cursor: pointer; background: #0b1424; }
+  .film img { display: block; width: 100%; opacity: .45; }
+  .film.on img { opacity: 1; }
+  .film.sel { border-color: var(--accent); }
+  .film .eye { position: absolute; right: 3px; top: 3px; border: 0; border-radius: 4px; background: rgba(255,255,255,.85); font-size: 11px; padding: 1px 5px; cursor: pointer; }
+  .film .nm { position: absolute; left: 5px; bottom: 3px; color: #fff; font-size: 10px; text-shadow: 0 0 3px #000; }
+  #oplist { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
+  #oplist li { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 4px; cursor: pointer; }
+  #oplist li:hover { background: var(--bg); }
+  #oplist li.sel { background: var(--accent-soft); }
+  #oplist li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #oplist li button { border: 0; background: none; color: var(--muted); cursor: pointer; }
+  .muted { color: var(--muted); }
+  .help { color: var(--muted); font-size: 12px; margin: 0; padding-left: 16px; }
+  .help li { margin: 2px 0; }
+  kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 3px; background: #fafafa; }
+  footer { display: flex; gap: 16px; padding: 4px 12px; background: var(--panel); border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  #drop { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(37,99,235,.15); border: 3px dashed var(--accent); font-size: 18px; color: var(--accent); pointer-events: none; }
+  #drop.show { display: flex; }
+</style>
+</head>
+<body>
+<header>
+  <h1>마인드맵 편집기</h1>
+  <span class="muted">A3 마인드맵 · A4 별자리 필름 실제 크기</span>
+  <span id="save">불러오는 중…</span>
+  <div id="toolopts"></div>
+</header>
+<main>
+  <nav id="tools"></nav>
+  <div id="stage">
+    <canvas id="view"></canvas>
+    <div id="drop">새 마인드맵 그림을 놓으세요</div>
+  </div>
+  <aside>
+    <section id="selpanel"><h2>선택한 것</h2><p class="muted" style="margin:0">아무것도 선택하지 않았습니다.</p></section>
+    <section>
+      <h2>별자리 필름 (A4로 뽑은 것)</h2>
+      <div class="row"><span>한 장 실측</span><input type="number" id="filmw" min="50" max="300" step="0.5"> × <input type="number" id="filmh" min="30" max="300" step="0.5"> mm</div>
+      <div id="tray"></div>
+      <div class="row"><span>보기</span>
+        <label><input type="radio" name="fmode" value="film"> 필름처럼(곱하기)</label>
+        <label><input type="radio" name="fmode" value="plain"> 반투명</label>
+        <label><input type="radio" name="fmode" value="names"> 이름만</label>
+      </div>
+      <div class="row"><span>이름 글자</span><input id="nfont" list="nfonts" style="width:118px" title="글꼴 이름(설치된 글꼴·웹 글꼴)"><input type="number" id="ncap" min="1" max="30" step="0.1" title="대문자 높이"> mm <input type="color" id="ncolor"></div>
+      <datalist id="nfonts"><option>Kefa</option><option>Kefa III</option><option>sans-serif</option><option>serif</option></datalist>
+      <p class="muted" style="margin:0">‘이름만’: 별·바탕은 빼고 필름 이름표 자리(왼쪽 위)에 이름만 씁니다. 높이는 대문자 기준(원래 이름표 ≈ 3.6 mm).</p>
+      <div class="row"><span>진하기</span><input type="range" id="fopacity" min="0.1" max="1" step="0.05"><span id="fopv"></span></div>
+      <div class="row"><button class="btn" id="hideall">모두 숨기기 <kbd>H</kbd></button><button class="btn" id="showall">모두 보이기</button></div>
+    </section>
+    <section>
+      <h2>마인드맵 · 종이 (A3 가로 420 × 297 mm)</h2>
+      <div class="row"><span>인쇄 가로</span><input type="number" id="printw" min="50" max="420" step="0.5"> mm <span class="muted" id="dpi"></span></div>
+      <p class="muted" style="margin:0">그림 전체(흰 여백 포함)를 뽑았을 때 잰 가로 길이. 지금 실측 40.8 × 28.8 cm.</p>
+      <div class="row"><label><input type="checkbox" id="orig"> 고치기 전 원본 보기</label></div>
+      <div class="row"><button class="btn" id="replace">그림 바꾸기…</button><input type="file" id="file" accept="image/*" hidden><span class="muted" id="srcsize"></span></div>
+    </section>
+    <section>
+      <h2>편집 목록</h2>
+      <ul id="oplist"></ul>
+      <div class="row"><button class="btn" id="undo">되돌리기</button><button class="btn" id="redo">다시</button></div>
+    </section>
+    <section>
+      <h2>내보내기 (out/에도 저장)</h2>
+      <div class="row"><button class="btn primary" id="exA3">A3 인쇄용 PNG (300dpi)</button></div>
+      <div class="row"><button class="btn" id="exPrint">A3로 바로 인쇄</button><button class="btn" id="exEdited">수정본 PNG (원본 해상도)</button></div>
+      <div class="row"><button class="btn" id="exOverlay">필름 겹친 미리보기 PNG</button></div>
+      <div class="row"><button class="btn primary" id="exNames">마인드맵 + 별자리 이름 A3 PNG (300dpi)</button></div>
+      <div class="row"><label><input type="checkbox" id="ruler"> A3에 100 mm 눈금자 넣기 (배율 확인용)</label></div>
+      <p class="muted" style="margin:6px 0 0">인쇄할 때는 마인드맵·필름 모두 <b>실제 크기(100%)</b>로. ‘용지에 맞춤’이면 크기가 줄어 별이 어긋납니다.</p>
+    </section>
+    <section>
+      <h2>조작</h2>
+      <ul class="help">
+        <li>빈 곳 끌기·<kbd>Space</kbd>+끌기: 화면 이동 · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+휠·핀치: 확대 · <kbd>F</kbd> 화면 맞춤</li>
+        <li>필름·조각·글자: 끌어서 이동, 위 동그라미를 끌어 회전(<kbd>Shift</kbd> 15° 단위)</li>
+        <li><kbd>[</kbd> <kbd>]</kbd> 1° 회전(<kbd>Shift</kbd> 10°) · <kbd>Alt</kbd>+휠 회전 · 화살표 0.5 mm 이동(<kbd>Shift</kbd> 5 mm)</li>
+        <li><kbd>M</kbd> 사각 오리기 · <kbd>L</kbd> 올가미로 오리기 → 조각이 생기면 바로 끌어 옮김</li>
+        <li><kbd>Del</kbd> 지우기(필름은 숨김) · <kbd>⌘Z</kbd> 되돌리기 · <kbd>⇧⌘Z</kbd> 다시 · <kbd>Esc</kbd> 선택 해제</li>
+        <li>새 마인드맵 그림은 화면에 끌어다 놓아도 바뀝니다.</li>
+      </ul>
+    </section>
+  </aside>
+</main>
+<footer><span id="pos">—</span><span id="zoomv"></span><span id="hint"></span></footer>
+
+<script>
+'use strict';
+// ── 치수 (mm) ─────────────────────────────────────────────
+const PT = 25.4 / 72;
+const PAGE = { w: 420, h: 297 };                 // A3 가로
+const SHEET0 = { w: 841.92 * PT, h: 595.2 * PT }; // 필름 PDF 한 장(A4 가로), PDF 그대로의 치수
+const FILM0 = { w: 414.4 * PT, h: 261.07 * PT };  // 그 위에 놓인 별자리 그림 한 장(PDF상 146.2 × 92.1 mm)
+// 실제로 뽑힌 크기는 사용자가 자로 잰 값(S.filmSize)을 따른다. 그림은 비율을 지켜 그 칸을 덮고(가로 기준) 넘치는 위아래는 잘린다.
+const FILM = { w: 143, h: 87 };
+const filmK = () => Math.max(FILM.w / FILM0.w, FILM.h / FILM0.h);
+const SHEET = { get w() { return SHEET0.w * filmK(); }, get h() { return SHEET0.h * filmK(); } };
+// 필름 PDF 1~2쪽에서 그림의 중심(pt). ox, oy는 A4 중심 기준 mm.
+const FILMS = [
+  ['obsid', 'OBSID', 1, 207.2, 130.535], ['voluta', 'VOLUTA', 1, 634.68, 130.535],
+  ['lucia', 'LUCIA', 1, 207.2, 464.715], ['thalass', 'THALASS', 1, 634.68, 464.715],
+  ['nivis', 'NIVIS', 2, 207.2, 130.535], ['celest', 'CELEST', 2, 634.68, 130.535],
+  ['igna', 'IGNA', 2, 207.2, 464.715], ['aetra', 'AETRA', 2, 634.68, 464.715],
+].map(([key, name, sheet, cx, cy]) => ({ key, name, sheet, ox: (cx - 420.96) * PT, oy: (cy - 297.6) * PT }));
+const FILM_BY = Object.fromEntries(FILMS.map((f) => [f.key, f]));
+// 필름 그림(800 × 504 px) 속 이름표: 왼쪽 끝 x, 대문자 윗선 y, 기준선 y
+const LABEL = { x: 32.5, top: 40, base: 60, iw: 800, ih: 504 };
+const FONTS = ['Nanum Pen Script', 'Gaegu', 'Gamja Flower', 'Hi Melody', 'sans-serif'];
+const DEG = Math.PI / 180;
+
+// ── 상태 ─────────────────────────────────────────────────
+function defaults() {
+  return {
+    version: 1,
+    page: { printW: 408, ruler: false },  // 마인드맵 그림 가로가 종이에 찍히는 길이(mm, 실측 40.8 cm)
+    filmSize: { w: 143, h: 87 },         // 별자리 한 장 실측(14.3 × 8.7 cm)
+    look: { mode: 'film', opacity: 0.9 },
+    names: { font: 'Kefa', capMm: 3.6, color: '#d32f2f' }, // '이름만' 보기·내보내기
+    ops: [],
+    films: Object.fromEntries(FILMS.map((f) => [f.key, { on: false, x: PAGE.w / 2, y: PAGE.h / 2, rot: 0, flip: false, locked: false }])),
+    sheets: { 1: { joined: false, x: PAGE.w / 2, y: PAGE.h / 2, rot: 0, flip: false }, 2: { joined: false, x: PAGE.w / 2, y: PAGE.h / 2, rot: 0, flip: false } },
+    order: FILMS.map((f) => f.key),
+    tool: { penMm: 0.8, eraseMm: 4, color: '#111111', font: 'Nanum Pen Script', textMm: 9 },
+  };
+}
+let S = defaults();
+let nextId = 1;
+let sel = null;           // {kind:'film', key} | {kind:'op', id}
+let tool = 'select';
+let showOriginal = false;
+let filmsHidden = false;
+const img = new Image();
+let W = 1, H = 1;
+
+// ── 좌표 ─────────────────────────────────────────────────
+function geom() {
+  const s = S.page.printW / W; // mm per 원본 px — 그림 전체(흰 여백 포함)가 printW mm로 찍힌다
+  return { s, ox: (PAGE.w - W * s) / 2, oy: (PAGE.h - H * s) / 2 };
+}
+const view = { zoom: 2, panX: 0, panY: 0 };
+const toMM = (sx, sy) => [(sx - view.panX) / view.zoom, (sy - view.panY) / view.zoom];
+const toScreen = (x, y) => [x * view.zoom + view.panX, y * view.zoom + view.panY];
+function docToMM(px, py) { const g = geom(); return [g.ox + px * g.s, g.oy + py * g.s]; }
+function mmToDoc(x, y) { const g = geom(); return [(x - g.ox) / g.s, (y - g.oy) / g.s]; }
+const rot2 = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+
+// 필름 자세(종이 위 mm). 시트째로 묶였으면 시트 자세에서 계산한다.
+function filmPose(f) {
+  const sh = S.sheets[f.sheet];
+  if (!sh.joined) { const st = S.films[f.key]; return { x: st.x, y: st.y, rot: st.rot, flip: st.flip }; }
+  const k = filmK();
+  const [dx, dy] = rot2((sh.flip ? -f.ox : f.ox) * k, f.oy * k, sh.rot * DEG);
+  return { x: sh.x + dx, y: sh.y + dy, rot: sh.rot, flip: sh.flip };
+}
+const filmVisible = (f) => !filmsHidden && (S.sheets[f.sheet].joined || S.films[f.key].on);
+
+// ── 조각·글자 ────────────────────────────────────────────
+const mctx = document.createElement('canvas').getContext('2d');
+const fontOf = (op) => `${op.size}px "${op.font}", sans-serif`;
+function textBox(op) {
+  mctx.font = fontOf(op);
+  const lines = String(op.text || ' ').split('\n');
+  return { w: Math.max(...lines.map((l) => mctx.measureText(l || ' ').width)), h: lines.length * op.size * 1.2, lines };
+}
+function bbox(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return { x0, y0, x1, y1 };
+}
+function pieceApply(g, op) {
+  g.translate(op.cx + op.dx, op.cy + op.dy);
+  g.rotate(op.rot * DEG);
+  g.scale(op.scale, op.scale);
+  g.translate(-op.cx, -op.cy);
+}
+function pathPoly(g, pts) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); }
+function drawStroke(g, op, color) {
+  g.save();
+  g.strokeStyle = color; g.fillStyle = color; g.lineWidth = op.width; g.lineCap = 'round'; g.lineJoin = 'round';
+  if (op.pts.length === 1) { g.beginPath(); g.arc(op.pts[0][0], op.pts[0][1], op.width / 2, 0, 7); g.fill(); }
+  else { g.beginPath(); op.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
+  g.restore();
+}
+function drawText(g, op) {
+  const { lines } = textBox(op);
+  g.save();
+  g.translate(op.x, op.y); g.rotate(op.rot * DEG);
+  g.font = fontOf(op); g.fillStyle = op.color; g.textAlign = 'center'; g.textBaseline = 'middle';
+  lines.forEach((l, i) => g.fillText(l, 0, (i - (lines.length - 1) / 2) * op.size * 1.2));
+  g.restore();
+}
+
+// 원본 그림 위에 편집을 순서대로 쌓는다. k = 원본 px당 출력 px.
+const scratch = document.createElement('canvas');
+function renderDoc(k, original = false) {
+  const c = document.createElement('canvas');
+  c.width = Math.round(W * k); c.height = Math.round(H * k);
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.imageSmoothingQuality = 'high';
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.drawImage(img, 0, 0, W, H);
+  if (original) return c;
+  for (const op of S.ops) {
+    if (op.type === 'piece') {
+      scratch.width = c.width; scratch.height = c.height;
+      scratch.getContext('2d').drawImage(c, 0, 0);
+      if (op.cut) { g.save(); pathPoly(g, op.poly); g.fillStyle = '#fff'; g.fill(); g.restore(); }
+      g.save(); pieceApply(g, op); pathPoly(g, op.poly); g.clip();
+      g.globalCompositeOperation = op.multiply ? 'multiply' : 'source-over';
+      g.drawImage(scratch, 0, 0, W, H);
+      g.restore();
+    } else if (op.type === 'stroke') {
+      drawStroke(g, op, op.erase ? '#fff' : op.color);
+    } else if (op.type === 'text') {
+      drawText(g, op);
+    }
+  }
+  return c;
+}
+
+// ── 선택 틀(종이 mm): 중심·크기·회전 ─────────────────────
+function frameOf(s) {
+  if (!s) return null;
+  if (s.kind === 'film') {
+    const f = FILM_BY[s.key]; const sh = S.sheets[f.sheet];
+    if (sh.joined) return { x: sh.x, y: sh.y, w: SHEET.w, h: SHEET.h, rot: sh.rot };
+    const p = filmPose(f); return { x: p.x, y: p.y, w: FILM.w, h: FILM.h, rot: p.rot };
+  }
+  const op = opById(s.id); if (!op) return null;
+  const g = geom();
+  if (op.type === 'piece') {
+    const b = bbox(op.poly); const [x, y] = docToMM(op.cx + op.dx, op.cy + op.dy);
+    return { x, y, w: (b.x1 - b.x0) * op.scale * g.s, h: (b.y1 - b.y0) * op.scale * g.s, rot: op.rot };
+  }
+  if (op.type === 'text') {
+    const b = textBox(op); const [x, y] = docToMM(op.x, op.y);
+    return { x, y, w: b.w * g.s + 2, h: b.h * g.s, rot: op.rot };
+  }
+  if (op.type === 'stroke') {
+    const b = bbox(op.pts); const pad = op.width / 2;
+    const [x0, y0] = docToMM(b.x0 - pad, b.y0 - pad); const [x1, y1] = docToMM(b.x1 + pad, b.y1 + pad);
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, rot: 0, fixed: true };
+  }
+  return null;
+}
+function inFrame(fr, x, y) {
+  const [lx, ly] = rot2(x - fr.x, y - fr.y, -fr.rot * DEG);
+  return Math.abs(lx) <= fr.w / 2 && Math.abs(ly) <= fr.h / 2;
+}
+function handlePos(fr) { // 화면 px: 틀 위쪽 가운데에서 26px 바깥
+  const [ux, uy] = rot2(0, -1, fr.rot * DEG);
+  const [tx, ty] = toScreen(fr.x + ux * fr.h / 2, fr.y + uy * fr.h / 2);
+  return [tx + ux * 26, ty + uy * 26];
+}
+function pointInPoly(pts, x, y) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function hitOp(xmm, ymm) {
+  const [px, py] = mmToDoc(xmm, ymm);
+  for (let i = S.ops.length - 1; i >= 0; i--) {
+    const op = S.ops[i];
+    if (op.type === 'piece') {
+      let [qx, qy] = rot2(px - op.cx - op.dx, py - op.cy - op.dy, -op.rot * DEG);
+      if (pointInPoly(op.poly, qx / op.scale + op.cx, qy / op.scale + op.cy)) return op;
+    } else if (op.type === 'text') {
+      if (inFrame(frameOf({ kind: 'op', id: op.id }), xmm, ymm)) return op;
+    }
+  }
+  return null;
+}
+function hitFilm(xmm, ymm) {
+  if (filmsHidden) return null;
+  for (let i = S.order.length - 1; i >= 0; i--) {
+    const f = FILM_BY[S.order[i]];
+    if (!filmVisible(f) || S.films[f.key].locked) continue;
+    const p = filmPose(f);
+    if (inFrame({ x: p.x, y: p.y, w: FILM.w, h: FILM.h, rot: p.rot }, xmm, ymm)) return f;
+  }
+  return null;
+}
+const opById = (id) => S.ops.find((o) => o.id === id);
+
+// ── 그리기 ───────────────────────────────────────────────
+const cv = document.getElementById('view');
+const ctx = cv.getContext('2d');
+const filmImgs = Object.fromEntries(FILMS.map((f) => { const im = new Image(); im.src = `assets/films/${f.key}.jpg`; im.onload = requestDraw; return [f.key, im]; }));
+let docCanvas = null, docDirty = true, drawQueued = false;
+let temp = null; // 그리는 중인 선/선택 영역
+let mouse = null;
+
+function requestDraw() { if (!drawQueued) { drawQueued = true; requestAnimationFrame(draw); } }
+function markDoc() { docDirty = true; requestDraw(); }
+
+// 종이·마인드맵·필름을 mm 좌표계(g의 현재 변환)로 그린다. 화면과 '필름 겹친 미리보기' 내보내기가 같이 쓴다.
+function drawScene(g, withFilms) {
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 12;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, PAGE.w, PAGE.h);
+  g.restore();
+  const gm = geom();
+  g.imageSmoothingQuality = 'high';
+  if (docCanvas) g.drawImage(docCanvas, gm.ox, gm.oy, W * gm.s, H * gm.s);
+  if (!withFilms) return;
+  if (S.look.mode === 'names') { drawNames(g); return; }
+  for (const key of S.order) {
+    const f = FILM_BY[key]; if (!filmVisible(f)) continue;
+    const p = filmPose(f);
+    g.save();
+    g.globalCompositeOperation = S.look.mode === 'film' ? 'multiply' : 'source-over';
+    g.globalAlpha = S.look.mode === 'film' ? S.look.opacity : S.look.opacity * 0.6;
+    g.translate(p.x, p.y); g.rotate(p.rot * DEG); if (p.flip) g.scale(-1, 1);
+    g.beginPath(); g.rect(-FILM.w / 2, -FILM.h / 2, FILM.w, FILM.h); g.clip();
+    const k = filmK(); g.drawImage(filmImgs[key], -FILM0.w * k / 2, -FILM0.h * k / 2, FILM0.w * k, FILM0.h * k);
+    g.restore();
+  }
+}
+
+// 필름 대신 이름만: 필름 자세 그대로, 이름표 자리에 대문자 높이 capMm으로 쓴다. 뒤집힌 필름도 글자는 바로 읽히게(오른쪽 맞춤).
+const fontCss = (f) => (/^(serif|sans-serif|monospace|system-ui|cursive)$/.test(f) ? f : `"${f}", sans-serif`);
+function drawNames(g) {
+  const n = S.names, k = filmK(), iw = FILM0.w * k, ih = FILM0.h * k;
+  const lx = (LABEL.x / LABEL.iw - 0.5) * iw, by = (LABEL.base / LABEL.ih - 0.5) * ih;
+  g.save(); g.font = `100px ${fontCss(n.font)}`; const asc = g.measureText('H').actualBoundingBoxAscent || 72; g.restore();
+  const px = n.capMm * 100 / asc;
+  for (const key of S.order) {
+    const f = FILM_BY[key]; if (!filmVisible(f)) continue;
+    const p = filmPose(f);
+    g.save();
+    g.translate(p.x, p.y); g.rotate(p.rot * DEG);
+    g.font = `${px}px ${fontCss(n.font)}`; g.fillStyle = n.color; g.textBaseline = 'alphabetic';
+    g.textAlign = p.flip ? 'right' : 'left';
+    g.fillText(f.name, p.flip ? -lx : lx, by);
+    g.restore();
+  }
+}
+
+function draw() {
+  drawQueued = false;
+  if (docDirty && W > 1) { docCanvas = renderDoc(1, showOriginal); docDirty = false; }
+  const dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const z = dpr * view.zoom;
+  ctx.setTransform(z, 0, 0, z, dpr * view.panX, dpr * view.panY);
+  drawScene(ctx, true);
+
+  // 종이 테두리·여백 안내
+  ctx.lineWidth = 1 / view.zoom;
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.strokeRect(0, 0, PAGE.w, PAGE.h);
+  // 시트째로 묶인 필름: A4 테두리
+  if (!filmsHidden) for (const id of [1, 2]) {
+    const sh = S.sheets[id]; if (!sh.joined) continue;
+    ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot * DEG);
+    ctx.setLineDash([6 / view.zoom, 4 / view.zoom]); ctx.strokeStyle = 'rgba(37,99,235,.8)';
+    ctx.strokeRect(-SHEET.w / 2, -SHEET.h / 2, SHEET.w, SHEET.h);
+    ctx.restore();
+  }
+  // 그리는 중인 것
+  const gm = geom();
+  if (temp) {
+    ctx.save(); ctx.translate(gm.ox, gm.oy); ctx.scale(gm.s, gm.s);
+    if (temp.type === 'stroke') drawStroke(ctx, temp, temp.erase ? '#fff' : temp.color);
+    else if (temp.type === 'select' && temp.pts.length > 1) {
+      pathPoly(ctx, temp.pts);
+      ctx.fillStyle = 'rgba(37,99,235,.08)'; ctx.fill();
+      ctx.lineWidth = 1.5 / (view.zoom * gm.s); ctx.setLineDash([5 / (view.zoom * gm.s), 4 / (view.zoom * gm.s)]);
+      ctx.strokeStyle = '#2563eb'; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // 화면 px 좌표로 덧그림
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const fr = frameOf(sel);
+  if (fr) {
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => {
+      const [dx, dy] = rot2(a * fr.w / 2, b * fr.h / 2, fr.rot * DEG); return toScreen(fr.x + dx, fr.y + dy);
+    });
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#2563eb';
+    pathPoly(ctx, corners); ctx.stroke();
+    // 조각은 실제 오린 모양도
+    const op = sel.kind === 'op' ? opById(sel.id) : null;
+    if (op && op.type === 'piece') {
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(37,99,235,.7)';
+      const pts = op.poly.map(([x, y]) => { const [rx, ry] = rot2((x - op.cx) * op.scale, (y - op.cy) * op.scale, op.rot * DEG); return toScreen(...docToMM(op.cx + op.dx + rx, op.cy + op.dy + ry)); });
+      pathPoly(ctx, pts); ctx.stroke(); ctx.restore();
+    }
+    if (!fr.fixed) {
+      const [hx, hy] = handlePos(fr);
+      const [ux, uy] = rot2(0, -1, fr.rot * DEG);
+      const [tx, ty] = toScreen(fr.x + ux * fr.h / 2, fr.y + uy * fr.h / 2);
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2563eb'; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+      ctx.fillText(`${round1(fr.rot)}°`, hx + 11, hy + 4);
+    }
+  }
+  // 펜·지우개 크기
+  if (mouse && (tool === 'pen' || tool === 'erase')) {
+    const r = (tool === 'pen' ? S.tool.penMm : S.tool.eraseMm) / 2 * view.zoom;
+    ctx.beginPath(); ctx.arc(mouse[0], mouse[1], Math.max(r, 1.5), 0, 7);
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.stroke();
+  }
+  document.getElementById('zoomv').textContent = `확대 ${Math.round(view.zoom / screenMM() * 100)}% (실제 크기 대비 추정)`;
+}
+const round1 = (v) => Math.round(v * 10) / 10;
+function screenMM() { return 96 / 25.4; } // CSS px per mm(브라우저 기준)
+
+function fitView() {
+  const r = cv.getBoundingClientRect();
+  view.zoom = Math.min((r.width - 40) / PAGE.w, (r.height - 40) / PAGE.h);
+  view.panX = (r.width - PAGE.w * view.zoom) / 2;
+  view.panY = (r.height - PAGE.h * view.zoom) / 2;
+  requestDraw();
+}
+let laidOut = false;
+function resize() {
+  const r = cv.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
+  // 창이 다 펼쳐지기 전에 맞춘 화면은 아주 작게 잡히므로, 처음 제대로 커졌을 때 한 번 다시 맞춘다
+  if (!laidOut && r.width > 200 && r.height > 200) { laidOut = true; if (W > 1) fitView(); }
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  requestDraw();
+}
+new ResizeObserver(resize).observe(cv);
+
+// ── 기록(되돌리기)·저장 ──────────────────────────────────
+let hist = [], hi = -1, saveTimer = null;
+const snap = () => JSON.stringify({ ...S, nextId });
+function commit() {
+  const s = snap();
+  if (hist[hi] === s) return;
+  hist = hist.slice(0, hi + 1); hist.push(s); if (hist.length > 300) hist.shift(); hi = hist.length - 1;
+  scheduleSave(); renderPanels();
+}
+function restore(s) {
+  const o = JSON.parse(s); nextId = o.nextId; delete o.nextId; S = o;
+  if (sel && sel.kind === 'op' && !opById(sel.id)) sel = null;
+  markDoc(); scheduleSave(); renderPanels(); syncControls();
+}
+function undo() { if (hi > 0) restore(hist[--hi]); }
+function redo() { if (hi < hist.length - 1) restore(hist[++hi]); }
+function scheduleSave() {
+  setSave('저장 대기…');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    const body = JSON.stringify({ ...S, nextId }, null, 1);
+    try {
+      const r = await fetch('api/state', { method: 'PUT', body });
+      if (!r.ok) throw new Error(await r.text());
+      setSave('저장됨 (tools/mindmap-lab/state.json)');
+    } catch (e) {
+      try { localStorage.setItem('mindmap-lab', body); } catch {}
+      setSave('서버에 저장 못 함 — 이 브라우저에만 임시 저장');
+    }
+  }, 500);
+}
+const setSave = (t) => { document.getElementById('save').textContent = t; };
+
+// ── 도구 ─────────────────────────────────────────────────
+const TOOLS = [
+  ['select', '↖', 'V', '선택·이동: 필름·조각·글자를 끌어 옮기고, 위 동그라미로 회전'],
+  ['rect', '⬚', 'M', '사각 오리기: 끌어서 영역을 오리면 조각이 되어 옮길 수 있음'],
+  ['lasso', '➰', 'L', '올가미 오리기: 글자 둘레를 따라 그리면 그 모양대로 오림'],
+  ['pen', '✎', 'P', '펜: 선 긋기'],
+  ['erase', '⌫', 'E', '지우개: 흰색으로 덮기'],
+  ['text', 'T', 'T', '글자: 누른 곳에 글자 넣기(오른쪽에서 내용·글꼴 바꿈)'],
+];
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll('#tools button[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t));
+  document.getElementById('hint').textContent = TOOLS.find((x) => x[0] === t)[3];
+  cv.style.cursor = t === 'select' ? 'default' : t === 'text' ? 'text' : 'crosshair';
+  renderToolOpts(); requestDraw();
+}
+document.getElementById('tools').innerHTML = TOOLS.map(([k, ic, key, tip]) => `<button data-tool="${k}" title="${tip} (${key})">${ic}<small>${key}</small></button>`).join('')
+  + '<hr><button id="fit" title="화면 맞춤 (F)">⤢</button><button id="toggleFilms" title="필름 모두 숨기기/보이기 (H)">✦</button>';
+document.querySelectorAll('#tools button[data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
+document.getElementById('fit').onclick = fitView;
+document.getElementById('toggleFilms').onclick = () => { filmsHidden = !filmsHidden; requestDraw(); renderTray(); };
+
+function renderToolOpts() {
+  const t = S.tool; const el = document.getElementById('toolopts');
+  if (tool === 'pen') el.innerHTML = `<label>굵기 <input type="number" id="o-pen" min="0.1" max="20" step="0.1" value="${t.penMm}"> mm</label><label>색 <input type="color" id="o-color" value="${t.color}"></label>`;
+  else if (tool === 'erase') el.innerHTML = `<label>지우개 <input type="number" id="o-erase" min="0.5" max="60" step="0.5" value="${t.eraseMm}"> mm</label>`;
+  else if (tool === 'text') el.innerHTML = `<label>새 글자 <select id="o-font">${FONTS.map((f) => `<option ${f === t.font ? 'selected' : ''}>${f}</option>`).join('')}</select></label><label>높이 <input type="number" id="o-tmm" min="2" max="80" step="0.5" value="${t.textMm}"> mm</label><label>색 <input type="color" id="o-color" value="${t.color}"></label>`;
+  else el.innerHTML = '';
+  const bind = (id, fn) => { const i = document.getElementById(id); if (i) i.oninput = () => { fn(i.value); scheduleSave(); requestDraw(); }; };
+  bind('o-pen', (v) => (t.penMm = +v || t.penMm)); bind('o-erase', (v) => (t.eraseMm = +v || t.eraseMm));
+  bind('o-color', (v) => (t.color = v)); bind('o-font', (v) => (t.font = v)); bind('o-tmm', (v) => (t.textMm = +v || t.textMm));
+}
+
+// ── 포인터 ───────────────────────────────────────────────
+let drag = null, spaceDown = false;
+function local(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function moveTarget(s) { // 끌 때 바꿀 값
+  if (s.kind === 'film') { const f = FILM_BY[s.key]; return S.sheets[f.sheet].joined ? S.sheets[f.sheet] : S.films[f.key]; }
+  return opById(s.id);
+}
+function selectFilm(key) {
+  sel = { kind: 'film', key };
+  S.order = S.order.filter((k) => k !== key).concat(key);
+  renderPanels();
+}
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId);
+  const [sx, sy] = local(e); const [x, y] = toMM(sx, sy);
+  if (e.button === 1 || e.button === 2 || spaceDown) { drag = { kind: 'pan', sx, sy, px: view.panX, py: view.panY }; return; }
+  // 회전 손잡이(어느 도구에서나)
+  const fr = frameOf(sel);
+  if (fr && !fr.fixed) {
+    const [hx, hy] = handlePos(fr);
+    if (Math.hypot(sx - hx, sy - hy) < 11) {
+      const t = moveTarget(sel);
+      const [cx, cy] = toScreen(fr.x, fr.y);
+      drag = { kind: 'rotate', t, cx, cy, a0: Math.atan2(sy - cy, sx - cx), r0: t.rot };
+      return;
+    }
+  }
+  if (tool === 'select' || tool === 'rect' || tool === 'lasso' || tool === 'text') {
+    // 고른 조각 위면 어느 도구든 바로 옮긴다
+    let hit = null;
+    if (tool === 'select') {
+      const f = hitFilm(x, y);
+      if (f) { selectFilm(f.key); hit = sel; }
+    }
+    if (!hit) {
+      const op = hitOp(x, y);
+      if (op && (tool === 'select' || (sel && sel.kind === 'op' && sel.id === op.id) || (tool === 'text' && op.type === 'text'))) { sel = { kind: 'op', id: op.id }; hit = sel; renderPanels(); }
+    }
+    if (hit) {
+      const t = moveTarget(hit);
+      drag = { kind: 'move', t, x0: x, y0: y, op: hit.kind === 'op', start: hit.kind === 'op' ? (t.type === 'piece' ? [t.dx, t.dy] : [t.x, t.y]) : [t.x, t.y] };
+      requestDraw(); return;
+    }
+    if (tool === 'select') { sel = null; renderPanels(); drag = { kind: 'pan', sx, sy, px: view.panX, py: view.panY }; requestDraw(); return; }
+    if (tool === 'text') { addText(x, y); return; }
+    temp = { type: 'select', rect: tool === 'rect', start: mmToDoc(x, y), pts: [mmToDoc(x, y)] };
+    drag = { kind: 'temp' }; requestDraw(); return;
+  }
+  if (tool === 'pen' || tool === 'erase') {
+    const g = geom();
+    temp = { type: 'stroke', erase: tool === 'erase', color: S.tool.color, width: (tool === 'pen' ? S.tool.penMm : S.tool.eraseMm) / g.s, pts: [mmToDoc(x, y)] };
+    drag = { kind: 'temp' }; requestDraw();
+  }
+});
+cv.addEventListener('pointermove', (e) => {
+  const [sx, sy] = local(e); const [x, y] = toMM(sx, sy);
+  mouse = [sx, sy];
+  document.getElementById('pos').textContent = `종이 위 ${round1(x)}, ${round1(y)} mm`;
+  if (!drag) { if (tool === 'pen' || tool === 'erase') requestDraw(); return; }
+  if (drag.kind === 'pan') { view.panX = drag.px + sx - drag.sx; view.panY = drag.py + sy - drag.sy; requestDraw(); return; }
+  if (drag.kind === 'rotate') {
+    let r = drag.r0 + (Math.atan2(sy - drag.cy, sx - drag.cx) - drag.a0) / DEG;
+    if (e.shiftKey) r = Math.round(r / 15) * 15;
+    drag.t.rot = normDeg(round1(r)); drag.changed = true;
+    if (sel.kind === 'op') markDoc(); else requestDraw();
+    syncSelInputs(); return;
+  }
+  if (drag.kind === 'move') {
+    let dx = x - drag.x0, dy = y - drag.y0;
+    if (drag.op) { const g = geom(); dx /= g.s; dy /= g.s; }
+    if (drag.op && drag.t.type === 'piece') { drag.t.dx = drag.start[0] + dx; drag.t.dy = drag.start[1] + dy; }
+    else { drag.t.x = drag.start[0] + dx; drag.t.y = drag.start[1] + dy; }
+    drag.changed = true;
+    if (drag.op) markDoc(); else requestDraw();
+    syncSelInputs(); return;
+  }
+  if (drag.kind === 'temp' && temp) {
+    const p = mmToDoc(x, y);
+    if (temp.type === 'select' && temp.rect) { const [ax, ay] = temp.start; temp.pts = [[ax, ay], [p[0], ay], p, [ax, p[1]]]; }
+    else temp.pts.push(p);
+    requestDraw();
+  }
+});
+cv.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if ((d.kind === 'move' || d.kind === 'rotate') && d.changed) commit();
+  if (d.kind === 'temp' && temp) {
+    const t = temp; temp = null;
+    if (t.type === 'stroke') { S.ops.push({ id: nextId++, type: 'stroke', erase: t.erase, color: t.color, width: t.width, pts: t.pts.map(r2) }); markDoc(); commit(); }
+    else if (t.type === 'select') {
+      const b = bbox(t.pts);
+      if (b.x1 - b.x0 > 3 && b.y1 - b.y0 > 3 && t.pts.length >= 3) {
+        const poly = t.pts.map(r2);
+        S.ops.push({ id: nextId++, type: 'piece', poly, cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, dx: 0, dy: 0, rot: 0, scale: 1, cut: true, multiply: true });
+        sel = { kind: 'op', id: nextId - 1 };
+        markDoc(); commit();
+      } else requestDraw();
+    }
+  }
+});
+cv.addEventListener('pointerleave', () => { mouse = null; requestDraw(); });
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+cv.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const [sx, sy] = local(e);
+  if (e.altKey && sel) { // 회전
+    const t = moveTarget(sel); if (!t || frameOf(sel)?.fixed) return;
+    t.rot = normDeg(round1(t.rot + Math.sign(e.deltaY || e.deltaX) * (e.shiftKey ? 5 : 0.5)));
+    sel.kind === 'op' ? markDoc() : requestDraw(); syncSelInputs(); clearTimeout(wheelCommit); wheelCommit = setTimeout(commit, 400); return;
+  }
+  if (e.ctrlKey || e.metaKey) {
+    const f = Math.exp(-e.deltaY * 0.01);
+    const [mx, my] = toMM(sx, sy);
+    view.zoom = Math.min(80, Math.max(0.3, view.zoom * f));
+    view.panX = sx - mx * view.zoom; view.panY = sy - my * view.zoom;
+  } else { view.panX -= e.deltaX; view.panY -= e.deltaY; }
+  requestDraw();
+}, { passive: false });
+let wheelCommit = null;
+const r2 = ([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100];
+const normDeg = (d) => { d = ((d + 180) % 360 + 360) % 360 - 180; return d === -180 ? 180 : d; };
+
+function addText(xmm, ymm) {
+  const g = geom(); const [x, y] = mmToDoc(xmm, ymm);
+  S.ops.push({ id: nextId++, type: 'text', text: '글자', x, y, size: S.tool.textMm / g.s, rot: 0, font: S.tool.font, color: S.tool.color });
+  sel = { kind: 'op', id: nextId - 1 };
+  document.fonts.load(`40px "${S.tool.font}"`).then(markDoc);
+  markDoc(); commit();
+  const ta = document.getElementById('p-text'); if (ta) { ta.focus(); ta.select(); }
+}
+
+// ── 키보드 ───────────────────────────────────────────────
+window.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea, select')) { if (e.key === 'Escape') e.target.blur(); return; }
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if (mod) return;
+  if (e.key === ' ') { spaceDown = true; cv.style.cursor = 'grab'; e.preventDefault(); return; }
+  const k = e.key.toLowerCase();
+  const map = { v: 'select', m: 'rect', l: 'lasso', p: 'pen', e: 'erase', t: 'text' };
+  if (map[k]) { setTool(map[k]); return; }
+  if (k === 'f') { fitView(); return; }
+  if (k === 'h') { filmsHidden = !filmsHidden; renderTray(); requestDraw(); return; }
+  if (e.key === 'Escape') { sel = null; temp = null; renderPanels(); requestDraw(); return; }
+  if (!sel) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { deleteSel(); e.preventDefault(); return; }
+  const t = moveTarget(sel); if (!t) return;
+  const fixed = frameOf(sel)?.fixed;
+  if ((e.key === '[' || e.key === ']' || e.key === '{' || e.key === '}') && !fixed) {
+    t.rot = normDeg(round1(t.rot + (e.key === '[' || e.key === '{' ? -1 : 1) * (e.shiftKey ? 10 : 1)));
+    after(); return;
+  }
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (arrows[e.key] && !fixed) {
+    e.preventDefault();
+    let [dx, dy] = arrows[e.key].map((v) => v * (e.shiftKey ? 5 : 0.5));
+    if (sel.kind === 'op') { const g = geom(); dx /= g.s; dy /= g.s; }
+    if (t.type === 'piece') { t.dx += dx; t.dy += dy; } else { t.x += dx; t.y += dy; }
+    after();
+  }
+  function after() { sel.kind === 'op' ? markDoc() : requestDraw(); syncSelInputs(); clearTimeout(keyCommit); keyCommit = setTimeout(commit, 350); }
+});
+let keyCommit = null;
+window.addEventListener('keyup', (e) => { if (e.key === ' ') { spaceDown = false; setTool(tool); } });
+
+function deleteSel() {
+  if (!sel) return;
+  if (sel.kind === 'film') {
+    const f = FILM_BY[sel.key];
+    if (S.sheets[f.sheet].joined) bakeSheetOff(f.sheet); // 묶인 시트에서 한 장만 빼면 시트를 풀고 그 장만 숨긴다
+    S.films[sel.key].on = false; requestDraw();
+  }
+  else { S.ops = S.ops.filter((o) => o.id !== sel.id); markDoc(); }
+  sel = null; commit();
+}
+
+// ── 필름 묶기 ────────────────────────────────────────────
+function joinSheet(id, on) {
+  const sh = S.sheets[id];
+  if (on) {
+    // 이 시트에서 마지막으로 고른 필름 자리를 기준으로 시트를 놓는다
+    const fs = FILMS.filter((f) => f.sheet === id);
+    const anchor = [...S.order].reverse().map((k) => FILM_BY[k]).find((f) => f.sheet === id && S.films[f.key].on);
+    if (anchor) {
+      const st = S.films[anchor.key];
+      sh.rot = st.rot; sh.flip = st.flip;
+      const [dx, dy] = rot2((sh.flip ? -anchor.ox : anchor.ox) * filmK(), anchor.oy * filmK(), sh.rot * DEG);
+      sh.x = st.x - dx; sh.y = st.y - dy;
+    } else { sh.x = PAGE.w / 2; sh.y = PAGE.h / 2; sh.rot = 0; sh.flip = false; }
+    sh.joined = true;
+    fs.forEach((f) => (S.films[f.key].on = true));
+  } else bakeSheetOff(id);
+  requestDraw(); commit();
+}
+// 시트 묶음을 풀 때 각 장을 지금 보이는 자리 그대로 남긴다
+function bakeSheetOff(id) {
+  const sh = S.sheets[id];
+  for (const f of FILMS.filter((f) => f.sheet === id)) {
+    sh.joined = true; const p = filmPose(f);
+    Object.assign(S.films[f.key], { x: p.x, y: p.y, rot: p.rot, flip: p.flip, on: true, placed: true });
+  }
+  sh.joined = false;
+}
+
+// ── 오른쪽 패널 ──────────────────────────────────────────
+function renderPanels() { renderSel(); renderTray(); renderOps(); }
+function renderTray() {
+  const el = document.getElementById('tray');
+  el.innerHTML = [1, 2].map((id) => `
+    <div class="sheet">
+      <div class="sheet-head"><b>${id}장</b><label title="필름을 자르지 않고 A4 한 장째로 움직입니다"><input type="checkbox" data-join="${id}" ${S.sheets[id].joined ? 'checked' : ''}> 시트째로(안 자름)</label></div>
+      <div class="films">${FILMS.filter((f) => f.sheet === id).map((f) => {
+        const on = S.sheets[id].joined || S.films[f.key].on;
+        return `<div class="film ${on ? 'on' : ''} ${sel?.kind === 'film' && sel.key === f.key ? 'sel' : ''}" data-film="${f.key}" title="눌러서 얹기·고르기">
+          <img src="assets/films/${f.key}.jpg" alt=""><span class="nm">${f.name}${S.films[f.key].locked ? ' 🔒' : ''}</span>
+          ${on && !S.sheets[id].joined ? `<button class="eye" data-hide="${f.key}">숨김</button>` : ''}</div>`;
+      }).join('')}</div>
+    </div>`).join('') + (filmsHidden ? '<p class="muted" style="margin:0 0 6px">지금 필름을 모두 숨겨 두었습니다(<kbd>H</kbd>).</p>' : '');
+  el.querySelectorAll('[data-film]').forEach((d) => d.addEventListener('click', (e) => {
+    if (e.target.dataset.hide) return;
+    const key = d.dataset.film; const st = S.films[key];
+    filmsHidden = false;
+    if (!st.on && !S.sheets[FILM_BY[key].sheet].joined) {
+      st.on = true;
+      if (!st.placed) { const [cx, cy] = toMM(cv.clientWidth / 2, cv.clientHeight / 2); st.x = round1(cx); st.y = round1(cy); st.placed = true; }
+      commit();
+    }
+    selectFilm(key); setTool('select'); requestDraw();
+  }));
+  el.querySelectorAll('[data-hide]').forEach((b) => b.addEventListener('click', () => {
+    S.films[b.dataset.hide].on = false; if (sel?.key === b.dataset.hide) sel = null; requestDraw(); commit();
+  }));
+  el.querySelectorAll('[data-join]').forEach((c) => c.addEventListener('change', () => joinSheet(+c.dataset.join, c.checked)));
+}
+function opLabel(op) {
+  if (op.type === 'piece') return `✂ 조각 #${op.id}${op.cut ? '' : ' (복사)'}`;
+  if (op.type === 'text') return `T “${op.text.replace(/\n/g, ' ')}”`;
+  return op.erase ? `⌫ 지우개 #${op.id}` : `✎ 펜 #${op.id}`;
+}
+function renderOps() {
+  const el = document.getElementById('oplist');
+  el.innerHTML = S.ops.length ? [...S.ops].reverse().map((op) => `<li data-id="${op.id}" class="${sel?.kind === 'op' && sel.id === op.id ? 'sel' : ''}"><span>${esc(opLabel(op))}</span><button data-del="${op.id}" title="지우기">✕</button></li>`).join('')
+    : '<li class="muted">아직 고친 것이 없습니다.</li>';
+  el.querySelectorAll('li[data-id]').forEach((li) => li.addEventListener('click', (e) => {
+    const id = +li.dataset.id;
+    if (e.target.dataset.del) { S.ops = S.ops.filter((o) => o.id !== id); if (sel?.id === id) sel = null; markDoc(); commit(); return; }
+    sel = { kind: 'op', id }; renderPanels(); requestDraw();
+  }));
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function renderSel() {
+  const el = document.getElementById('selpanel');
+  const h = '<h2>선택한 것</h2>';
+  if (!sel) { el.innerHTML = h + '<p class="muted" style="margin:0">아무것도 선택하지 않았습니다.</p>'; return; }
+  const rotRow = `<div class="row"><span>회전</span><input type="range" id="p-rotr" min="-180" max="180" step="0.5"><input type="number" id="p-rot" step="0.5"> °</div>`;
+  if (sel.kind === 'film') {
+    const f = FILM_BY[sel.key]; const sh = S.sheets[f.sheet]; const st = S.films[f.key];
+    el.innerHTML = h + `<div class="row"><b>${f.name}</b><span class="muted">${f.sheet}장${sh.joined ? ' · 시트째로 움직임' : ''}</span></div>
+      <div class="row"><span>중심</span>x <input type="number" id="p-x" step="0.5"> y <input type="number" id="p-y" step="0.5"> mm</div>
+      ${rotRow}
+      <div class="row"><label><input type="checkbox" id="p-flip"> 뒤집어 얹기(좌우)</label>${sh.joined ? '' : `<label><input type="checkbox" id="p-lock" ${st.locked ? 'checked' : ''}> 고정</label>`}</div>
+      <div class="row"><button class="btn" id="p-zero">회전 0°</button><button class="btn" id="p-center">종이 가운데로</button>${sh.joined ? '' : '<button class="btn danger" id="p-del">숨기기</button>'}</div>`;
+  } else {
+    const op = opById(sel.id); if (!op) { sel = null; return renderSel(); }
+    const g = geom();
+    if (op.type === 'piece') {
+      el.innerHTML = h + `<div class="row"><b>조각 #${op.id}</b><span class="muted">${Math.round((bbox(op.poly).x1 - bbox(op.poly).x0) * g.s)} × ${Math.round((bbox(op.poly).y1 - bbox(op.poly).y0) * g.s)} mm</span></div>
+        ${rotRow}
+        <div class="row"><span>크기</span><input type="range" id="p-scaler" min="25" max="300" step="1"><input type="number" id="p-scale" min="10" max="500" step="1"> %</div>
+        <div class="row"><label><input type="checkbox" id="p-cut" ${op.cut ? 'checked' : ''}> 원래 자리 비우기</label><label><input type="checkbox" id="p-mul" ${op.multiply ? 'checked' : ''}> 흰 바탕 비치게</label></div>
+        <div class="row"><button class="btn" id="p-zero">회전 0°</button><button class="btn" id="p-home">제자리로</button><button class="btn danger" id="p-del">조각 없애기</button></div>`;
+    } else if (op.type === 'text') {
+      el.innerHTML = h + `<textarea id="p-text">${esc(op.text)}</textarea>
+        <div class="row"><span>글꼴</span><select id="p-font">${FONTS.map((f) => `<option ${f === op.font ? 'selected' : ''}>${f}</option>`).join('')}</select><input type="color" id="p-color" value="${op.color}"></div>
+        <div class="row"><span>높이</span><input type="number" id="p-size" min="1" max="100" step="0.5" value="${round1(op.size * g.s)}"> mm</div>
+        ${rotRow}
+        <div class="row"><button class="btn" id="p-zero">회전 0°</button><button class="btn danger" id="p-del">글자 없애기</button></div>`;
+    } else {
+      el.innerHTML = h + `<div class="row"><b>${op.erase ? '지우개' : '펜'} #${op.id}</b></div>
+        <div class="row"><span>굵기</span><input type="number" id="p-w" min="0.1" max="60" step="0.1" value="${round1(op.width * g.s)}"> mm ${op.erase ? '' : `<input type="color" id="p-color" value="${op.color}">`}</div>
+        <div class="row"><button class="btn danger" id="p-del">없애기</button></div>`;
+    }
+  }
+  syncSelInputs();
+  const $ = (id) => document.getElementById(id);
+  const t = moveTarget(sel);
+  const live = () => { sel.kind === 'op' ? markDoc() : requestDraw(); };
+  const on = (id, ev, fn) => { const i = $(id); if (i) i.addEventListener(ev, fn); };
+  const rot = (v) => { t.rot = normDeg(+v || 0); live(); syncSelInputs(); };
+  on('p-rotr', 'input', (e) => rot(e.target.value)); on('p-rotr', 'change', commit);
+  on('p-rot', 'input', (e) => rot(e.target.value)); on('p-rot', 'change', commit);
+  on('p-x', 'input', (e) => { t.x = +e.target.value; live(); }); on('p-x', 'change', commit);
+  on('p-y', 'input', (e) => { t.y = +e.target.value; live(); }); on('p-y', 'change', commit);
+  on('p-flip', 'change', (e) => { t.flip = e.target.checked; live(); commit(); });
+  on('p-lock', 'change', (e) => { S.films[sel.key].locked = e.target.checked; commit(); });
+  on('p-zero', 'click', () => { t.rot = 0; live(); syncSelInputs(); commit(); });
+  on('p-center', 'click', () => { t.x = PAGE.w / 2; t.y = PAGE.h / 2; live(); syncSelInputs(); commit(); });
+  on('p-home', 'click', () => { Object.assign(t, { dx: 0, dy: 0, rot: 0, scale: 1 }); live(); syncSelInputs(); commit(); });
+  on('p-del', 'click', deleteSel);
+  const scale = (v) => { t.scale = Math.max(0.1, (+v || 100) / 100); live(); syncSelInputs(); };
+  on('p-scaler', 'input', (e) => scale(e.target.value)); on('p-scaler', 'change', commit);
+  on('p-scale', 'input', (e) => scale(e.target.value)); on('p-scale', 'change', commit);
+  on('p-cut', 'change', (e) => { t.cut = e.target.checked; live(); commit(); });
+  on('p-mul', 'change', (e) => { t.multiply = e.target.checked; live(); commit(); });
+  on('p-text', 'input', (e) => { t.text = e.target.value; live(); }); on('p-text', 'change', () => { commit(); });
+  on('p-font', 'change', (e) => { t.font = e.target.value; document.fonts.load(`40px "${t.font}"`).then(markDoc); live(); commit(); });
+  on('p-color', 'input', (e) => { t.color = e.target.value; live(); }); on('p-color', 'change', commit);
+  on('p-size', 'input', (e) => { t.size = (+e.target.value || 1) / geom().s; live(); }); on('p-size', 'change', commit);
+  on('p-w', 'input', (e) => { t.width = (+e.target.value || 0.1) / geom().s; live(); }); on('p-w', 'change', commit);
+}
+function syncSelInputs() {
+  if (!sel) return;
+  const t = moveTarget(sel); if (!t) return;
+  const set = (id, v) => { const i = document.getElementById(id); if (i && document.activeElement !== i) i.value = v; };
+  set('p-rot', round1(t.rot)); set('p-rotr', t.rot);
+  if (sel.kind === 'film') { set('p-x', round1(t.x)); set('p-y', round1(t.y)); const fl = document.getElementById('p-flip'); if (fl) fl.checked = !!t.flip; }
+  if (t.type === 'piece') { set('p-scale', Math.round(t.scale * 100)); set('p-scaler', Math.round(t.scale * 100)); }
+}
+
+// 종이·보기 설정
+const $m = document.getElementById('printw');
+const $fw = document.getElementById('filmw'), $fh = document.getElementById('filmh');
+function syncControls() {
+  $m.value = S.page.printW;
+  $fw.value = S.filmSize.w; $fh.value = S.filmSize.h;
+  Object.assign(FILM, S.filmSize);
+  document.getElementById('ruler').checked = !!S.page.ruler;
+  document.querySelectorAll('input[name=fmode]').forEach((r) => (r.checked = r.value === S.look.mode));
+  document.getElementById('fopacity').value = S.look.opacity;
+  document.getElementById('fopv').textContent = `${Math.round(S.look.opacity * 100)}%`;
+  const nf = document.getElementById('nfont'), nc = document.getElementById('ncap'), nk = document.getElementById('ncolor');
+  if (document.activeElement !== nf) nf.value = S.names.font;
+  if (document.activeElement !== nc) nc.value = S.names.capMm;
+  nk.value = S.names.color;
+  const g = geom();
+  document.getElementById('dpi').textContent = `→ 세로 ${round1(H * g.s)} mm, 약 ${Math.round(25.4 / g.s)} dpi`;
+  if (H * g.s > PAGE.h + 0.5) document.getElementById('dpi').textContent += ' ⚠ A3보다 큼 — A3에 맞춘 그림으로 바꾸세요';
+  document.getElementById('srcsize').textContent = `원본 ${W} × ${H} px`;
+}
+$m.addEventListener('input', () => { S.page.printW = Math.max(50, Math.min(420, +$m.value || 408)); syncControls(); markDoc(); });
+for (const [el, k] of [[$fw, 'w'], [$fh, 'h']]) {
+  el.addEventListener('input', () => { S.filmSize[k] = Math.max(20, Math.min(300, +el.value || S.filmSize[k])); syncControls(); requestDraw(); });
+  el.addEventListener('change', commit);
+}
+$m.addEventListener('change', commit);
+document.getElementById('ruler').addEventListener('change', (e) => { S.page.ruler = e.target.checked; commit(); });
+document.querySelectorAll('input[name=fmode]').forEach((r) => r.addEventListener('change', () => { S.look.mode = r.value; requestDraw(); commit(); }));
+document.getElementById('fopacity').addEventListener('input', (e) => { S.look.opacity = +e.target.value; syncControls(); requestDraw(); });
+document.getElementById('fopacity').addEventListener('change', commit);
+{
+  const nf = document.getElementById('nfont'), nc = document.getElementById('ncap'), nk = document.getElementById('ncolor');
+  const loadFont = () => document.fonts.load(`40px ${fontCss(S.names.font)}`, 'OBSIDVLUTAHNCEGR').catch(() => {}).then(requestDraw);
+  nf.addEventListener('input', () => { S.names.font = nf.value.trim() || 'sans-serif'; loadFont(); requestDraw(); });
+  nc.addEventListener('input', () => { S.names.capMm = Math.max(1, Math.min(30, +nc.value || 3.6)); requestDraw(); });
+  nk.addEventListener('input', () => { S.names.color = nk.value; requestDraw(); });
+  for (const el of [nf, nc, nk]) el.addEventListener('change', commit);
+}
+document.getElementById('hideall').onclick = () => { filmsHidden = true; renderTray(); requestDraw(); };
+document.getElementById('showall').onclick = () => { filmsHidden = false; FILMS.forEach((f) => (S.films[f.key].on = true)); renderTray(); requestDraw(); commit(); };
+document.getElementById('orig').addEventListener('change', (e) => { showOriginal = e.target.checked; markDoc(); });
+document.getElementById('undo').onclick = undo;
+document.getElementById('redo').onclick = redo;
+
+// ── 내보내기 ─────────────────────────────────────────────
+const DPI = 300;
+function a3Canvas(names = false) {
+  const pxmm = DPI / 25.4; const g = geom();
+  const c = document.createElement('canvas');
+  c.width = Math.round(PAGE.w * pxmm); c.height = Math.round(PAGE.h * pxmm);
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  const doc = renderDoc(g.s * pxmm);
+  x.drawImage(doc, Math.round(g.ox * pxmm), Math.round(g.oy * pxmm));
+  if (names) { x.save(); x.scale(pxmm, pxmm); drawNames(x); x.restore(); }
+  if (S.page.ruler) drawRuler(x, pxmm);
+  return c;
+}
+function drawRuler(x, pxmm) { // 왼쪽 아래 여백에 100 mm 눈금
+  const g = geom(); // 그림 왼쪽 아래 흰 여백 안쪽
+  const y = (g.oy + H * g.s - 6) * pxmm, x0 = (g.ox + 8) * pxmm;
+  x.save(); x.strokeStyle = '#999'; x.fillStyle = '#999'; x.lineWidth = 0.2 * pxmm;
+  x.beginPath(); x.moveTo(x0, y); x.lineTo(x0 + 100 * pxmm, y);
+  for (let i = 0; i <= 10; i++) { const t = i % 5 === 0 ? 2 : 1; x.moveTo(x0 + i * 10 * pxmm, y); x.lineTo(x0 + i * 10 * pxmm, y - t * pxmm); }
+  x.stroke(); x.font = `${2.2 * pxmm}px sans-serif`; x.fillText('100 mm', x0 + 102 * pxmm, y); x.restore();
+}
+const toBlob = (c) => new Promise((r) => c.toBlob(r, 'image/png'));
+async function save(c, name) {
+  setSave('내보내는 중…');
+  const blob = await toBlob(c);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  try {
+    const r = await fetch(`api/export?name=${encodeURIComponent(name)}`, { method: 'PUT', body: blob });
+    const j = await r.json(); setSave(r.ok ? `내보냄: ${j.path}` : `내려받기만 됨 (${j.error})`);
+  } catch { setSave('내려받기만 됨 (서버 없음)'); }
+  return blob;
+}
+document.getElementById('exA3').onclick = () => save(a3Canvas(), 'mindmap-A3-300dpi.png');
+document.getElementById('exNames').onclick = async () => {
+  await document.fonts.load(`40px ${fontCss(S.names.font)}`, 'OBSIDVLUTAHNCEGR').catch(() => {});
+  save(a3Canvas(true), 'mindmap-names-A3-300dpi.png');
+};
+document.getElementById('exEdited').onclick = () => save(renderDoc(1), 'mindmap-edited.png');
+document.getElementById('exOverlay').onclick = () => {
+  const pxmm = 150 / 25.4; const c = document.createElement('canvas');
+  // 종이 밖으로 나간 필름까지 담는다
+  let x0 = 0, y0 = 0, x1 = PAGE.w, y1 = PAGE.h;
+  for (const f of FILMS) if (filmVisible(f)) {
+    const p = filmPose(f);
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [dx, dy] = rot2(a * FILM.w / 2, b * FILM.h / 2, p.rot * DEG); x0 = Math.min(x0, p.x + dx); y0 = Math.min(y0, p.y + dy); x1 = Math.max(x1, p.x + dx); y1 = Math.max(y1, p.y + dy); }
+  }
+  x0 -= 5; y0 -= 5; x1 += 5; y1 += 5;
+  c.width = Math.round((x1 - x0) * pxmm); c.height = Math.round((y1 - y0) * pxmm);
+  const g = c.getContext('2d'); g.fillStyle = '#c9ccd3'; g.fillRect(0, 0, c.width, c.height);
+  g.setTransform(pxmm, 0, 0, pxmm, -x0 * pxmm, -y0 * pxmm);
+  const keep = docCanvas; docCanvas = renderDoc(geom().s * pxmm); drawScene(g, true); docCanvas = keep;
+  save(c, 'mindmap-with-films.png');
+};
+document.getElementById('exPrint').onclick = async () => {
+  setSave('인쇄 준비 중…');
+  const url = URL.createObjectURL(await toBlob(a3Canvas()));
+  const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0';
+  document.body.appendChild(fr);
+  fr.contentDocument.write(`<!doctype html><style>@page{size:420mm 297mm;margin:0}html,body{margin:0}img{display:block;width:420mm;height:297mm}</style><img src="${url}">`);
+  fr.contentDocument.close();
+  fr.contentDocument.querySelector('img').onload = () => { setSave('인쇄 창: 용지 A3 가로, 배율 100%(실제 크기)로'); fr.contentWindow.print(); setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 60000); };
+};
+
+// ── 그림 바꾸기 ──────────────────────────────────────────
+async function replaceImage(file) {
+  const bmp = await createImageBitmap(file);
+  if (S.ops.length && (bmp.width !== W || bmp.height !== H) && !confirm(`새 그림 크기(${bmp.width}×${bmp.height})가 지금 그림(${W}×${H})과 달라 고친 자리가 어긋날 수 있습니다. 바꿀까요?`)) return;
+  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
+  const blob = await toBlob(c);
+  try {
+    const r = await fetch('api/mindmap', { method: 'PUT', body: blob }); const j = await r.json();
+    setSave(r.ok ? `그림 바꿈 (옛 그림: tools/mindmap-lab/${j.backup})` : `그림 저장 실패: ${j.error}`);
+  } catch { setSave('서버 없음 — 이번 창에서만 바뀜'); }
+  await loadImage(URL.createObjectURL(blob));
+}
+document.getElementById('replace').onclick = () => document.getElementById('file').click();
+document.getElementById('file').onchange = (e) => { const f = e.target.files[0]; if (f) replaceImage(f); e.target.value = ''; };
+const dropEl = document.getElementById('drop');
+window.addEventListener('dragover', (e) => { e.preventDefault(); dropEl.classList.add('show'); });
+window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) dropEl.classList.remove('show'); });
+window.addEventListener('drop', (e) => { e.preventDefault(); dropEl.classList.remove('show'); const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) replaceImage(f); });
+
+// ── 시작 ─────────────────────────────────────────────────
+function loadImage(src) {
+  return new Promise((res, rej) => { img.onload = () => { W = img.naturalWidth; H = img.naturalHeight; syncControls(); markDoc(); res(); }; img.onerror = rej; img.src = src; });
+}
+function merge(base, o) {
+  for (const k of Object.keys(o || {})) {
+    if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) && base[k] && typeof base[k] === 'object') merge(base[k], o[k]);
+    else base[k] = o[k];
+  }
+  return base;
+}
+(async () => {
+  let saved = {};
+  try { const r = await fetch('api/state'); if (r.ok) saved = await r.json(); else throw 0; }
+  catch { try { saved = JSON.parse(localStorage.getItem('mindmap-lab') || '{}'); } catch {} }
+  nextId = saved.nextId || 1; delete saved.nextId;
+  S = merge(defaults(), saved);
+  S.order = [...new Set([...(S.order || []), ...FILMS.map((f) => f.key)])].filter((k) => FILM_BY[k]);
+  nextId = Math.max(nextId, ...S.ops.map((o) => o.id + 1));
+  await loadImage(`assets/mindmap.png?t=${Date.now()}`);
+  await Promise.all([...FONTS.slice(0, -1).map((f) => document.fonts.load(`40px "${f}"`).catch(() => {})), document.fonts.load(`40px ${fontCss(S.names.font)}`).catch(() => {})]);
+  hist = [snap()]; hi = 0;
+  setSave('불러옴');
+  syncControls(); renderPanels(); setTool('select'); resize(); fitView(); markDoc();
+})();
+</script>
+</body>
+</html>

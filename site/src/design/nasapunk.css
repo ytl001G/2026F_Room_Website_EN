@@ -1,0 +1,499 @@
+/* 화면·다이얼로그 공통 스타일 — 레트로퓨처 계기판(검정 바탕 + 인물색 --rt-*, 2026-11-12) */
+
+/* ───────── 화면 바탕 ───────── */
+.np-screen {
+  position: relative;
+  width: var(--np-screen-w);
+  height: var(--np-screen-h);
+  overflow: hidden;
+  font-family: var(--np-font);
+  color: var(--np-ink);
+  background-color: var(--np-bg);
+  user-select: none;
+}
+
+/* 가운데 희미한 시스템 로고 */
+.np-watermark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 360px;
+  height: 360px;
+  transform: translate(-50%, -52%);
+  color: var(--np-ink-4);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.np-screen[data-has-head='true'] .np-watermark {
+  /* 헤더·하단 바를 제외한 영역의 가운데 */
+  transform: translate(-50%, calc(-50% + 16px));
+}
+
+/* ───────── 계정 헤더 ───────── */
+.np-head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 48px;
+  background: var(--np-account-soft);
+  box-shadow: inset 0 -4px 0 var(--np-account);
+}
+.np-head__glyph {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  margin-left: 24px;
+  color: var(--np-account);
+}
+.np-head__glyph svg { display: block; width: 100%; height: 100%; }
+.np-head__account {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1;
+}
+.np-head__label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--np-ink-2);
+}
+.np-head__name {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--np-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.np-head__brand {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  line-height: 1;
+  color: var(--np-ink-3);
+}
+.np-head__brand-name {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.np-head__brand-sub {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+}
+
+/* 하단 바 */
+.np-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  background: var(--np-bar);
+  border-top: 1px solid var(--rt-line);
+  color: var(--rt-on);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+.np-bar__path { color: var(--rt-text-dim); font-family: var(--np-font-mono); font-size: 14px; }
+.np-bar__keys { display: flex; gap: 32px; }
+.np-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rt-on);
+}
+.np-key b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rt-on);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ───────── 폴더/파일 뷰어 ───────── */
+.np-files {
+  position: absolute;
+  left: 40px;
+  top: 28px;
+  display: grid;
+  grid-template-columns: repeat(2, 150px);
+  gap: 14px 14px;
+  align-content: start;
+}
+.np-screen[data-has-head='true'] .np-files { top: 128px; }
+.np-files[data-columns='3'] { grid-template-columns: repeat(3, 150px); }
+.np-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  width: 150px;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  color: var(--np-ink);
+  cursor: pointer;
+  text-align: left;
+}
+.np-tile:focus-visible { outline: 2px solid var(--np-accent); outline-offset: 4px; border-radius: 6px; }
+.np-tile__icon {
+  position: relative;
+  width: 108px;
+  height: 70px;
+  color: var(--np-tile);
+  transition: color 120ms ease, transform 120ms ease;
+}
+.np-tile__icon svg { display: block; width: 100%; height: 100%; }
+.np-tile__tag {
+  position: absolute;
+  left: 7px;
+  top: 0;
+  line-height: 12px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #e3e5e1;
+}
+.np-tile__label {
+  padding-left: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  word-break: keep-all;
+  max-width: 100%;
+}
+.np-tile[data-unread='true'] .np-tile__label { font-weight: 700; }
+.np-tile__unread {
+  margin-left: 12px;
+  padding: 1px 6px;
+  border: 1px solid var(--np-ink-2);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--np-ink-2);
+}
+.np-tile[data-disabled='true'] { opacity: 0.5; }
+.np-tile[data-disabled='true']:hover .np-tile__icon { transform: none; }
+.np-tile[data-selected='true'] .np-tile__icon { color: var(--np-tile-selected); }
+.np-tile[data-selected='true'] .np-tile__label::before {
+  content: '▪';
+  margin-right: 4px;
+  font-size: 10px;
+  vertical-align: 2px;
+}
+.np-tile:hover .np-tile__icon { transform: translateY(-1px); }
+.np-tile[aria-disabled='true'] { cursor: pointer; }
+.np-tile[aria-disabled='true'] .np-tile__icon { color: var(--np-ink-4); }
+.np-tile[aria-disabled='true'] .np-tile__label { color: var(--np-ink-3); }
+.np-tile[aria-disabled='true']:hover .np-tile__icon { transform: none; }
+.np-tile__icon svg.np-tile__lock {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  width: 16px;
+  height: 16px;
+  color: var(--rt-bg);
+}
+/* 2부 새 항목 NEW 배지: 아이콘 우상단 */
+.np-tile__new {
+  position: absolute;
+  right: -6px;
+  top: -8px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--c-vea);
+  color: #140c02;
+  font-family: var(--np-font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 12px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  animation: np-new-blink 1.6s ease-in-out infinite;
+}
+@keyframes np-new-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.np-tile__accent {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 108px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* ───────── 다이얼로그 ───────── */
+.np-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 4, 6, 0.6);
+  -webkit-backdrop-filter: var(--overlay-blur);
+  backdrop-filter: var(--overlay-blur);
+  font-family: var(--np-font);
+  color: var(--np-ink);
+  user-select: none;
+}
+.np-dialog {
+  position: relative;
+  width: 760px;
+  background: var(--rt-bg);
+  border: 1px solid var(--rt-line);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: var(--rt-text);
+  animation: np-dialog-in 160ms ease-out;
+}
+@keyframes np-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+/* 모서리 브래킷 */
+.np-dialog::before,
+.np-dialog::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--rt-on);
+  border-style: solid;
+  pointer-events: none;
+}
+.np-dialog::before { left: -5px; top: -5px; border-width: 2px 0 0 2px; }
+.np-dialog::after { right: -5px; bottom: -5px; border-width: 0 2px 2px 0; }
+
+.np-dialog__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 54px;
+  padding: 0 22px;
+  /* 로그인 화면 위 띠와 같은 반전 띠 */
+  background: var(--rt-on);
+  color: var(--rt-bezel);
+}
+.np-dialog__kind {
+  padding: 4px 10px 3px;
+  border: 1.5px solid var(--rt-bezel);
+  font: 500 12px/1.2 var(--font-mono);
+  letter-spacing: 0.2em;
+  color: var(--rt-bezel);
+}
+.np-dialog__title {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 본문 + 버튼 행. 격자는 이 영역 전체에 깔린다. */
+.np-dialog__content {
+  position: relative;
+  background-image:
+    linear-gradient(var(--np-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--np-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.np-dialog__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 38px 40px 30px;
+}
+.np-dialog__message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.7;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+/* 글을 가운데에 크게(프롤로그 본인 확인 안내 창, 2026-11-14). */
+.np-dialog__message--center { font-size: 34px; line-height: 1.6; text-align: center; padding: 18px 0 8px; }
+.np-dialog__icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-top: 2px;
+  color: var(--np-ink-2);
+}
+.np-dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 0 32px 28px;
+}
+
+/* ───────── 버튼 ───────── */
+.np-btn {
+  --btn: var(--rt-on);
+  --btn-hover: #fff;
+  min-width: 128px;
+  height: 46px;
+  padding: 0 24px;
+  border: 1px solid var(--btn);
+  border-radius: var(--np-radius-sm);
+  background: var(--btn);
+  color: var(--rt-bezel);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.np-btn:hover { background: var(--btn-hover); }
+.np-btn:focus-visible { outline: 2px solid var(--np-accent); outline-offset: 3px; }
+.np-btn--ghost { background: transparent; color: var(--btn); }
+.np-btn--ghost:hover { background: color-mix(in srgb, var(--btn) 8%, transparent); }
+
+/* 아웃라인 전용 각진 버튼: 좌상단·우하단 모서리만 살짝 깎는다.
+   선은 항상 잉크색이고, 변형별 색(--btn)은 글자와 호버 채움에만 쓴다.
+   clip-path가 테두리까지 잘라내므로 바깥 레이어를 선 색으로 칠하고,
+   안쪽(::before)을 패널 색으로 덮어 테두리만 남긴다. */
+.np-btn--cut {
+  --cut: 7px;
+  --bw: 1.5px;
+  --line: var(--btn);
+  position: relative;
+  isolation: isolate;
+  min-width: 150px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 0;
+  background: var(--line);
+  color: var(--btn);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+}
+.np-btn--cut::before {
+  /* 테두리 두께만큼 안쪽으로 들어간 같은 모양. 사선 변은 두께의 (2-√2)배만큼 덜 깎는다. */
+  --icut: calc(var(--cut) - var(--bw) * 0.586);
+  content: '';
+  position: absolute;
+  inset: var(--bw);
+  z-index: -1;
+  background: var(--rt-bg);
+  clip-path: polygon(
+    var(--icut) 0,
+    100% 0,
+    100% calc(100% - var(--icut)),
+    calc(100% - var(--icut)) 100%,
+    0 100%,
+    0 var(--icut)
+  );
+  transition: background 120ms ease;
+}
+.np-btn--cut:hover { background: var(--line); }
+.np-btn--cut:hover::before { background: color-mix(in srgb, var(--btn) 14%, var(--rt-bg)); }
+.np-btn--cut:active::before { background: color-mix(in srgb, var(--btn) 26%, var(--rt-bg)); }
+.np-btn--cut:focus-visible {
+  /* outline도 clip-path에 잘리므로 테두리를 두껍게 해서 포커스를 표시한다. */
+  --bw: 3px;
+  outline: none;
+}
+
+/* 오류 변형 */
+.np-dialog[data-variant='error'] .np-dialog__head { background: var(--np-error); }
+.np-dialog[data-variant='error'] .np-dialog__head { color: #1a0806; }
+.np-dialog[data-variant='error'] .np-dialog__kind { border-color: #1a0806; color: #1a0806; }
+.np-dialog[data-variant='error']::before,
+.np-dialog[data-variant='error']::after { border-color: var(--np-error); }
+.np-dialog[data-variant='error'] .np-dialog__content {
+  border-left: 10px solid transparent;
+  border-image: repeating-linear-gradient(135deg, var(--np-error) 0 8px, transparent 8px 16px) 10;
+}
+.np-dialog[data-variant='error'] .np-dialog__icon { color: var(--np-error); }
+.np-dialog[data-variant='error'] .np-btn { --btn: var(--np-error); --btn-hover: #ffb4ad; }
+
+/* ───────── 우측 패널 (안전 모드 현황판 등) ───────── */
+.np-aside {
+  position: absolute;
+  right: 24px;
+  top: 24px;
+  bottom: 72px;
+  width: 340px;
+  overflow: auto;
+}
+.np-screen[data-has-head='true'] .np-aside { top: 128px; }
+.np-screen[data-has-aside='true'] .np-files { right: 388px; }
+
+/* 2부 우하단 비아 V (VeaBadge) */
+.np-vea-badge {
+  position: absolute;
+  right: 24px;
+  color: var(--c-vea);
+  font-family: var(--np-font-mono);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--c-vea) 55%, transparent);
+  pointer-events: none;
+  z-index: 5;
+}
+.np-vea-badge[data-speaking='true'] {
+  animation: np-vea-pulse 0.9s ease-in-out infinite;
+}
+@keyframes np-vea-pulse {
+  0%, 100% { transform: scale(1); text-shadow: 0 0 8px color-mix(in srgb, var(--c-vea) 55%, transparent); }
+  50% { transform: scale(1.25); text-shadow: 0 0 22px var(--c-vea); }
+}
+
+/* 화면에는 안 보이고 스크린리더만 읽는 글자 */
+.np-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 메인 데이터베이스의 '진짜진짜 기밀정보'는 아직 열 수 없을 때도 흐리게 하지 않는다(2026-11-15). */
+.np-tile[data-doc-id='security'][data-disabled='true'], .desk-tile[data-doc-id='security'][data-disabled='true'] { opacity: 1; }
+.desk-tile[data-doc-id='security'][aria-disabled='true'] .file-icon, .np-tile[data-doc-id='security'][aria-disabled='true'] .np-tile__icon { opacity: 1; }
+.np-tile[data-doc-id='security'][aria-disabled='true'] .np-tile__icon { color: var(--np-tile); }
+.np-tile[data-doc-id='security'][aria-disabled='true'] .np-tile__label { color: #e3e5e1; }

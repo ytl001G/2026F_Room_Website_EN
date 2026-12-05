@@ -1,0 +1,566 @@
+{
+  "savedAt": "2026-11-15T16:48:15.760Z",
+  "note": "힌트 편집기 저장본 — author.mjs의 hint()/story()/보너스 정의에 반영할 값. 반영 전까지 서버·힌트폰에는 그대로다.",
+  "hints": [
+    {
+      "key": "hint.00-name",
+      "type": "hint",
+      "code": "NAME",
+      "puzzle": "00",
+      "room": "lily",
+      "title": "이름 입력",
+      "story": {
+        "card": "0",
+        "person": "lily",
+        "title": "스토리카드 0",
+        "html": "컴퓨터 쓰기 전에 <b>사원증부터 챙겨!</b><br>남의 걸 잘못 집어 들지만 말고. <b>나중에 또 쓸 수도 있으니까 아무 데나 던져두지도 말고!</b><br>— 릴리"
+      },
+      "steps": [
+        {
+          "html": "지금 기억나는 것이 없다면, 가지고 있는 물건부터 확인해 보자.",
+          "image": null
+        },
+        {
+          "html": "사원증의 주인은 누구일까?",
+          "image": null
+        },
+        {
+          "html": "사원증에 적혀 있는 이름을 입력해 보자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "LILY",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.01-verify",
+      "type": "hint",
+      "code": "SELF",
+      "puzzle": "01",
+      "room": "lily",
+      "title": "본인 확인",
+      "story": {
+        "card": "1",
+        "person": "lily",
+        "title": "스토리카드 1",
+        "html": "이름만 안다고 내 기록을 전부 열 수 있으면 보안이 아니잖아?<br><b>본인 확인</b>까지 통과해야 접속할 수 있게 해 뒀지롱.<br>…설마 내가 이걸 까먹진 않겠지?<br>— 릴리"
+      },
+      "steps": [
+        {
+          "html": "못 푸는 문제입니다. 다음 문제로 넘어가시죠.",
+          "image": null
+        }
+      ],
+      "answer": null
+    },
+    {
+      "key": "hint.02-alex-nav",
+      "type": "hint",
+      "code": "ALEX",
+      "puzzle": "02",
+      "room": "alex",
+      "title": "항법판",
+      "story": {
+        "card": "2",
+        "person": "alex",
+        "title": "스토리카드 2",
+        "html": "복잡한 항해일수록 별을 기준으로 삼았다.<br>항로를 확인하는 일은 남에게 맡기지 않는다. 목적지만 아는 것과 길을 아는 것은 다르니까.<br>내 암호도 별자리를 써서 만들었다. 매일 확인해 온 것을 잊을 일은 없을 테니까.<br><b>별자리 필름은 다 쓰고 나면 반드시 제자리에 둘 것.</b><br>— 알렉스"
+      },
+      "steps": [
+        {
+          "html": "각 별자리를 두 개씩 짝지어 맞춰 보자.",
+          "image": null
+        },
+        {
+          "html": "제일 빛나는 별을 기준으로 맞춰야 할 것 같은데…",
+          "image": null
+        },
+        {
+          "html": "같은 색의 별자리 쌍들을 알파성에 대해 맞추고, <br>항로에 나와 있는 순서대로 조합한다.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "STAR",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.03-ophelia-report",
+      "type": "hint",
+      "code": "OPHE",
+      "puzzle": "03",
+      "room": "ophelia",
+      "title": "보고서 규칙",
+      "story": {
+        "card": "3",
+        "person": "ophelia",
+        "title": "스토리카드 3",
+        "html": "<b>암호는 REPORT야.</b> 연구 보고서는 누구나 접근 가능해야 하니까 우선 공개해 놓으려고. 그렇다고 너무 뒤져보지는 말고!<br>— 오펠리아"
+      },
+      "steps": [
+        {
+          "html": "특정 동작을 통해 숨겨진 것을 알아내자.",
+          "image": null
+        },
+        {
+          "html": "드래그했을 때 뭔가 보이는 것 같다.",
+          "image": null
+        },
+        {
+          "html": "드래그 시 각 행성일마다 한 글자씩 하이라이트되며, 이를 합쳐 답을 알 수 있다.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "끝없는탐구",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.04-noah-shelf",
+      "type": "hint",
+      "code": "NOAH",
+      "puzzle": "04",
+      "room": "noah",
+      "title": "책장",
+      "story": {
+        "card": "4",
+        "person": "noah",
+        "title": "스토리카드 4",
+        "html": "할 게 없어. 정말 아무것도. 처음엔 좀 쉬면 좋겠다 싶었는데, 매일 이러고 있으니까 너무 지루해.<br>결국 책이나 읽고 있어. 읽는 동안에는 시간이 좀 가니까.<br><b>요즘 매일 들여다보는 게 책이니, 이걸로 암호를 만들면 잊어버릴 일은 없겠지.</b><br>— 노아"
+      },
+      "steps": [
+        {
+          "html": "책이 여섯 권 있고, 여섯 글자를 두 번 입력해야 하네. 대문자로 표시된 곳이 암호인 것 같아.",
+          "image": null
+        },
+        {
+          "html": "위쪽 화살표는 책 높이의 오름차순을, 아래쪽 무지개는 색깔 순서를 뜻한다.",
+          "image": null
+        },
+        {
+          "html": "높이/색깔별로 정렬하며 드러나는 단어를 각각 읽어 보자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "PLANET / ESCAPE",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.05-ophelia-optimal",
+      "type": "hint",
+      "code": "HIDE",
+      "puzzle": "05",
+      "room": "ophelia",
+      "title": "노아의 숨겨진 기록",
+      "story": {
+        "card": "noah-memo",
+        "person": "noah",
+        "title": "노아의 메모",
+        "html": "내가 가진 정보는 <b>다른 곳</b>에 옮겨 놨다. 찾을 생각 말도록.<br>— 노아"
+      },
+      "steps": [
+        {
+          "html": "노아 메모의 ‘다른 곳’은 왜 다른 색으로 쓰였을까?",
+          "image": null
+        },
+        {
+          "html": "그 색을 쓰는 사람의 기록으로 돌아가, 앞서 사용했던 규칙을 다시 적용해 보자.",
+          "image": null
+        },
+        {
+          "html": "오펠리아의 비공개 기록의 초록색 글자를 날짜순으로 읽고, 앞서 암호를 넣었던 같은 칸에 입력해 보자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "최적해",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.06-eva-pun",
+      "type": "hint",
+      "code": "EVA",
+      "puzzle": "06",
+      "room": "eva",
+      "title": "말장난",
+      "story": {
+        "card": "6",
+        "person": "eva",
+        "title": "스토리카드 6",
+        "html": "이게 도대체 뭐냐고?<br>머릿속이 서로 다른 생각들로 시끄러울 때, <b>엉뚱한 농담</b>을 하다 보면 생각지도 못한 게 떠오르곤 했어.<br>심각한 상황에서도 이걸 보면 늘 웃음이 나서 좋아.<br>— 에바"
+      },
+      "steps": [
+        {
+          "html": "각 아이콘은 어떤 단어를 나타낼까?",
+          "image": null
+        },
+        {
+          "html": "물과 음표를 합치면 물음표...?",
+          "image": null
+        },
+        {
+          "html": "물과 음표에 맞는 선을 이어 보면 J가 나오네. 나머지도 비슷하게 하면 되겠지?",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "JOIN",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.07-lily-badge",
+      "type": "hint",
+      "code": "LILY",
+      "puzzle": "07",
+      "room": "lily",
+      "title": "사원증",
+      "story": {
+        "card": "7",
+        "person": "lily",
+        "title": "스토리카드 7",
+        "html": "사원증은 볼 때마다 딱딱해서 싫더라.<br>그래서 내 건 좀 특별하게 디자인했어. 이름하고 사진만 박힌 카드보다는 마음에 드네.<br><b>내 암호에도 이 사원증을 쓰기로 했어.</b> 중요한 건 늘 챙기는 물건에 맡겨 두는 편이 안심되거든.<br>— 릴리"
+      },
+      "steps": [
+        {
+          "html": "LILY를 누르면 그림이 나오네. 이게 무슨 뜻이지?",
+          "image": null
+        },
+        {
+          "html": "사원증의 세모 구멍과 그림의 삼각형이 맞물릴 수 있지 않을까?",
+          "image": null
+        },
+        {
+          "html": "사원증과 그림의 삼각형을 맞추면 줄을 거는 구멍으로 L, I, Y가 나온다. 모서리 화살표가 가리키는 글자를 확인하자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "NONE",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.08-name",
+      "type": "hint",
+      "code": "WHOU",
+      "puzzle": "08",
+      "room": "lily",
+      "title": "이름 재입력",
+      "story": {
+        "card": "8",
+        "person": "",
+        "title": "스토리카드 8",
+        "html": "나는 누구지?"
+      },
+      "steps": [
+        {
+          "html": "나는 릴리가 맞나?",
+          "image": null
+        },
+        {
+          "html": "릴리의 방에 마지막 기록을 남긴 사람은 누구였는지 다시 생각해 보자.",
+          "image": null
+        },
+        {
+          "html": "릴리의 방까지 도망쳐 온 사람의 이름을 입력하자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "EVA",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.09-alone",
+      "type": "hint",
+      "code": "NONE",
+      "puzzle": "09",
+      "room": "lily",
+      "title": "본인 확인 절차 (ALONE)",
+      "story": {
+        "card": "9",
+        "person": "eva",
+        "title": "스토리카드 9",
+        "html": "좋아하는 단어 하나를 고르라니 생각보다 어렵네. 오늘 마음에 드는 말이라고 내일도 그럴 거라는 법은 없으니까.<br>한참 고민하다가 <b>결국 익숙한 사람들을 떠올렸어.</b> 아무 의미 없는 숫자보다는 낫겠지. 여기에서 보내는 하루하루에 빠지지 않는 이름들이니까.<br>— 에바"
+      },
+      "steps": [
+        {
+          "html": "지금까지 함께했던 다섯 사람을 떠올려 보자.",
+          "image": null
+        },
+        {
+          "html": "화면의 다섯 색은 각각 한 사람을 가리키고 있다.",
+          "image": null
+        },
+        {
+          "html": "ALEX, LILY, OPHELIA, NOAH, EVA. 각 이름의 첫 글자를 순서대로 읽어 보자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "ALONE",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.10-alex-mindmap",
+      "type": "hint",
+      "code": "MIND",
+      "puzzle": "10",
+      "room": "alex",
+      "title": "마인드맵",
+      "story": {
+        "card": "10",
+        "person": "alex",
+        "title": "스토리카드 10",
+        "html": "보고서를 쓰려 했지만 문장으로는 정리되지 않았다. 가능한 방법을 적고, 관계가 있는 생각끼리 선으로 이었다. 항로를 그릴 때처럼 정리하면 무엇을 해야 할지 보일 줄 알았어. 내게는 가장 익숙한 방식이었으니까.<br><b>자네만의 별자리를 찾는다면, 언젠간 정답을 찾을 수 있을 거네.</b><br>— 알렉스"
+      },
+      "steps": [
+        {
+          "html": "별자리 필름이 다시 필요해 보이네.",
+          "image": null
+        },
+        {
+          "html": "마인드맵과 필름에 서로 맞출 수 있는 표식을 찾아 겹쳐 보자.",
+          "image": null
+        },
+        {
+          "html": "표식이 맞았을 때 제일 큰 별과 맞아떨어지는 글자를 확인하고, 번호가 달린 순서대로 이어 보자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "자포자기",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.11-ophelia-7seg",
+      "type": "hint",
+      "code": "SGMT",
+      "puzzle": "11",
+      "room": "ophelia",
+      "title": "7세그먼트",
+      "story": {
+        "card": "11",
+        "person": "ophelia",
+        "title": "스토리카드 11",
+        "html": "<span class=\"dash\" data-who=\"ophelia\">-</span>공동 연구 기록은 암호를 따로 두자. 같이 한 연구인데 나만 열 수 있으면 좀 그렇잖아.<br><span class=\"dash\" data-who=\"eva\">-</span>그럼 이건 어때? <span data-who=\"eva\">나는 단순한 모양으로 글자를 만드는 게 재밌더라.</span><br><span class=\"dash\" data-who=\"ophelia\">-</span>좋아. 암호에 쓸 말은 우리가 이 연구를 계속하는 이유로 정하자. 가설이 실패하는 날에도 잊지 않도록 말야.<br>— 오펠리아 · <span data-who=\"eva\">에바</span>"
+      },
+      "steps": [
+        {
+          "html": "네 개의 아이콘은 각각 네 가지의 특성을 나타낸다.",
+          "image": null
+        },
+        {
+          "html": "색·물결·둥근 부분·3이 각각 어떤 세그먼트를 고르는 기준인지 확인해 보자.",
+          "image": null
+        },
+        {
+          "html": "특징에 맞는 세그먼트만 골라 보았을 때 어떤 알파벳이 되는지 살펴보고 순서대로 읽자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "HEAL",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.12-noah-cube",
+      "type": "hint",
+      "code": "CUBE",
+      "puzzle": "12",
+      "room": "noah",
+      "title": "큐브",
+      "story": {
+        "card": "12",
+        "person": "noah",
+        "title": "스토리카드 12",
+        "html": "큐브는 마음에 들어. 아무리 복잡해 보여도 결국 계산한 대로 움직이거든. 사람들은 그렇지가 않아. 가능성이 없다는 걸 알면서도 희망이니 책임이니 떠들어 대지.<br><b>뭔가를 찾고 있는 거라면 바탕화면에 있는 큐브 프로그램에 숨겨 뒀다.</b> 계산할 줄 모르는 놈들은 못 열겠지만.<br>— 노아"
+      },
+      "steps": [
+        {
+          "html": "일지 속에서 방향을 뜻하는 글자나 단어를 찾아보자.",
+          "image": null
+        },
+        {
+          "html": "포스터의 방향 기준과 중앙 행성을 확인하고, 각 날짜에서 얻은 방향대로 블록 사이를 이동해 보자.",
+          "image": null
+        },
+        {
+          "html": "날짜순으로 방향을 적용해 도착한 칸의 알파벳을 모아 읽어 보자.",
+          "image": null
+        },
+        {
+          "html": "얻은 단어를 노아 태블릿의 큐브 프로그램에 입력해 보자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "BRAIN",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.13-eva-handbell",
+      "type": "hint",
+      "code": "BELL",
+      "puzzle": "13",
+      "room": "eva",
+      "title": "핸드벨",
+      "story": {
+        "card": "13",
+        "person": "eva",
+        "title": "스토리카드 13",
+        "html": "오펠리아와 같이 진행한 실험의 후속 검증은 내가 맡기로 했다.<br>실험은 역시 재미없네. <b>잠금만큼은 내가 좋아하는 음악으로 정했어.</b><br>복잡한 것들은 자꾸 잊어도 익숙한 멜로디는 오래 남으니까. 이 상자를 볼 때마다 실험 생각만 나지는 않았으면 좋겠다.<br>— 에바"
+      },
+      "steps": [
+        {
+          "html": "흘러나오는 멜로디와 핸드벨의 음을 비교해 보자.",
+          "image": null
+        },
+        {
+          "html": "파란색 핸드벨에서 시작해, 다음 음을 낼 핸드벨이 어느 방향에 있는지 찾아보자.",
+          "image": null
+        },
+        {
+          "html": "‘솔미미 파레레 도레미파솔솔솔’을 따라 이동한 방향을 적고, 그 순서대로 상자의 방향자물쇠를 움직이자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "→↓←←↓→→↑←↑←→",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.14-lily-keyboard",
+      "type": "hint",
+      "code": "SECU",
+      "puzzle": "14",
+      "room": "lily",
+      "title": "키보드",
+      "story": {
+        "card": "14",
+        "person": "lily",
+        "title": "스토리카드 14",
+        "html": "네가 잊고 지내는 동안에도 나는 기억하고 있었어. 오랫동안 네가 아무것도 묻지 않아서 다행이라고 생각했어. 그러다 네가 처음으로 물어 왔을 때, 나는 얼버무리고 말았지.<br>그래도 끝까지 모르게 둘 수는 없잖아. 내가 또 말할 용기를 못 낼까 봐, 여기에 남겨 둬.<br>— 릴리"
+      },
+      "steps": [
+        {
+          "html": "그림과 키보드 배열을 함께 놓고 비교해 보자.",
+          "image": null
+        },
+        {
+          "html": "자료가 가리키는 키들을 따라 읽으면 영어 단어가 나타난다.",
+          "image": null
+        },
+        {
+          "html": "해당 단어들을 각각 숫자로 바꾸고, 보안 절차 단계 순서대로 이어서 입력하자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "4610",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.15-love",
+      "type": "hint",
+      "code": "LAST",
+      "puzzle": "15",
+      "room": "lily",
+      "title": "본인 확인 절차 (LOVE)",
+      "story": {
+        "card": "15",
+        "person": "vea",
+        "title": "스토리카드 15",
+        "html": "더 이상 혼자가 아니다."
+      },
+      "steps": [
+        {
+          "html": "ALONE을 가장 좋아하던 에바였지만, 지금의 에바가 내릴 답은 달라졌다.",
+          "image": null
+        },
+        {
+          "html": "알렉스가 떠난 뒤 화면에 남은 단어를 읽어 보자.",
+          "image": null
+        },
+        {
+          "html": "노아의 N 자리에 비아가 건네준 V를 넣어 보자.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "LOVE (V를 드래그한다)",
+        "image": null
+      }
+    },
+    {
+      "key": "hint.16-lever",
+      "type": "hint",
+      "code": "LVER",
+      "puzzle": "16",
+      "room": "lily",
+      "title": "최종 선택",
+      "story": {
+        "card": "16",
+        "person": "eva",
+        "title": "스토리카드 16",
+        "html": "막다른 곳에 서면, 눈앞에 보이는 길이 전부인 것처럼 느껴질 때가 있다.<br>그럴 때일수록 잠깐 멈춰서 주위를 둘러봐. 무슨 일이 닥쳐도 정신만 잘 차리면, 다음 발을 디딜 수 있을 테니까.<br>— 에바"
+      },
+      "steps": [
+        {
+          "html": "조금만 기다려 보자. 뭔가 생각이 더 날 수도 있으니까.",
+          "image": null
+        },
+        {
+          "html": "에바의 태블릿에서 설계도 파일이 좀 달라진 것 같기도 하다.",
+          "image": null
+        },
+        {
+          "html": "원래는 탈출 프로젝트였는데, 왜 ‘행성탈출 프로젝트’라고 하는 걸까?",
+          "image": null
+        },
+        {
+          "html": "",
+          "image": "lever-planet-escape.png"
+        },
+        {
+          "html": "에바의 금고에 있던 고리를 레버에 끼울 수 있을 것 같아.",
+          "image": null
+        }
+      ],
+      "answer": {
+        "html": "에바의 금고에 있던 고리를 끼워서, 위에서 봤을 때 화살표가 지구를 가리키게 하면 위로 올릴 수 있다.",
+        "image": null
+      }
+    },
+    {
+      "key": "story.13-5-bonus",
+      "type": "bonus-lock",
+      "code": "FUEL",
+      "card": "13.5",
+      "person": "eva",
+      "title": "스토리카드 13.5",
+      "steps": [
+        {
+          "html": "제온을 추진 연료로 활용할 수 있을지 실험한 자료가 들어 있다. 아직 별 소득은 없다.<br>암호는 이번에도 내가 좋아하는 걸 사용했어.<br>말장난, 그리고 음악.<br>— 에바",
+          "image": null
+        }
+      ],
+      "answer": null
+    }
+  ]
+}

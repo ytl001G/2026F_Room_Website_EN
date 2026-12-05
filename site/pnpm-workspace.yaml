@@ -1,0 +1,8 @@
+packages:
+  - "."
+
+onlyBuiltDependencies:
+  - "@roomkit/client"
+  - "@roomkit/helper-react"
+  - "@tailwindcss/oxide"
+  - esbuild
