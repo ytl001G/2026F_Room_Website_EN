@@ -688,12 +688,12 @@ describe('메인 컴퓨터 — 안전 모드 링', () => {
     expect(screen.queryByTestId('ring-hint')).toBeNull();
     expect(screenOf('safemode-ring')).not.toBeNull();
     expect(calls('main:approvals-needed')).toHaveLength(1);
-    // 이름표: 차례가 아닌 사람 → "It is not this turn yet.", 기록 확인 중인 오펠리아 → 그 방 안내, 이미 승인한 알렉스 → 아무것도(2026-11-14)
+    // 이름표: 차례가 아닌 사람 → "It is not this member\'s turn yet.", 기록 확인 중인 오펠리아 → 그 방 안내, 이미 승인한 알렉스 → 아무것도(2026-11-14)
     fireEvent.click(document.querySelector('[data-person="noah"]')!);
-    expect(screen.getByText('It is not this turn yet.')).toBeInTheDocument();
+    expect(screen.getByText('It is not this member\'s turn yet.')).toBeInTheDocument();
     expect(calls('main:ring-not-turn')).toHaveLength(1); // 음성 1-22는 서버
     expect(screen.queryByRole('button', { name: 'OK' })).toBeNull(); // 확인 버튼 없이 저절로 닫힌다(2026-11-15)
-    await waitFor(() => expect(screen.queryByText('It is not this turn yet.')).toBeNull(), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByText('It is not this member\'s turn yet.')).toBeNull(), { timeout: 4000 });
     fireEvent.click(document.querySelector('[data-person="ophelia"]')!);
     expect(screen.getByText("Please check the records in Ophelia's room.")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText("Please check the records in Ophelia's room.")).toBeNull(), { timeout: 4000 });
@@ -891,7 +891,7 @@ describe('방 기기 흐름', () => {
     expect(screen.getByTestId('report-input-result')).toHaveTextContent('Incorrect');
     expect(trigger.mock.calls.map((c) => c[0])).toEqual(['ophelia:wrong']); // 오답음만
     await userEvent.clear(screen.getByLabelText('Report password'));
-    await userEvent.type(screen.getByLabelText('Report password'), 'end{enter}');
+    await userEvent.type(screen.getByLabelText('Report password'), 'optimalsolution{enter}');
     expect(trigger).toHaveBeenCalledWith('ophelia:hidden-early');
     expect(calls('ophelia:private-opened')).toHaveLength(0);
   });
@@ -900,7 +900,7 @@ describe('방 기기 흐름', () => {
     const { rerender } = start('ophelia', home('ophelia', 'public', { autoOpen: { folder: 'ophelia', doc: 'report', nonce: 40 } }));
     await login();
     expect(screen.queryByRole('button', { name: /정답 처리/ })).toBeNull();
-    await userEvent.type(screen.getByLabelText('Report password'), 'end{enter}');
+    await userEvent.type(screen.getByLabelText('Report password'), 'optimalsolution{enter}');
     expect(calls('ophelia:hidden-early')).toHaveLength(1);
     expect(screen.queryByTestId('report-glitch')).toBeNull();
     expect(document.querySelector('[data-paragraph="nh-1"]')).toBeNull();
@@ -917,7 +917,7 @@ describe('방 기기 흐름', () => {
   it('오펠리아: 열린 구역의 값은 "Already unlocked", 2부 차례에 HEAL → ophelia:joint-opened(한 번)', async () => {
     const { unmount } = start('ophelia', home('ophelia', 'private', { autoOpen: { folder: 'ophelia', doc: 'report', nonce: 5 } }));
     await login();
-    await userEvent.type(screen.getByLabelText('Report password'), 'quest{enter}');
+    await userEvent.type(screen.getByLabelText('Report password'), 'endlessresearch{enter}');
     expect(screen.getByTestId('report-input-result')).toHaveTextContent('Already unlocked');
     expect(trigger).not.toHaveBeenCalled(); // 이미 해제됨은 오답이 아니다
     unmount();
@@ -964,7 +964,7 @@ describe('방 기기 흐름', () => {
     expect(shownSections()).toEqual([]);
     await pageUntil(() => shownSections().includes('input'));
     expect(screen.getByRole('img', { name: 'Hint code HIDE' })).toBeInTheDocument(); // 보고서 암호 칸에는 HIDE(바탕화면에는 없다)
-    await userEvent.type(screen.getByLabelText('Report password'), 'END');
+    await userEvent.type(screen.getByLabelText('Report password'), 'OPTIMALSOLUTION');
     await userEvent.click(screen.getByRole('button', { name: 'Enter' }));
     expect(trigger).toHaveBeenCalledWith('ophelia:hidden-opened');
   });
@@ -1961,8 +1961,8 @@ describe('디버그 모드', () => {
     await pageUntil(() => shownSections().includes('input'));
     expect(screen.queryByRole('button', { name: /정답 처리/ })).toBeNull();
     await msg('debug.set', { on: true });
-    expect(screen.getAllByRole('button', { name: /정답 처리/ }).map((b) => b.textContent)).toEqual(['정답 처리: QUEST', '정답 처리: END']);
-    await userEvent.click(screen.getByRole('button', { name: '정답 처리: QUEST' }));
+    expect(screen.getAllByRole('button', { name: /정답 처리/ }).map((b) => b.textContent)).toEqual(['정답 처리: ENDLESSRESEARCH', '정답 처리: OPTIMALSOLUTION']);
+    await userEvent.click(screen.getByRole('button', { name: '정답 처리: ENDLESSRESEARCH' }));
     expect(calls('ophelia:private-opened')).toHaveLength(1);
   });
 

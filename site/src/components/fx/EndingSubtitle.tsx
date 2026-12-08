@@ -25,7 +25,8 @@ const splitOf = (params: Record<string, unknown> | undefined, lineIndex: number 
  * 두 줄로 넘어가는 긴 줄은 대사 params.splits대로 앞부분 → (ms 뒤) 뒷부분으로 나눠 띄운다.
  */
 export function EndingSubtitle({ html, css, params, lineIndex }: { html: string | null; css: string; params?: Record<string, unknown>; lineIndex?: number }) {
-  const live = html && /\bsp-end\b/.test(html) ? html : null;
+  // 영어판: 음성은 한국어라 모든 대사 줄에 자막을 띄운다(화면에 글로 뜨는 에바의 메모 sp-memo·쉼 줄 sp-empty는 빼고).
+  const live = html && /\bsp\b/.test(html) && !/\bsp-(memo|empty)\b/.test(html) ? html : null;
   const split = live ? splitOf(params, lineIndex) : null;
   const parts = live && split ? splitLine(live, split.at) : null;
   const [part, setPart] = useState(0);

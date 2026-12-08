@@ -250,7 +250,7 @@ body,
 #proto .ph .scard .bracket { fill: none; stroke: var(--ink); stroke-width: 10; stroke-linejoin: round; stroke-linecap: round; }
 #proto .ph .scard .label { font: 700 40px 'Orbitron', monospace; letter-spacing: 6px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
 #proto .ph .scard .scol {
-  position: absolute; inset: 0 calc(140 * 100cqw / 1559);
+  position: absolute; inset: 0 calc(118 * 100cqw / 1559); /* 영어판: 양옆 140 → 118(긴 영어 글이 덜 줄어들게) */
   display: grid; grid-template-columns: fit-content(100%); grid-template-rows: 100%; justify-content: center;
   font: 400 calc(70.2 * 100cqw / 1559) / 1.5 'Orbit', sans-serif; color: #ece8f2; word-break: keep-all; text-align: left;
 }

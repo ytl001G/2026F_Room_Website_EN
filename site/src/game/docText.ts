@@ -76,15 +76,15 @@ const MEMO2: DocText = {
 export const ALEX_MEMO_TEXT: DocText = {
   paragraphs: P('am', [
     'No supply ship has come since comms went down. The government must have abandoned us.',
-    "Discarded once we'd served our purpose. Is this how the lab mice in Ophelia's report felt? It's a wretched thing.",
-    "After much thought, I decided not to tell the team. It's enough that I alone feel this.",
+    "Discarded once we'd served our purpose. Is this how the lab mice in Ophelia's report felt? It's a miserable feeling.",
+    "After much thought, I decided not to tell the team. It's enough that I carry this alone.",
     "When the supplies run out, I'll have to tell them the truth…",
   ]),
 };
 
 export const MEMORY_TEXT: DocText = {
   paragraphs: [
-    ...P('mem', ['Eva keeps bringing up her childhood lately.', "She says she can't quite remember, then asks the same thing again a few days later.", '**...I remember, though.**', "These days I don't know how much it's okay to tell her."]),
+    ...P('mem', ['Eva keeps bringing up her childhood lately.', "She says she can't quite remember, then asks the same thing again a few days later.", '**...I remember, though.**', "These days I don't know how much I should tell her."]),
     { id: 'mem-sign', text: '— Lily', sign: true },
   ],
 };
@@ -101,7 +101,7 @@ export const LAST_RECORD_TEXT: DocText = {
         'Oh, this is bad.',
         "I barely got away, and I'm writing this on Lily's computer.",
         'On the day I was supposed to do research with Ophelia, I went to the lab and found her collapsed on the floor.',
-        'Before I could even be shocked, someone hiding behind me hit me on the head.',
+        'Before the shock could even sink in, someone hiding behind me hit me over the head.',
         'When I came to, Lily and I were both tied up in the lab.',
       ].join('\n'),
       [
@@ -113,7 +113,7 @@ export const LAST_RECORD_TEXT: DocText = {
         'My head went hazy, and just before I passed out, Lily whispered to me.',
         'There was a lab scalpel on the floor right next to my hand.',
         'While Noah was busy ranting to himself, I cut the rope with the scalpel, but I got caught trying to free Lily too.',
-        "I shook off Noah as he lunged at me and ran, and where I ended up is here, Lily's room.",
+        "Noah lunged at me, but I shook him off and ran, and I ended up here, in Lily's room.",
       ].join('\n'),
       [
         "Strangely, Noah didn't chase me any further. But I keep hearing his voice. As if he's talking right next to me.",
@@ -147,8 +147,8 @@ export const RESULTS_TEXT: DocText = {
 export const PRIVATE_MEMO_TEXT: DocText = {
   color: 'var(--c-eva)',
   paragraphs: P('pm', [
-    'That mouse with multiple personalities keeps bothering me... Different memories, all inside one mouse.',
-    'It reminds me of my contact with the government. One person dispatched. I thought it was a lie at first, but when I looked into it, a lot of things were off. Food and water have been logged as single portions from the very start, and all five spacesuits are the same size.',
+    'I can\'t stop thinking about that mouse with multiple personalities... Different memories, all inside one mouse.',
+    'It reminds me of what the government told me. Only one person was sent. I thought it was a lie at first, but when I looked into it, a lot of things were off. Food and water have been logged as single portions from the very start, and all five spacesuits are the same size.',
     'Could we really be one person? Alex, Lily, Ophelia, Noah… and me.',
   ]),
 };

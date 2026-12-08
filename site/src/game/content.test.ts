@@ -16,11 +16,11 @@ describe('보고서 원문 구성', () => {
     expect(publicReportPages.map((p) => p.title)).toEqual(['Planet Day 12', 'Planet Day 17', 'Planet Day 25', 'Planet Day 27', 'Planet Day 30']);
     expect(privateReportPages.map((p) => p.title)).toEqual(['Planet Day 31', 'Planet Day 42', 'Planet Day 48']);
     const clues = (pages: typeof publicReportPages) => pages.flatMap((p) => p.paragraphs.flatMap((p) => p.runs?.filter((r) => r.clue).map((r) => r.text) ?? [])).join('');
-    expect(clues(publicReportPages).toUpperCase()).toBe('QUEST'); // 영어판: 낱말 속 한 글자씩(소문자)
-    expect(clues(privateReportPages).toUpperCase()).toBe('END');
+    expect(clues(publicReportPages).toUpperCase()).toBe('ENDLESSRESEARCH'); // 영어판: 낱말 조각(소문자)
+    expect(clues(privateReportPages).toUpperCase()).toBe('OPTIMALSOLUTION');
     expect(publicReportPages[0].paragraphs).toHaveLength(1);
     expect(publicReportPages[1].paragraphs[0].text).toContain('Days later it still found its way without getting lost.');
-    expect(privateReportPages[0].paragraphs[0].text).toBe('I raised the Xeon concentration to the maximum. The subject gradually lost movement and its response to outside stimuli, and soon stopped all activity. It looks as if the high concentration of Xeon destroyed its brain.');
+    expect(privateReportPages[0].paragraphs[0].text).toBe('I raised the Xeon concentration past the optimal level, all the way to the maximum. The subject gradually lost movement and its response to outside stimuli, and soon stopped all activity. It looks as if the high concentration of Xeon destroyed its brain.');
   });
 
   it('원문 인라인 조각과 문단 텍스트가 일치하며 서버 낭독용 문단 id를 유지한다', () => {
@@ -215,7 +215,7 @@ describe('roomContent (stage → 내용)', () => {
     const p = c('p2-open').paragraphs!;
     expect(p.filter(({ id, speaker }) => id.startsWith('c1-') && speaker === 'gov').map(({ id }) => id)).toEqual(['c1-2', 'c1-4', 'c1-8', 'c1-10', 'c1-12']);
     expect(p.find((x) => x.id === 'c1-6')).toBeUndefined(); // Ω의 (정적)은 화면에 없다(음성의 5초 정적)
-    expect(p.find((x) => x.id === 'c1-5')!.text).toContain('I judge the mission objective to be complete.');
+    expect(p.find((x) => x.id === 'c1-5')!.text).toContain('I consider the mission objective complete.');
     expect(p.filter(({ id, speaker }) => id.startsWith('c2-') && speaker === 'gov').map(({ id }) => id)).toEqual(['c2-3', 'c2-5', 'c2-6', 'c2-8', 'c2-10', 'c2-12', 'c2-14']);
     expect(p[0]).toMatchObject({ heading: 'Planet Day 17', speaker: 'alex', text: 'This is Alpha. This is Alpha.' });
     expect(p[16]).toMatchObject({ id: 'c1-18', text: 'thisisAlphathisisAlphathisisAlphathisisAlphathisisAlphathisisAlphathisisAlphathisisAlphathisis' });
@@ -382,18 +382,18 @@ describe('로그인 모드(§11.6)', () => {
 
 describe('오펠리아 보고서 입력칸 판정(reportAnswer)', () => {
   it('끝없는탐구: 공개 단계에서 비공개 기록, 최적해를 먼저 연 분기에서는 -early, 열린 뒤엔 이미 해제됨', () => {
-    expect(reportAnswer('public', ' qu est ')).toBe('ophelia:private-opened');
-    expect(reportAnswer('public-hidden', 'QUEST')).toBe('ophelia:private-opened-early');
-    for (const stage of ['private', 'hidden-done', 'p2-joint-locked']) expect(reportAnswer(stage, 'QUEST'), stage).toBe('already');
+    expect(reportAnswer('public', ' endless Research ')).toBe('ophelia:private-opened');
+    expect(reportAnswer('public-hidden', 'ENDLESSRESEARCH')).toBe('ophelia:private-opened-early');
+    for (const stage of ['private', 'hidden-done', 'p2-joint-locked']) expect(reportAnswer(stage, 'ENDLESSRESEARCH'), stage).toBe('already');
   });
 
   it('최적해: 넣은 시점에 따라 hidden-* 분기, 열린 뒤엔 이미 해제됨', () => {
-    expect(reportAnswer('public', 'END')).toBe('ophelia:hidden-early');
-    expect(reportAnswer('private', 'END')).toBe('ophelia:hidden-early-2');
-    expect(reportAnswer('private-done', 'END')).toBe('ophelia:hidden-late');
-    expect(reportAnswer('private-done-noah-open', 'END')).toBe('ophelia:hidden-late-2');
-    expect(reportAnswer('hidden-available', 'END')).toBe('ophelia:hidden-opened');
-    for (const stage of ['hidden', 'public-hidden', 'private-hidden', 'hidden-done', 'p2-joint']) expect(reportAnswer(stage, 'END'), stage).toBe('already');
+    expect(reportAnswer('public', 'OPTIMALSOLUTION')).toBe('ophelia:hidden-early');
+    expect(reportAnswer('private', 'OPTIMALSOLUTION')).toBe('ophelia:hidden-early-2');
+    expect(reportAnswer('private-done', 'OPTIMALSOLUTION')).toBe('ophelia:hidden-late');
+    expect(reportAnswer('private-done-noah-open', 'OPTIMALSOLUTION')).toBe('ophelia:hidden-late-2');
+    expect(reportAnswer('hidden-available', 'OPTIMALSOLUTION')).toBe('ophelia:hidden-opened');
+    for (const stage of ['hidden', 'public-hidden', 'private-hidden', 'hidden-done', 'p2-joint']) expect(reportAnswer(stage, 'OPTIMALSOLUTION'), stage).toBe('already');
   });
 
   it('HEAL은 2부 p2-joint-locked에서만 공동 연구를 열고, 그 전엔 오답', () => {

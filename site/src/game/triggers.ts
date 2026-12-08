@@ -100,8 +100,8 @@ export const ANSWERS = {
   alone: 'ALONE',
   alex1: 'STAR', // 항법판·별자리 필름(문제 2)
   ophelia1: 'REPORT', // 스토리카드 3
-  report1: 'QUEST', // 영어판(한국어판 끝없는탐구)
-  report2: 'END', // 영어판(한국어판 최적해)
+  report1: 'ENDLESSRESEARCH', // 영어판(한국어판 끝없는탐구) — 낱말 조각 END·LESS·RE·SEAR·CH
+  report2: 'OPTIMALSOLUTION', // 영어판(한국어판 최적해) — OPTIMAL·SOLU·TION
   noah1: { top: 'PLANET', bottom: 'ESCAPE' } as DualAnswer, // 책장(문제 4): 상단 높이순, 하단 색깔순
   eva1: 'JOIN', // 말장난(문제 6)
   lily1: 'NONE', // 사원증(문제 7)

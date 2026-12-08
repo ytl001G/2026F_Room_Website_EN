@@ -5,11 +5,11 @@ import { Waveform } from '../fx/Waveform';
 
 /** 에바가 『행성』 프로젝트에 남겨 둔 메모(lines.md 18-04…18-07·18-09·18-10, 파란 글씨). */
 export const PLANET_MEMO = [
-  '[Hello. I guess the one reading this is probably me.]',
+  '[Hello. Whoever\'s reading this is probably me.]',
   "[I haven't told anyone yet that Project PLANET exists or how it works.]",
   '[If this is running, it means the escape failed.]',
   '[I made one more just in case. Not ESCAPE, but Project PLANET.]',
-  '[I thought of a way to get everyone rescued, not just me getting out alone.]',
+  '[I came up with a way to get everyone rescued, instead of just me getting out alone.]',
   "[I'm going to send a distress signal to the whole Earth.]",
 ];
 /** 송출 화면에서 반복되는 로그(lines.md 18-36…18-39). */

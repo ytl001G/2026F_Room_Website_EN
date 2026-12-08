@@ -387,6 +387,15 @@ const highlightCues = (key, room, doc, table, cues, { voice = false } = {}) => {
     if (i === 0) { if (para) before.push(cmd); }
     else (lineCues[i - 1] ??= []).push(cmd);
   }
+  // 영어판: 음성이 곧 화면의 문서 글인 구간(voice)은 자막을 끈다 — 첫 문서 줄 전에 끄고, 마지막 문서 줄 뒤에 다시 켠다(그 뒤 줄은 대화라 자막이 뜬다).
+  if (voice) {
+    const voiced = Object.keys(table).map(Number).filter((i) => table[i]);
+    if (voiced.length) {
+      before.unshift(FX(room, 'subtitle', { on: false }));
+      const last = Math.max(...voiced);
+      if (last < count - 1) (lineCues[last] ??= []).unshift(FX(room, 'subtitle', { on: true })); // 마지막 줄이면 대사 다음 명령(PLAY·READ)이 켠다
+    }
+  }
   return { before, lineCues };
 };
 // 음성 문서 재생: 잠금 + 비주얼라이제이션 on → 대사(강조 표대로 read-highlight) → 잠금 해제 → 비주얼라이제이션 off(문서 읽음 처리, 클라이언트가 강조도 끈다).
@@ -402,6 +411,7 @@ const PLAY = (key, room, doc, lines = {}, cues = {}, { section = '' } = {}) => {
       ...before,
       DLG(key, room, lineCues),
     ]),
+    FX(room, 'subtitle', { on: true }), // 마지막 줄 뒤 cue가 돌지 않아도 자막을 다시 켠다
     VIZ(room, false, doc, section),
   ];
 };
@@ -409,7 +419,7 @@ const PLAY = (key, room, doc, lines = {}, cues = {}, { section = '' } = {}) => {
 // 대사 끝에 강조를 끄려면 표에 null을 두거나(마지막 줄이 아니면) 대사 뒤에 HIGHLIGHT(…, null)을 둔다.
 const READ = (key, room, doc, table, cues = {}, { voice = false } = {}) => {
   const { before, lineCues } = highlightCues(key, room, doc, table, cues, { voice });
-  return [...before, ...SAY_ECHO(key, room, lineCues)];
+  return [...before, ...SAY_ECHO(key, room, lineCues), ...(voice ? [FX(room, 'subtitle', { on: true })] : [])];
 };
 // 음성 문서의 줄 id 표. 음성 줄과 문서의 줄(문단)이 일대일이면 everyLine { 0: 'nm-1', 1: 'nm-2', … },
 // 음성 줄 여러 개가 문서의 한 줄(문단)에 들어 있으면 paraGroups(prefix, [문단별 음성 줄 수…]) — 예: paraGroups('em', [2, 2, 1]) = { 0: 'em-1', 1: 'em-1', 2: 'em-2', 3: 'em-2', 4: 'em-3' }.
@@ -862,9 +872,9 @@ hint('00', 'name', 'lily', 'Name Entry', ['If you can\'t remember anything, star
 // 문제 1(본인 확인)은 풀 수 없는 문제 — 스토리카드 1 뒤 「힌트 보기」에 안내 한 줄만(정답 없음, 단계 1개). 메인 본인 확인 화면 우하단에 SELF 배지(GameApp hintCode).
 hint('01', 'verify', 'lily', 'Identity Check', ['This one can\'t be solved. Let\'s move on to the next puzzle.'], null, 'SELF', '1');
 hint('02', 'alex-nav', 'alex', 'Navigation Board', ['Try matching the constellations up in pairs.', 'Looks like they should line up on the brightest star…', 'Line up each pair of same-colored constellations on their alpha star, <br>then combine them in the order shown on the route.'], 'STAR', 'ALEX', '2');
-hint('03', 'ophelia-report', 'ophelia', 'Report Rule', ['Use a certain action to reveal what\'s hidden.', 'Something seems to show up when you drag.', 'Dragging highlights one letter in each Planet Day. Put the letters together in order to get the answer.'], 'QUEST', 'OPHE', '3');
+hint('03', 'ophelia-report', 'ophelia', 'Report Rule', ['Use a certain action to reveal what\'s hidden.', 'Something seems to show up when you drag.', 'Dragging highlights part of a word in each Planet Day. Put the pieces together in order to get the answer.'], 'ENDLESSRESEARCH', 'OPHE', '3');
 hint('04', 'noah-shelf', 'noah', 'Bookshelf', ['There are six books, and you have to enter six letters twice. The capital letters seem to be the password.', 'The arrow on top means ascending book height, and the rainbow below means color order.', 'Sort by height and by color, and read the word that shows up each time.'], 'PLANET / ESCAPE', 'NOAH', '4');
-hint('05', 'ophelia-optimal', 'ophelia', 'Noah\'s Hidden Record', ['Why is "somewhere else" in Noah\'s memo written in a different color?', 'Go back to the records of the person who uses that color, and apply the rule you used before.', 'Read the green letters in Ophelia\'s private record in date order, and enter them in the same field where you entered the password before.'], 'END', 'HIDE', 'noah-memo');
+hint('05', 'ophelia-optimal', 'ophelia', 'Noah\'s Hidden Record', ['Why is "somewhere else" in Noah\'s memo written in a different color?', 'Go back to the records of the person who uses that color, and apply the rule you used before.', 'Read the green word pieces in Ophelia\'s private record in date order, and enter them in the same field where you entered the password before.'], 'OPTIMALSOLUTION', 'HIDE', 'noah-memo');
 hint('06', 'eva-pun', 'eva', 'Wordplay', ['What word does each icon stand for?', 'Put water and a musical note together and you get... a question mark?', 'Connect the lines that match the water and the note and you get a J. The rest should work the same way, right?'], 'JOIN', 'EVA', '6');
 hint('07', 'lily-badge', 'lily', 'ID Badge', ['Pressing LILY brings up a picture. What does it mean?', 'Couldn\'t the triangular hole in the ID badge fit over the triangle in the picture?', 'Line up the badge with the triangle in the picture, and L, I and Y show through the strap hole. Check the letters the corner arrows point to.'], 'NONE', 'LILY', '7');
 hint('08', 'name', 'lily', 'Name Re-entry', ['Am I really Lily?', 'Think again about who left the last record in Lily\'s room.', 'Enter the name of the person who ran all the way to Lily\'s room.'], 'EVA', 'WHOU', '8');
@@ -1006,8 +1016,8 @@ SYSTEM('dlg.verify-countdown', '본인 확인 카운트다운', 'Time limit 10�
 SYSTEM('dlg.approval-order', '승인 순서 안내', 'It is not your turn for approval yet. Approvals proceed in the order the team members were registered.');
 SYSTEM('dlg.approvals-needed', '안전 모드 승인 필요', 'Approval from all five team members is required.');
 for (const person of ['alex', 'ophelia', 'noah', 'eva', 'lily']) {
-  SYSTEM(`dlg.approval-turn.${person}`, `${NAME[person]} 승인 차례`, `It is now time to enter ${NAME[person]}'s approval code.`);
-  if (person !== 'lily') SYSTEM(`dlg.approved.${person}`, `${NAME[person]} 승인 코드 확인`, `${NAME[person]}'s approval code accepted. ${NAME[person]}'s database access granted.`);
+  SYSTEM(`dlg.approval-turn.${person}`, `${NAME[person]} 승인 차례`, `Please enter ${NAME[person]}'s approval code now.`);
+  if (person !== 'lily') SYSTEM(`dlg.approved.${person}`, `${NAME[person]} 승인 코드 확인`, `${NAME[person]}'s approval code accepted. Access to ${NAME[person]}'s database granted.`);
 }
 const REPORT_OPEN_TEXT = 'The research report has been unlocked. The private research record is now available.';
 SYSTEM('dlg.report-unlock', '비공개 연구 기록 잠금 해제', REPORT_OPEN_TEXT);
@@ -1067,7 +1077,7 @@ dialogue('dlg.alex-comm1', '알렉스 통신 기록 — 제17행성일 (음성)'
   N('2-06', L('alex', 'Transmitting the research report now.')),
   OMEGA('2-07', 'Received.', 3),                                                                       // c1-4
   N('2-08', L('alex', 'One more thing to report.')),                                                             // c1-5
-  N('2-09', L('alex', 'I judge the mission objective to be complete. I therefore request the return of all Alpha team members to Earth.')),
+  N('2-09', L('alex', 'I consider the mission objective complete. I therefore request that all Alpha team members be returned to Earth.')),
   N('2-09~', PAUSE(3000)),                                                                              // (정적) — 화면 줄 없음, c1-5에 머문다
   N('2-10', L('alex', 'Omega?')),                                                                      // c1-7
   OMEGA('2-11', 'The report is under review.', 7),                                                            // c1-8
@@ -1096,20 +1106,20 @@ dialogue('dlg.alex-comm2', '알렉스 통신 기록 2부 — 제26행성일 (복
   N('10-18', L('eva', 'Hey. Everything you receive shows up in the chat window, you know. Why are you ignoring me?')),                        // c2-2 (10-19를 10-18에 합침)
   OMEGA('10-21', 'Alpha\'s objective has been achieved.', 2),                                                       // c2-3
   N('10-22', L('eva', 'Why did you abandon us?')),                                                         // c2-4
-  N('10-23', L('eva', 'It\'s not like you have so much money that you can throw away five astronauts on a place like this.')),
+  N('10-23', L('eva', 'It\'s not like you\'ve got money to burn. You can\'t just throw away five astronauts in a place like this.')),
   OMEGA('10-24', 'Hah… I knew this would happen.', 4),                                                        // c2-5
   OMEGA('10-25', 'Listen. Project ALPHA sent exactly one person.', 5),                                  // c2-6
   N('10-26', L('eva', 'What are you talking about?')),                                                                 // c2-7
-  N('10-27', L('eva', 'Sorry for joking around, but it\'s pretty childish of you to throw it right back.')),
+  N('10-27', L('eva', 'Sorry for joking around, but throwing it right back at me is pretty childish.')),
   OMEGA('10-28', 'No more small talk.', 7),                                                          // c2-8
   OMEGA('10-29', 'The return request is denied.', '7.split-1'),
   N('10-30', L('eva', 'At least tell me why.')),                                                          // c2-9
   N('10-31', L('eva', 'What did we do that was so wrong?')),
-  OMEGA('10-32', 'The individual in question was ruled to require isolation in the pre-mission psychiatric evaluation.', 9),                         // c2-10
+  OMEGA('10-32', 'The pre-mission psychiatric evaluation found that the individual in question required isolation.', 9),                         // c2-10
   OMEGA('10-33', 'In short, return to Earth is not permitted.', '9.split-1'),
   N('10-34', L('eva', 'Psychiatric evaluation…?')),                                                                  // c2-11
   OMEGA('10-35', 'This comm log will be erased.', 11),                                                       // c2-12
-  OMEGA('10-36', 'From now on, we will stop responding on the Alpha channel.', '11.split-1'),
+  OMEGA('10-36', 'From this point on, we will no longer respond on the Alpha channel.', '11.split-1'),
   N('10-37', L('eva', 'Omega.')),                                                                      // c2-13
   OMEGA('10-38', 'End of transmission.', 13),                                                                     // c2-14
   N('10-39', L('eva', 'Omega, please.')),                                                              // c2-15
@@ -1141,7 +1151,7 @@ const EVA_MEMO_LINES = voiceMap('dlg.eva-memo', 'em', [2, 2, 1, 1, 1, 3, 2, 2, 1
 dialogue('dlg.noah-memo', '노아의 메모 (음성)', [L('noah', 'I moved the information I have somewhere else. Don\'t bother looking for it.')]);
 // 노아(분기): 최적해를 먼저 찾아 숨겨진 기록을 이미 열어 본 팀 — 메모(음성 문서)의 내용 자체가 다르다. 노아의 대사 뒤 시스템이 잠금 해제를 알린다.
 dialogue('dlg.noah-early', '노아 1부(분기) — 벌써 열어 봤잖아', [
-  L('noah', 'Everything I know is inside "the end". If you can\'t find that, this is where it ends.', 'sp-echo'),
+  L('noah', 'Everything I know is inside "the optimal solution". If you can\'t find that, this is where it ends.', 'sp-echo'),
   L('noah', '…What? You already opened it?', 'sp-echo'),
   L('noah', 'How boring.', 'sp-echo'),
   SYS('The extra lock has already been released. Proceeding to Eva\'s approval step.'),
@@ -1177,7 +1187,7 @@ dialogue('dlg.last-record', '마지막 기록 (음성)', [
   N('7-03', L('eva', 'Oh, this is bad.')),                                                                 // lr-1
   N('7-04', L('eva', 'I barely got away, and I\'m writing this on Lily\'s computer.')),
   N('7-05', L('eva', 'On the day I was supposed to do research with Ophelia, I went to the lab and found her collapsed on the floor.')),
-  N('7-06', L('eva', 'Before I could even be shocked, someone hiding behind me hit me on the head.')),
+  N('7-06', L('eva', 'Before the shock could even sink in, someone hiding behind me hit me over the head.')),
   N('7-07', L('eva', 'When I came to, Lily and I were both tied up in the lab.')),
   N('7-08', L('eva', 'Noah was furious, saying he\'d "caught the traitor who tried to run away alone". He seems to have completely misread my plan.')), // lr-2
   N('7-09', L('eva', 'Then he kept repeating the same thing like a madman.')),
@@ -1186,7 +1196,7 @@ dialogue('dlg.last-record', '마지막 기록 (음성)', [
   N('7-11', L('eva', 'My head went hazy, and just before I passed out, Lily whispered to me.')),                      // lr-3
   N('7-12', L('eva', 'There was a lab scalpel on the floor right next to my hand.')),
   N('7-13', L('eva', 'While Noah was busy ranting to himself, I cut the rope with the scalpel, but I got caught trying to free Lily too.')),
-  N('7-14', L('eva', 'I shook off Noah as he lunged at me and ran, and where I ended up is here, Lily\'s room.')),
+  N('7-14', L('eva', 'Noah lunged at me, but I shook him off and ran, and I ended up here, in Lily\'s room.')),
   N('7-15', L('eva', 'Strangely, Noah didn\'t chase me any further.')),                                         // lr-4
   N('7-16', L('eva', 'But I keep hearing his voice.')),
   N('7-17', L('eva', 'As if he\'s talking right next to me.')),
@@ -1306,7 +1316,7 @@ dialogue('dlg.ophelia2-closed', '오펠리아 2부 — 보고서를 닫음', [L(
 dialogue('dlg.ophelia2-open', '오펠리아 2부 — 공동 연구 구역 열림', [L('vea', 'Oh, it opened. Quick, read it.')]);
 dialogue('dlg.ophelia2-after', '오펠리아 2부 — 공동 연구 기록을 짚으며', [
   N('11-08', L('vea', 'Wow, several minds in one body. That\'s so cool.')),
-  N('11-09', L('vea', 'It says if one mouse has several personalities, Xeon only affects the personality that\'s aware it got injected.')),
+  N('11-09', L('vea', 'It says when one mouse has several personalities, Xeon only affects the one that knows it was injected.')),
   N('11-10', L('vea', 'So the other personalities are fine?')),
   N('11-11', L('vea', 'This one\'s a recovery experiment. It says even a brain that\'s stopped might be woken up again if its structure is still there.')),
   N('11-12', L('vea', 'I really want to know the results… the file was moved? By who?')),
@@ -1321,14 +1331,14 @@ dialogue('dlg.noah2-enter', '노아 2부 — 환청', [
   L('vea', 'There could be something we missed.'),
   L('noah', 'It\'s pointless. Whatever you find, the conclusion doesn\'t change.', 'sp-echo'),
   L('vea', 'Let\'s see if anything\'s hidden first.'),
-  L('noah', 'Pretending not to hear me, yet talking back every single time.', 'sp-echo'),
+  L('noah', 'You pretend not to hear me, and yet you talk back every single time.', 'sp-echo'),
   PAUSE(),
   L('vea', '… Anyway, this cube program looks suspicious to me.'),
 ]);
-dialogue('dlg.noah2-cube', '노아 2부 — 큐브 프로그램을 열고', [L('vea', 'You can turn it up to five times. It looks like you could solve it if you entered something.')]);
+dialogue('dlg.noah2-cube', '노아 2부 — 큐브 프로그램을 열고', [L('vea', 'It can be turned up to five times. I think entering the right thing would solve it.')]);
 dialogue('dlg.noah2-closed', '노아 2부 — 큐브 프로그램을 닫음', [L('vea', 'Hey, why\'d you close it? I\'m telling you, that cube is the most suspicious thing in this room.')]);
 dialogue('dlg.noah2-after', '노아 2부 — 노아의 기록 음성과 대화', [
-  N('12-13', L('noah', 'Once, I used to look up at that sky and think about going back.')),            // n2-1
+  N('12-13', L('noah', 'There was a time I looked up at that sky and thought about going back.')),            // n2-1
   N('12-14', L('noah', 'I wanted to see a blue sky again, just once.')),
   N('12-15', L('noah', 'But it\'s all over now.')),
   N('12-16', L('noah', '<b>We will die miserably here.</b>')),
@@ -1416,13 +1426,13 @@ dialogue('dlg.lily2-confession', '릴리 2부 — 고백', [
   N('14-15~', PAUSE()),
   N('14-16', L('lily', 'When you were little, you spent a lot of time playing alone.')),
   N('14-17', L('lily', 'So you made your own friends.')),
-  N('14-18', L('lily', 'I stayed by your side and watched over you. When you had no courage, Alex stepped in, and when you got curious, Ophelia did.')),
+  N('14-18', L('lily', 'I stayed by your side and watched over you. When you needed courage, Alex stepped in, and when you got curious, Ophelia did.')),
   N('14-19', L('lily', 'Noah… caused trouble every time you were bored.')),
   N('14-20', L('noah', 'Wait, why am I the only one introduced like that?', 'sp-echo')),
   N('14-21', L('lily', 'Because it\'s true.')),
   N('14-22', L('ophelia', 'It is, though.')),
   N('14-22~', PAUSE()),
-  N('14-23', L('lily', 'At first we were just imaginary friends. But the more you left to us, the more real we became. Until we came to think we were different people from you.')),
+  N('14-23', L('lily', 'At first we were just imaginary friends. But the more you left to us, the more real we became. Until we came to believe we were separate people from you.')),
   N('14-24', L('lily', 'Even after everyone forgot, I remembered. That was my role.')),
   N('14-25', L('lily', 'I kept it a secret from you. I thought that was how to protect you.')),
   N('14-26', L('lily', 'Looking back… it wasn\'t my decision to make…')),
@@ -1492,7 +1502,7 @@ dialogue('dlg.love-activated', 'LOVE 제출 → 레버 재활성화', [
 dialogue('dlg.lever-final', '최종 선택 — 레버 앞', [
   L('noah', 'There. Now just pull it down. No need to hold on any longer.', 'sp-echo'),
   L('ophelia', 'You said you dumped the fuel. How does the device even work?'),
-  L('lily', 'I\'ll leave it to your choice.'),
+  L('lily', 'The choice is yours.'),
   L('alex', 'There are no more orders.', 'sp-echo'),
   L('vea', 'I\'m nervous. I\'ve never done anything like this.'),
   SYS('Awaiting the final choice.'),
@@ -1507,7 +1517,7 @@ dialogue('dlg.lever-wait-2', '레버 대기 2 — 에바의 메모가 스친 뒤
 ]);
 dialogue('dlg.lever-wait-3', '레버 대기 3 — 노아', [L('noah', 'Are you going to keep standing there? You think someone\'s going to tell you the answer?', 'sp-echo')]);
 dialogue('dlg.lever-wait-4', '레버 대기 4 — 다른 방법', [
-  L('ophelia', 'Everyone keeps telling you to choose whether to pull the lever down or not, but could there be another way?'),
+  L('ophelia', 'Everyone keeps telling you to choose: pull the lever down or don\'t. But couldn\'t there be another way?'),
   L('noah', 'Another way? What, push it up?', 'sp-echo'),
 ]);
 dialogue('dlg.lever-wait-5', '레버 대기 5 — 링이 끼워진 레버가 스친 뒤', [L('lily', 'You\'ve been like that since you were little. Always making one more plan.')]);
@@ -1540,7 +1550,7 @@ dialogue('dlg.ending-escape-2', '탈출 엔딩 — 어둠 속', [
   N('17-17', L('noah', 'If I\'d only dumped the fuel, you\'d have gone looking for yet another way.', 'sp-echo')),
   N('17-18', L('lily', 'That\'s not fair. Eva didn\'t know!')),
   N('17-19', L('noah', 'You\'ll say you didn\'t know.', 'sp-echo')),
-  N('17-20', L('noah', 'But you are me. I only did what you wanted deep down, without even knowing it.', 'sp-echo')),
+  N('17-20', L('noah', 'But you are me. I only did what you wanted deep down, without even realizing it.', 'sp-echo')),
   N('17-22', L('ophelia', 'The temperature\'s dropping. No more oxygen is coming in.')),
   N('17-24', L('vea', 'But I… was only just born.')),
   N('17-25', L('alex', '…I\'m sorry, all of you. For not leading you to the end.', 'sp-echo')),
@@ -1565,12 +1575,12 @@ dialogue('dlg.ending-planet-1', '행성 엔딩 — 『행성』 프로젝트 실
   SYS('Running Project PLANET.'),
   L('noah', 'You could push it up?', 'sp-echo'),
   NO('18-03', L('ophelia', 'Project PLANET? Wasn\'t it the PLANET·ESCAPE project?')),
-  REV(NO('18-04', L('eva', '[Hello. I guess the one reading this is probably me.]', 'sp-memo'))),
+  REV(NO('18-04', L('eva', '[Hello. Whoever\'s reading this is probably me.]', 'sp-memo'))),
   REV(NO('18-05', L('eva', '[I haven\'t told anyone yet that Project PLANET exists or how it works.]', 'sp-memo'))),
   REV(NO('18-06', L('eva', '[If this is running, it means the escape failed.]', 'sp-memo'))),
   REV(L('eva', '[I made one more just in case. Not ESCAPE, but Project PLANET.]', 'sp-memo')),
   NO('18-08', L('ophelia', 'Oh! Down is "ESCAPE", up is "PLANET"! There were two projects from the start!')),
-  REV(NO('18-09', L('eva', '[I thought of a way to get everyone rescued, not just me getting out alone.]', 'sp-memo'))),
+  REV(NO('18-09', L('eva', '[I came up with a way to get everyone rescued, instead of just me getting out alone.]', 'sp-memo'))),
   REV(L('eva', '[I\'m going to send a distress signal to the whole Earth.]', 'sp-memo')),
   SYS('Preparing to broadcast an open distress signal.'),
 ]);
@@ -1590,9 +1600,9 @@ dialogue('dlg.ending-planet-2', '행성 엔딩 — 구조 신호 송출', [
   L('noah', 'That\'s not winning. It just drags out the pain.', 'sp-echo'),
   L('vea', 'I don\'t care. We hold on for a few hours, and then a few hours more.'),
   L('noah', 'How long do you think you can last on what\'s left?', 'sp-echo'),
-  L('vea', 'Hmm.. longer than you think? All of us together only add up to one person\'s share.'),
+  L('vea', 'Hmm… longer than you think? All of us together only use up one person\'s share.'),
   PAUSE(),
-  L('noah', 'So what. The youngest one sure talks a lot.', 'sp-echo'),
+  L('noah', 'So what. For the youngest, you sure talk a lot.', 'sp-echo'),
   L('ophelia', 'I\'ll keep up the research while we wait. Who knows, maybe Xeon can be used as fuel.'),
   L('alex', 'Eva Pelonor. There are no more orders.', 'sp-echo'),
   PAUSE(),

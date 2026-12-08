@@ -343,7 +343,7 @@
 
 /* ── 뇌파 전송 ────────────────────────────────── */
 /* 간격은 창 본문(.mn-dialog__body gap 12px)과 같게. */
-.fx-transmit { width: 760px; display: flex; flex-direction: column; gap: 12px; color: var(--rt-text); }
+.fx-transmit { width: 760px; max-width: 100%; align-self: center; display: flex; flex-direction: column; gap: 12px; color: var(--rt-text); }
 .fx-transmit[data-step='code'] { width: min(600px, 100%); gap: 22px; }
 .fx-transmit__prompt { font-size: 21px; line-height: 1.55; text-align: center; }
 .code-dialog .fx-transmit .mn-input { font-size: 24px; }

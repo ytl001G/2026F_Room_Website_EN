@@ -251,6 +251,17 @@ render = () => {
   if (S.view !== 'main' || S.phase !== 'p2' || S.offline) S.vmap = false;
   const prevHintScroll = scr.querySelector('.hpop .scroll')?.scrollTop ?? 0;
   baseRender();
+  // 영어판: 영어 글은 한국어보다 길다 — 스토리카드 글이 정사각 틀(서명이 있으면 서명 위)을 넘으면 들어갈 때까지 글자를 줄인다(가장 작게 62%).
+  for (const col of scr.querySelectorAll('.scard .scol')) {
+    const text = col.querySelector('.stext'), sig = col.querySelector('.ssig'), box = col.querySelector('.sin');
+    if (!text || !box) continue;
+    for (let k = 1; k >= 0.62; k -= 0.03) {
+      col.style.fontSize = `calc(${(70.2 * k).toFixed(2)} * 100cqw / 1559)`;
+      const t = text.getBoundingClientRect(), b = box.getBoundingClientRect(), pad = parseFloat(getComputedStyle(box).paddingTop) || 0;
+      const floor = sig ? sig.getBoundingClientRect().top - t.height * 0.02 : b.bottom - pad;
+      if (t.height > 0 && t.bottom <= floor && t.top >= b.top + pad - 0.5) break;
+    }
+  }
   // 메인 화면 맨 오른쪽 아래 코드 입력 단추: 원본 「힌트 보기」 → 「스토리」(2026-11-15 — 코드를 넣으면 스토리카드가 먼저, 카드 아래 「힌트 보기」로 힌트).
   const codeBtn = scr.querySelector('.lb-code [data-act="bhint"]');
   if (codeBtn) codeBtn.textContent = 'Story';

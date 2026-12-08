@@ -286,6 +286,8 @@ export function GameApp({ room, bootMs = BOOT_MS, instantFx = false }: { room: R
   useEffect(() => () => stopBusyWatchdog(), []); // eslint-disable-line react-hooks/exhaustive-deps
   // 음성 문서 재생 중인 문서 id(audio.viz 메시지). 비주얼라이제이션은 이 값이 있을 때만 움직인다.
   const [playingDoc, setPlayingDoc] = useState<string | null>(null);
+  // 영어판 자막 끔 구간(서버 fx subtitle {on}): 화면의 문서 글을 그대로 읽는 낭독 구간에는 서버가 자막을 꺼 둔다. ui.reset이면 다시 켠다.
+  const [subtitleOff, setSubtitleOff] = useState(false);
   const playingDocRef = useRef<string | null>(null);
   // 재생 중인 음성이 보고서의 한 구역일 때 그 구역 id(노아의 숨겨진 기록).
   const playingSectionRef = useRef<string | null>(null);
@@ -617,6 +619,7 @@ export function GameApp({ room, bootMs = BOOT_MS, instantFx = false }: { room: R
     loveFxPending.current?.();
     setLoveStep(null);
     setInputLocked(false);
+    setSubtitleOff(false);
     setHighlight(null);
     setToastMsg(null);
     setAttention(null);
@@ -917,6 +920,9 @@ export function GameApp({ room, bootMs = BOOT_MS, instantFx = false }: { room: R
       case 'lever-block':
         // 다시 시도 뒤 레버를 내림(서버 ev.lever.down.blocked, 2026-11-16): 엔딩 대신 레버 화면이 에바 차례(파란 지직·「다른 방법은 언제나 있어.」)로 머문다. 중간으로 되돌리거나 올리면 off.
         setLeverBlock(isTrue(params.on));
+        return;
+      case 'subtitle':
+        setSubtitleOff(params.on === false);
         return;
       case 'heartbeat':
         // 심장 소리 구간 시작·끝(params.on) — 화면이 그 박자로 희미하게 뛴다(레버 대기 6단계 뒤·탈출 엔딩 암전, 끄기는 엔딩 시작·탈출 엔딩 끝).
@@ -2008,7 +2014,8 @@ export function GameApp({ room, bootMs = BOOT_MS, instantFx = false }: { room: R
         {/* 기다리는 전체 화면 연출: 어느 state에서든 맨 위에. */}
         {montage && <RenameMontage key={montage} phase={montage} onDone={finishMontage} />}
         {film && <ConfessionFilm cue={film} onDone={() => setFilm(null)} />}
-        <EndingSubtitle key={resetCount} html={subtitle?.html ?? null} css={subtitle?.css ?? ''} params={subtitle?.params} lineIndex={subtitle?.lineIndex} />
+        {/* 영어판: 화면의 문서 글을 그대로 읽는 낭독 구간은 서버가 자막을 꺼 둔다(fx subtitle {on:false} … {on:true}, author.mjs highlightCues). */}
+        <EndingSubtitle key={resetCount} html={subtitleOff ? null : subtitle?.html ?? null} css={subtitle?.css ?? ''} params={subtitle?.params} lineIndex={subtitle?.lineIndex} />
         {shutdownOn && <ShutdownOverlay onDone={finishShutdown} />}
         {endCard && <EndCard key={resetCount} retry={endCard.retry} credits={endCard.credits} rollMs={endCard.rollMs} onRetry={() => rk.trigger(T.main.retry)} onNo={() => rk.trigger(T.main.retryNo)} />}
         {veaChoice && <VeaChoice key={veaChoice} kind={veaChoice} onPick={(id) => rk.trigger({ ok: T.main.veaOk, again: T.main.veaAgain, yes: T.main.veaYes, no: T.main.veaNo, found: T.main.veaFound, findAgain: T.main.veaFindAgain }[id] ?? T.main.veaYes)} />}
@@ -2210,7 +2217,7 @@ export function GameApp({ room, bootMs = BOOT_MS, instantFx = false }: { room: R
               const say = (text: string) => notice('info', '', text, false, RING_NOTICE_MS);
               if (panel.pending === p) say(`Please check the records in ${PERSON_NAME[p]}'s room.`);
               else if (!panel.pending && panel.current === p) { say(`Please enter the approval code in ${PERSON_NAME[p]}'s room.`); rk.trigger(ringTurnTrigger(p)); }
-              else { say('It is not this turn yet.'); rk.trigger(T.main.ringNotTurn); }
+              else { say('It is not this member\'s turn yet.'); rk.trigger(T.main.ringNotTurn); }
             }}
           >
             {baseOverlays}

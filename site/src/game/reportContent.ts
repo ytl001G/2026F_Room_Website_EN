@@ -1,7 +1,7 @@
 import type { Paragraph, ReportPage } from './content';
 
 // 원문: docs/final_scenario.md(2026-11-10 대조) — 문단 경계를 그대로 유지한다. 영어판(docs/english-glossary.md): 본문은 영어 번역.
-// 숨은 글자 단서(영어판): 공개 기록 Q·U·E·S·T(yellow, 한국어판 끝·없·는·탐·구), 비공개 기록 E·N·D(green, 한국어판 최·적·해). 드래그(선택)했을 때만 드러난다.
+// 숨은 글자 단서(영어판): 낱글자가 아니라 낱말 조각으로 — 공개 기록 END·LESS·RE·SEAR·CH(yellow, 한국어판 끝·없·는·탐·구), 비공개 기록 OPTIMAL·SOLU·TION(green, 한국어판 최·적·해). 드래그(선택)했을 때만 드러난다.
 // 공동 연구 기록의 j33-2·j41-2·j45-2·j-moved는 서버 read-highlight(author.mjs)가 가리키는 id다.
 
 export const publicReportPages: ReportPage[] = [
@@ -14,15 +14,15 @@ export const publicReportPages: ReportPage[] = [
         "text": "I gave Xeon to a mouse that knew the maze quite well. After the dose, it couldn't remember the route it had learned and kept wandering the same passages. It never found the exit before the observation ended.",
         "runs": [
           {
-            "text": "I gave Xeon to a mouse that knew the maze "
+            "text": "I gave Xeon to a mouse that knew the maze quite well. After the dose, it couldn't remember the route it had learned and kept wandering the same passages. It never found the exit before the observation "
           },
           {
-            "text": "q",
+            "text": "end",
             "bold": true,
             "clue": "yellow"
           },
           {
-            "text": "uite well. After the dose, it couldn't remember the route it had learned and kept wandering the same passages. It never found the exit before the observation ended."
+            "text": "ed."
           }
         ]
       }
@@ -34,18 +34,18 @@ export const publicReportPages: ReportPage[] = [
     "paragraphs": [
       {
         "id": "p17-1",
-        "text": "This time I ran the test with a lower concentration of Xeon. Against all expectations, the mouse learned the maze quickly. Days later it still found its way without getting lost.",
+        "text": "This time I ran the test with a less concentrated dose of Xeon. Against all expectations, the mouse learned the maze quickly. Days later it still found its way without getting lost.",
         "runs": [
           {
-            "text": "This time I ran the test with a lower concentration of Xeon. Against all expectations, the mouse learned the maze quickly. Days later it still found its way witho"
+            "text": "This time I ran the test with a "
           },
           {
-            "text": "u",
+            "text": "less",
             "bold": true,
             "clue": "yellow"
           },
           {
-            "text": "t getting lost."
+            "text": " concentrated dose of Xeon. Against all expectations, the mouse learned the maze quickly. Days later it still found its way without getting lost."
           }
         ]
       },
@@ -64,15 +64,15 @@ export const publicReportPages: ReportPage[] = [
         "text": "I repeated the memory-boost experiment on the same subject. Now I'm seeing not only faster learning but a clear rise in intelligence.",
         "runs": [
           {
-            "text": "I repeated the memory-boost experiment on the same subject. Now I'm seeing not only faster learning but a cl"
+            "text": "I "
           },
           {
-            "text": "e",
+            "text": "re",
             "bold": true,
             "clue": "yellow"
           },
           {
-            "text": "ar rise in intelligence."
+            "text": "peated the memory-boost experiment on the same subject. Now I'm seeing not only faster learning but a clear rise in intelligence."
           }
         ]
       },
@@ -94,12 +94,12 @@ export const publicReportPages: ReportPage[] = [
             "text": "The mouse from the repeated memory-boost experiments is gone. I "
           },
           {
-            "text": "s",
+            "text": "sear",
             "bold": true,
             "clue": "yellow"
           },
           {
-            "text": "earched around the cage but couldn't find it."
+            "text": "ched around the cage but couldn't find it."
           }
         ]
       },
@@ -118,15 +118,15 @@ export const publicReportPages: ReportPage[] = [
         "text": "Someone opened my research records. I thought it was an outside intrusion, but Lily checked and found no trace of outside access.",
         "runs": [
           {
-            "text": "Someone opened my research records. I "
+            "text": "Someone opened my research records. I thought it was an outside intrusion, but Lily "
           },
           {
-            "text": "t",
+            "text": "ch",
             "bold": true,
             "clue": "yellow"
           },
           {
-            "text": "hought it was an outside intrusion, but Lily checked and found no trace of outside access."
+            "text": "ecked and found no trace of outside access."
           }
         ]
       },
@@ -145,17 +145,18 @@ export const privateReportPages: ReportPage[] = [
     "paragraphs": [
       {
         "id": "r31-1",
-        "text": "I raised the Xeon concentration to the maximum. The subject gradually lost movement and its response to outside stimuli, and soon stopped all activity. It looks as if the high concentration of Xeon destroyed its brain.",
+        "text": "I raised the Xeon concentration past the optimal level, all the way to the maximum. The subject gradually lost movement and its response to outside stimuli, and soon stopped all activity. It looks as if the high concentration of Xeon destroyed its brain.",
         "runs": [
           {
-            "text": "I rais"
+            "text": "I raised the Xeon concentration past the "
           },
           {
-            "text": "e",
+            "text": "optimal",
+            "bold": true,
             "clue": "green"
           },
           {
-            "text": "d the Xeon concentration to the maximum. The subject gradually lost movement and its response to outside stimuli, and soon stopped all activity. It looks as if the high concentration of Xeon destroyed its brain."
+            "text": " level, all the way to the maximum. The subject gradually lost movement and its response to outside stimuli, and soon stopped all activity. It looks as if the high concentration of Xeon destroyed its brain."
           }
         ]
       }
@@ -167,18 +168,18 @@ export const privateReportPages: ReportPage[] = [
     "paragraphs": [
       {
         "id": "r42-1",
-        "text": "Xeon is far more dangerous than I thought. I haven't worked out the mechanism, but I observed it acting directly on the brain's neural activity itself. In a large enough dose, it could stop a human brain too.",
+        "text": "Xeon is far more dangerous than I thought. I haven't worked out the mechanism, but I observed it acting directly on the brain's neural activity itself. In a strong enough solution, it could stop a human brain too.",
         "runs": [
           {
-            "text": "Xeon is far more dangerous than I thought. I haven't worked out the mechanism, but I observed it acting directly on the brain's "
+            "text": "Xeon is far more dangerous than I thought. I haven't worked out the mechanism, but I observed it acting directly on the brain's neural activity itself. In a strong enough "
           },
           {
-            "text": "n",
+            "text": "solu",
             "bold": true,
             "clue": "green"
           },
           {
-            "text": "eural activity itself. In a large enough dose, it could stop a human brain too."
+            "text": "tion, it could stop a human brain too."
           }
         ]
       }
@@ -194,22 +195,27 @@ export const privateReportPages: ReportPage[] = [
         "variant": "intrusion",
         "runs": [
           {
-            "text": "Why write your results up so timidly? You could just "
-          },
-          {
-            "text": "d",
-            "bold": true,
-            "clue": "green"
-          },
-          {
-            "text": "o it yourself."
+            "text": "Why write your results up so timidly? You could just do it yourself."
           }
         ]
       },
       {
         "id": "r48-2",
-        "text": "I kept raising the Xeon dose bit by bit, and sure enough, the responses got slower and slower until the brain stopped.",
-        "variant": "intrusion"
+        "text": "I kept raising the Xeon concentration bit by bit, and sure enough, the responses got slower and slower until the brain stopped.",
+        "variant": "intrusion",
+        "runs": [
+          {
+            "text": "I kept raising the Xeon concentra"
+          },
+          {
+            "text": "tion",
+            "bold": true,
+            "clue": "green"
+          },
+          {
+            "text": " bit by bit, and sure enough, the responses got slower and slower until the brain stopped."
+          }
+        ]
       },
       {
         "id": "r48-3",

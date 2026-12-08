@@ -262,7 +262,7 @@ const COMM1 = lines('c1', [
   ['gov', 'Copy.'],
   ['alex', 'There has been a major breakthrough in the Xeon research. We have confirmed that Xeon molecules can be synthesized, at a level that looks reproducible on Earth. Transmitting the research report now.'],
   ['gov', 'Received.'],
-  ['alex', 'One more thing to report. I judge the mission objective to be complete. I therefore request the return of all Alpha team members to Earth.'],
+  ['alex', 'One more thing to report. I consider the mission objective complete. I therefore request that all Alpha team members be returned to Earth.'],
   ['gov', '(silence)'],
   ['alex', 'Omega?'],
   ['gov', 'The report is under review.'],
@@ -287,15 +287,15 @@ const COMM2 = lines('c2', [
   ['eva', "Hello. This is Eva from Alpha team. I've discovered something critical about Xeon. To synthesize it, you need… [See more]"], // [더보기]는 원문 글자(누를 수 없음, lines.md 10-17)
   ['eva', 'Hey. Everything you receive shows up in the chat window, you know. Why are you ignoring me?'],
   ['gov', "Alpha's objective has been achieved."],
-  ['eva', "Why did you abandon us? It's not like you have so much money that you can throw away five astronauts on a place like this."],
+  ['eva', "Why did you abandon us? It's not like you've got money to burn. You can't just throw away five astronauts in a place like this."],
   ['gov', 'Hah… I knew this would happen.'],
   ['gov', 'Listen. Project ALPHA sent exactly one person.'],
-  ['eva', "What are you talking about? Sorry for joking around, but it's pretty childish of you to throw it right back."],
+  ['eva', "What are you talking about? Sorry for joking around, but throwing it right back at me is pretty childish."],
   ['gov', 'No more small talk. The return request is denied.'],
   ['eva', 'At least tell me why. What did we do that was so wrong?'],
-  ['gov', 'The individual in question was ruled to require isolation in the pre-mission psychiatric evaluation. In short, return to Earth is not permitted.'],
+  ['gov', 'The pre-mission psychiatric evaluation found that the individual in question required isolation. In short, return to Earth is not permitted.'],
   ['eva', 'Psychiatric evaluation…?'],
-  ['gov', 'This comm log will be erased. From now on, we will stop responding on the Alpha channel.'],
+  ['gov', 'This comm log will be erased. From this point on, we will no longer respond on the Alpha channel.'],
   ['eva', 'Omega.'],
   ['gov', 'End of transmission.'],
   ['eva', 'Omega, please.'],
@@ -497,7 +497,7 @@ function noahContent(stage: string, memoBranch: 'normal' | 'early' = 'normal'): 
   };
   const memoB: DocItem = {
     ...memoA, memoBranch: 'early',
-    paragraphs: lines('nm', ['Everything I know is inside "the end". If you can\'t find that, this is where it ends.', '…What? You already opened it?', 'How boring.']),
+    paragraphs: lines('nm', ['Everything I know is inside "the optimal solution". If you can\'t find that, this is where it ends.', '…What? You already opened it?', 'How boring.']),
   };
   const rereadMemo = memoBranch === 'early' ? memoB : memoA;
   const cube: DocItem = {

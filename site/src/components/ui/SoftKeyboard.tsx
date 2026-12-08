@@ -201,10 +201,10 @@ const KO_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const EN_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 
 function SoftKeyboard({ kind, startLang, targetEl, shown, onKey, onPressStart, onActivate, ref }: { kind: SoftKeyKind; startLang?: 'ko' | 'en'; targetEl: HTMLElement | null; shown: boolean; onKey: (key: SoftKey) => boolean | void; onPressStart: () => void; onActivate: () => void; ref: RefObject<HTMLDivElement | null> }) {
-  const [lang, setLang] = useState<'ko' | 'en'>(startLang ?? 'en');
+  const [lang, setLang] = useState<'ko' | 'en'>('en') // 영어판: 늘 영문 자판(한/영 키 없음);
   const [shift, setShift] = useState(false);
   // 입력칸이 바뀔 때마다 그 칸의 정답 언어로 시작한다(한/영 키로 바꾼 것은 다음 칸에 이어지지 않는다).
-  useEffect(() => { if (targetEl) { setLang(startLang ?? 'en'); setShift(false); } }, [targetEl, startLang]);
+  useEffect(() => { if (targetEl) { setLang('en'); setShift(false); } }, [targetEl, startLang]);
   const keep = (e: { preventDefault: () => void }) => e.preventDefault();
   /**
    * 터치(아이패드 Safari 등): 손가락이 닿는 순간 브라우저가 입력칸 포커스를 빼앗는다 — pointerdown·mousedown을 막아도 소용없다.
@@ -269,13 +269,13 @@ function SoftKeyboard({ kind, startLang, targetEl, shown, onKey, onPressStart, o
   } else {
     const ko = lang === 'ko';
     const src = ko ? KO_ROWS : EN_ROWS;
+    // 영어판: 한/영 키는 그리지 않는다(아래 language는 쓰지 않음).
     const language = key(ko ? '한/영 → A' : '한/영 → 가', () => {
       setLang(ko ? 'en' : 'ko');
       setShift(false);
     }, { cls: 'skb-key--lang', aria: '한/영' });
     rows = src.map((r, i) => (
       <div key={r} className="skb-row">
-        {i === 1 && language}
         {i === 2 && ko && key(<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5 5 16h6v10h10V16h6z" /></svg>, () => setShift((v) => !v), { cls: `skb-key--wide skb-key--shift${shift ? ' is-on' : ''}`, aria: 'Shift' })}
         {[...r].map((c) => {
           const ch = ko ? (shift && DUBEOL[c.toUpperCase()]) || DUBEOL[c] : c;

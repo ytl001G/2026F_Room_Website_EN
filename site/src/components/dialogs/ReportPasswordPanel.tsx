@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { softText } from '../ui/hangul';
 import { useSoftKeyboard, useSoftKeyboardAvailable, type SoftKey } from '../ui/SoftKeyboard';
 import { PERSON_NAME, type Person } from '../../game/types';
@@ -6,6 +6,10 @@ import { ChainLink, Padlock } from './ReportBinder';
 import { LiftableBadge } from '../ui/HintCode';
 
 /** 입력칸 상태: 오답이면 흔들리고(틀렸습니다.), 정답이면 자물쇠가 잠깐 열린다. */
+/** 영어판: 암호가 길다(ENDLESSRESEARCH 15자) — 20자까지만 받고, 글자는 칸 폭에 맞춰 줄어든다(아래 useLayoutEffect). */
+const MAX_LEN = 20;
+const clip = (v: string) => [...v].slice(0, MAX_LEN).join('');
+
 export type ReportPanelStatus = 'ok' | 'wrong' | 'already' | 'locked' | null;
 
 /**
@@ -31,7 +35,7 @@ export function ReportPasswordPanel({ lang, description = 'Record access passwor
   const input = useRef<HTMLInputElement>(null);
   const onSoftKey = (k: SoftKey) => {
     if (fake) return onAttempt?.();
-    if (k.type !== 'enter') onChange?.(softText(value, k));
+    if (k.type !== 'enter') onChange?.(clip(softText(value, k)));
     else {
       if (status === 'wrong') return false; // 오답 표시 중: 고쳐 입력하기 전에는 다시 내지 않는다(소리도 없음)
       input.current?.form?.requestSubmit();
@@ -40,6 +44,13 @@ export function ReportPasswordPanel({ lang, description = 'Record access passwor
   const soft = useSoftKeyboard(input, 'text', onSoftKey, !disabled, lang);
   // 정답이 받아들여지면 입력이 끝난 것 — 포커스를 놓아 화면 키보드를 내린다(blur → useSoftKeyboard가 숨김).
   useEffect(() => { if (status === 'ok') input.current?.blur(); }, [status, attempt]);
+  // 영어판: 긴 암호 — 글이 칸 안쪽 폭을 넘으면 넘지 않을 때까지 글자를 줄인다(칸 크기는 그대로, 가장 작게 10px). 지우면 다시 커진다.
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.fontSize = '';
+    for (let px = 19; px > 10 && el.scrollWidth > el.clientWidth; px -= 1) el.style.fontSize = `${px - 1}px`;
+  }, [value]);
   const keyboard = useSoftKeyboardAvailable();
   const alignHangul = !fake && /\p{Script=Hangul}/u.test(value) && !/\p{Script=Latin}/u.test(value);
   return (
@@ -57,7 +68,7 @@ export function ReportPasswordPanel({ lang, description = 'Record access passwor
         <input ref={input} {...soft} className="report-password-panel__input" aria-label={fake ? 'Extra lock input' : 'Report password'} value={fake ? '' : value}
           data-align-hangul={alignHangul || undefined} placeholder={fake ? undefined : 'Password'} disabled={disabled} readOnly={fake} autoComplete="off" autoCapitalize="off" spellCheck={false}
           // 실물 키보드의 영문도 화면 키보드처럼 대문자로 보인다(정답 비교는 원래 대소문자 무시). 한글은 그대로.
-          onChange={(e) => fake ? onAttempt?.() : onChange?.(e.target.value.toUpperCase())}
+          onChange={(e) => fake ? onAttempt?.() : onChange?.(clip(e.target.value.toUpperCase()))}
           onKeyDown={fake ? (e) => { if (e.key !== 'Tab') { e.preventDefault(); onAttempt?.(); } } : undefined}
           onPaste={fake ? (e) => { e.preventDefault(); onAttempt?.(); } : undefined}
           onDrop={fake ? (e) => { e.preventDefault(); onAttempt?.(); } : undefined}

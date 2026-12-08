@@ -23,7 +23,7 @@ describe('노아 메모와 공통 입력창', () => {
     expect(screen.getByText('somewhere else')).toHaveClass('noah-memo__clue');
     rerender(<NoahMemoDialog doc={memo('open-early')} />);
     expect(document.querySelectorAll('[data-paragraph]')).toHaveLength(3);
-    expect(document.querySelector('[data-paragraph="nm-1"]')).toHaveTextContent('Everything I know is inside "the end". If you can\'t find that, this is where it ends.');
+    expect(document.querySelector('[data-paragraph="nm-1"]')).toHaveTextContent('Everything I know is inside "the optimal solution". If you can\'t find that, this is where it ends.');
     expect(document.querySelector('[data-paragraph="nm-2"]')).toHaveTextContent("…What? You already opened it?");
     expect(screen.queryByText('somewhere else')).toBeNull();
   });

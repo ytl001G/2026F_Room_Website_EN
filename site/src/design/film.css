@@ -116,11 +116,14 @@
 /* 엔딩 자막(EndingSubtitle, 메인): 줄이 끝나면 글을 남긴 채 서서히 사라지고, 다음 줄은 서서히 나타난다. 고백 영상·엔딩 화면 위에 뜬다. */
 .end-sub {
   /* 화면 틀(StageFrame — 높이 720, 폭 960~1560) 안에서 그린다: fixed는 크기를 맞추는 틀 기준이라 폭도 틀의 %로 잡는다(tools/subtitle-lab이 같은 값으로 줄바꿈을 잰다). */
-  position: fixed; left: 50%; bottom: 5%; z-index: 60; width: max-content; max-width: 88%; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: 5%; z-index: 95; /* 영어판: 스토리 코드 배지(z 90·91)·화면 키보드(80)보다 앞 */ width: max-content; max-width: 88%; transform: translateX(-50%);
   padding: 10px 22px; border-radius: 10px; background: rgb(0 0 0 / 0.62);
-  font: 400 26px/1.45 var(--font-cyber-ko); color: #fff; text-align: center; /* 한글·영문 모두 Orbit */ word-break: keep-all; pointer-events: none;
+  font: 400 26px/1.45 GulimChe, '굴림체', Gulim, var(--font-cyber-ko); color: #fff; text-align: center; /* 영어판: 굴림체(Windows 기본 글꼴 — 없는 기기에서는 Orbit) */ word-break: keep-all; pointer-events: none;
   opacity: 0; transition: opacity 0.8s ease;
 }
 .end-sub[data-visible] { opacity: 1; transition-duration: 0.35s; }
 .end-sub__line { margin: 0; animation: end-sub-in 0.45s ease both; }
 @keyframes end-sub-in { from { opacity: 0; } to { opacity: 1; } }
+/* 영어판: 서버 자막 CSS가 sp-end 아닌 줄을 숨기므로(.sp:not(.sp-end) display:none) 자막 상자 안에서는 더 구체적인 규칙으로 되살리고 이름을 붙인다. */
+.end-sub .sp:not(.sp-empty) { display: inline !important; }
+.end-sub .sp:not(.sp-end)::before { content: attr(data-name) ": "; font-weight: 700; }

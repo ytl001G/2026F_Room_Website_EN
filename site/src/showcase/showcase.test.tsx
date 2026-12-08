@@ -73,7 +73,7 @@ describe('DialogsPage', () => {
       const { rerender } = render(<DialogsPage openId="doc-journal" onOpen={() => {}} />);
       expect(screen.queryByLabelText('보고서 미리보기 상태')).toBeNull();
       expect(screen.queryByRole('button', { name: /정답 처리/ })).toBeNull();
-      await userEvent.type(screen.getByLabelText('Report password'), 'QUEST{enter}');
+      await userEvent.type(screen.getByLabelText('Report password'), 'ENDLESSRESEARCH{enter}');
       expect(screen.getByRole('heading', { name: 'Planet Day 31' })).toBeInTheDocument();
       window.history.replaceState(null, '', '#/dialogs?open=doc-journal&controls=1');
       rerender(<DialogsPage openId="doc-journal" onOpen={() => {}} />);

@@ -4,9 +4,9 @@ import type { Paragraph } from './content';
 export const noahRecordParagraphs: Paragraph[] = [
   {
     id: 'n2-1',
-    text: "Once, I used to look up at that sky and think about going back. I wanted to see a blue sky again, just once. But it's all over now. We will die miserably here.",
+    text: "There was a time I looked up at that sky and thought about going back. I wanted to see a blue sky again, just once. But it's all over now. We will die miserably here.",
     runs: [
-      { text: "Once, I used to look up at that sky and think about going back. I wanted to see a blue sky again, just once. But it's all over now. " },
+      { text: "There was a time I looked up at that sky and thought about going back. I wanted to see a blue sky again, just once. But it's all over now. " },
       { text: 'We will die miserably here.', bold: true },
     ],
   },

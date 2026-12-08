@@ -5,11 +5,13 @@ import { EndingSubtitle, splitLine } from './EndingSubtitle';
 const line = (text: string) => `<span class="sp sp-lily sp-end" data-name="릴리">${text}</span>`;
 
 describe('EndingSubtitle', () => {
-  it('sp-end 줄만 보이고, 줄이 끝나면 글을 남긴 채 흐려지며, 다음 줄이 오면 다시 보인다', () => {
+  it('대사 줄이 보이고(메모·쉼 줄은 빼고), 줄이 끝나면 글을 남긴 채 흐려지며, 다음 줄이 오면 다시 보인다', () => {
     const { rerender } = render(<EndingSubtitle html={null} css="" />);
     expect(screen.queryByTestId('ending-subtitle')).toBeNull(); // 아직 엔딩 자막이 없으면 아무것도 그리지 않는다
-    rerender(<EndingSubtitle html={'<span class="sp sp-vea">자막 없는 대사</span>'} css="" />);
-    expect(screen.queryByTestId('ending-subtitle')).toBeNull(); // sp-end가 없는 대사는 띄우지 않는다
+    rerender(<EndingSubtitle html={'<span class="sp sp-eva sp-memo">메모</span>'} css="" />);
+    expect(screen.queryByTestId('ending-subtitle')).toBeNull(); // 화면에 글로 뜨는 메모는 띄우지 않는다
+    rerender(<EndingSubtitle html={'<span class="sp sp-empty"></span>'} css="" />);
+    expect(screen.queryByTestId('ending-subtitle')).toBeNull(); // 쉼 줄도
     rerender(<EndingSubtitle html={line('첫 줄')} css="" />);
     const box = screen.getByTestId('ending-subtitle');
     expect(box).toHaveAttribute('data-visible');

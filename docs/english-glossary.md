@@ -58,8 +58,8 @@ This fork is the English edition for the 12/13 shoot. Korean voice recordings st
 
 | Puzzle | Korean answer | English answer | Note |
 |---|---|---|---|
-| 03 Ophelia public report | 끝없는탐구 | **QUEST** | one highlighted letter per Planet Day (12, 17, 25, 27, 30), in order Q-U-E-S-T |
-| 05 Noah hidden record | 최적해 | **END** | one highlighted letter per Planet Day of the private record (31, 42, 48), E-N-D. Noah's line 4-03 refers to it: "Everything I know is inside 'the end'." |
+| 03 Ophelia public report | 끝없는탐구 | **ENDLESSRESEARCH** | one highlighted word piece per Planet Day (12, 17, 25, 27, 30), in order END-LESS-RE-SEAR-CH |
+| 05 Noah hidden record | 최적해 | **OPTIMALSOLUTION** | one highlighted word piece per Planet Day of the private record (31, 42, 48), OPTIMAL-SOLU-TION. Noah's line 4-03 refers to it: "Everything I know is inside 'the end'." |
 | 10 Alex mind map | 자포자기 | **QUIT** | physical mind map must be redrawn to match |
 
 Answers already in English (LILY, STAR, PLANET, ESCAPE, JOIN, NONE, EVA, ALONE, HEAL, BRAIN, 4610, LOVE) do not change. Hint codes do not change.
