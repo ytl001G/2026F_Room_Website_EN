@@ -4,7 +4,7 @@ import { FX_MS } from './timing';
 /** 탈출 엔딩 시스템 종료 로그 — 대본의 시스템 안내 문장(lines.md 17-05·17-07·17-11·17-13)을 그대로 쓴다. 머리줄은 17-01. */
 export const SHUTDOWN_LINES = [
   '> Preparing to detach the escape pod.',
-  '> Checking propulsion fuel.',
+  '> Checking propellant.',
   '> No fuel detected.',
   "> Switching to Project Noah's Ark.",
   '> Starting shipwide power shutdown.',

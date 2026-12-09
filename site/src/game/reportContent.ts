@@ -230,11 +230,11 @@ export const privateReportPages: ReportPage[] = [
 export const noahHiddenParagraphs: Paragraph[] = [
   {
     "id": "nh-1",
-    "text": "So someone actually managed to find this… Congratulations. I'm bored, so stay and listen to a story.",
+    "text": "So someone actually managed to find this… Congratulations. I'm bored. Stay a while and hear a little story.",
     "variant": "noah",
     "runs": [
       {
-        "text": "So someone actually managed to find this… Congratulations. I'm bored, so stay and listen to a story."
+        "text": "So someone actually managed to find this… Congratulations. I'm bored. Stay a while and hear a little story."
       }
     ]
   },

@@ -859,7 +859,7 @@ describe('방 기기 흐름', () => {
     expect(document.querySelector('[data-paragraph="c2-2"]')).toBeNull();
     expect(document.querySelector('[data-paragraph="c2-1"]')).toHaveTextContent(/To synthesize it, you need… \[See more\]$/); // 원문 글자(버튼 아님)
     // 한 줄씩(2026-11-16): 음성 줄 글(upto)까지만 보이고 나머지는 자리를 지킨 채 숨는다(.voice-rest)
-    await msg('fx', { name: 'read-highlight', params: { doc: 'comm', paragraph: 'c2-1', upto: 'This is Eva from Alpha team.' } });
+    await msg('fx', { name: 'read-highlight', params: { doc: 'comm', paragraph: 'c2-1', upto: 'This is Eva from Team Alpha.' } });
     const c21 = document.querySelector('[data-paragraph="c2-1"]')!;
     expect(c21).toHaveAttribute('data-voice', 'reading');
     expect(c21.querySelector('.voice-rest')).toHaveTextContent(/^I've discovered something critical about Xeon\. To synthesize it, you need… \[See more\]$/);

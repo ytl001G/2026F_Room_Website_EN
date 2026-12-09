@@ -583,7 +583,7 @@ const CK = [
   // 보안 파일 해제 → 메인에서 고백·이름 치환(메인 stage p2-security). 릴리의 컴퓨터는 끝난 상태(p2-done).
   ck('p2-security', '2부 보안 파일 열림(릴리 고백)', 'part2', { main: ['home', 'p2-security', 5, 'Second search of Lily\'s room — security file'], alex: 'p2-done', ophelia: 'p2-joint-done', noah: 'p2-done', eva: 'p2-done', lily: 'p2-done', phone: ['vea', 'lily', 'Second search of Lily\'s room', 'The security file has been unlocked.'] }),
   ck('p2-confession', '클라이맥스 시작(LOVE 장면)', 'ending', { main: ['alone', 'love', 'start'], alex: 'p2-done', ophelia: 'p2-joint-done', noah: 'p2-done', eva: 'p2-done', lily: 'p2-done', phone: ['vea', 'lily', 'Final console', 'Identity check — Eva\'s favorite word.'] }),
-  ck('end-love-v', '클라이맥스 V 등장(LOVE 완성 대기)', 'ending', { main: ['alone', 'love', 'v-available'], alex: 'p2-done', ophelia: 'p2-joint-done', noah: 'p2-done', eva: 'p2-done', lily: 'p2-done', phone: ['vea', 'lily', 'Final console', 'Make it again. This time, not an answer that ends with being alone, but one that lets you keep going even knowing that.'] }),
+  ck('end-love-v', '클라이맥스 V 등장(LOVE 완성 대기)', 'ending', { main: ['alone', 'love', 'v-available'], alex: 'p2-done', ophelia: 'p2-joint-done', noah: 'p2-done', eva: 'p2-done', lily: 'p2-done', phone: ['vea', 'lily', 'Final console', 'Make it again. Not an answer that ends with "alone" this time, but one that lets you keep going, even knowing it.'] }),
   ck('end-love-ready', '클라이맥스 LOVE 완성(엔터 입력 대기)', 'ending', { main: ['alone', 'love', 'love-ready'], alex: 'p2-done', ophelia: 'p2-joint-done', noah: 'p2-done', eva: 'p2-done', lily: 'p2-done', phone: ['vea', 'lily', 'Final console', 'Yes, that\'s it. My name looks good there.'] }),
   ck('end-lever', '엔딩 레버 활성(최종 선택 대기)', 'ending', { main: ['lever', true, 'final'], alex: 'planet', ophelia: 'planet', noah: 'planet', eva: ['end-design', 'design'], lily: 'planet', phone: ['vea', 'lily', 'Final choice', 'I\'m nervous. I\'ve never done anything like this.'] }),
   ck('end-planet', '행성 엔딩(구조 신호)', 'ending', { main: ['signal'], alex: 'planet', ophelia: 'planet', noah: 'planet', eva: ['end-design', 'design'], lily: 'planet', phone: ['vea', '', 'Broadcasting open distress signal', 'Sending coordinates · Sending vital signs · This is Alpha…'] }),
@@ -835,19 +835,19 @@ const STORY = {};
 const story = (num, person, title, desc) => { STORY[num] = { card: num, person, title, html: desc }; };
 // 스토리카드 본문은 docs/final_scenario.md 그대로(굵은 글씨 포함). 프롤로그 카드는 아래 PROL(카드만).
 story('0', 'lily', 'Story Card 0', 'Grab <b>your ID badge</b> before you use the computer!<br>Just don\'t pick up someone else\'s by mistake. <b>And don\'t toss it just anywhere, you might need it again later!</b><br>— Lily');
-story('1', 'lily', 'Story Card 1', 'If knowing my name were enough to open all my records, that wouldn\'t be security, would it?<br>So I set it up so you have to pass an <b>identity check</b> too. Ta-da.<br>…I wouldn\'t forget this myself, would I?<br>— Lily');
+story('1', 'lily', 'Story Card 1', 'If knowing my name were enough to open all my records, that wouldn\'t be security, would it?<br>So I set it up so you have to pass an <b>identity check</b> too. Hehe.<br>…I wouldn\'t forget this myself, would I?<br>— Lily');
 story('2', 'alex', 'Story Card 2', 'The harder the voyage, the more I steered by the stars.<br>I never leave checking the course to anyone else. Knowing the destination and knowing the way are different things.<br>I built my password from constellations too. I will not forget something I have checked every day.<br><b>When you are done with the constellation films, put them back where they belong.</b><br>— Alex');
 story('3', 'ophelia', 'Story Card 3', '<b>The password is REPORT.</b> Research reports should be open to everyone, so I\'m making it public for now. That doesn\'t mean you get to dig through everything, though!<br>— Ophelia');
 story('4', 'noah', 'Story Card 4', 'There\'s nothing to do. Really, nothing. At first I thought some rest would be nice, but doing this every day is unbearably boring.<br>So I ended up reading. At least time passes while I read.<br><b>Books are what I look at every day now, so if I make my password out of them, I won\'t forget it.</b><br>— Noah');
 story('6', 'eva', 'Story Card 6', 'What on earth is this, you ask?<br>When my head gets noisy with thoughts pulling in different directions, making <b>silly jokes</b> sometimes shakes loose something I never expected.<br>Even when things are serious, looking at this always makes me laugh, and I like that.<br>— Eva');
 story('7', 'lily', 'Story Card 7', 'ID badges look so stiff. I never liked them.<br>So I gave mine a special design. I like it better than a card with just a name and a photo.<br><b>I decided to use this badge for my password too.</b> I feel safer leaving important things to something I always carry.<br>— Lily');
 story('8', '', 'Story Card 8', 'Who am I?');
-story('9', 'eva', 'Story Card 9', 'Picking one favorite word is harder than I thought. A word I like today might not be one I like tomorrow.<br>After thinking it over for a long time, <b>I ended up picturing the people I know best.</b> Better than some meaningless number. They\'re the names that are part of every single day here.<br>— Eva');
+story('9', 'eva', 'Story Card 9', 'Picking one favorite word is harder than I thought. A word I like today might not be one I like tomorrow.<br>After thinking it over for a long time, <b>I ended up picturing the people I know best.</b> Better than some meaningless number. They\'re the names that are part of every single day I spend here.<br>— Eva');
 story('10', 'alex', 'Story Card 10', 'I tried to write a report, but it would not come together in sentences. I wrote down every possible way and drew lines between the thoughts that were connected. I thought if I laid it out the way I chart a course, I would see what to do. It was the method I knew best.<br><b>If you find a constellation of your own, you will find the answer one day.</b><br>— Alex');
 // 11(공동 연구, 2026-11-15): 대사마다 앞에 '-'를 말한 사람 색으로(data-who — 힌트폰 style.css .scard), 에바의 '나는 단순한…'과 서명의 에바는 에바 색.
 story('11', 'ophelia', 'Story Card 11', '<span class="dash" data-who="ophelia">-</span>Let\'s give the joint research record its own password. We did the research together, so it feels wrong if I\'m the only one who can open it.<br><span class="dash" data-who="eva">-</span>Then how about this? <span data-who="eva">I like making letters out of simple shapes.</span><br><span class="dash" data-who="ophelia">-</span>Sounds good. For the word, let\'s use the reason we keep doing this research. So we don\'t forget it even on days a hypothesis fails.<br>— Ophelia · <span data-who="eva">Eva</span>');
 story('12', 'noah', 'Story Card 12', 'I like the cube. However complicated it looks, it moves exactly as calculated. People don\'t. They know there\'s no chance and still go on about hope and responsibility.<br><b>If you\'re looking for something, I hid it in the cube program on the desktop.</b> Not that anyone who can\'t calculate will get it open.<br>— Noah');
-story('13', 'eva', 'Story Card 13', 'I\'m taking over the follow-up checks for the experiment I ran with Ophelia.<br>Experiments really are no fun. <b>At least for the lock, I picked music I like.</b><br>I keep forgetting complicated things, but a familiar melody stays with you. I hope this box won\'t only remind me of the experiment every time I see it.<br>— Eva');
+story('13', 'eva', 'Story Card 13', 'I\'m taking over the follow-up checks for the experiment I ran with Ophelia.<br>Experiments really are no fun. <b>At least for the lock, I picked music I like.</b><br>Complicated things keep slipping away, but a familiar melody stays. I hope this box won\'t only remind me of the experiment every time I see it.<br>— Eva');
 story('14', 'lily', 'Story Card 14', 'Even while you had forgotten, I remembered. For a long time I was glad you never asked. Then, the first time you did ask, I dodged the question.<br>But I can\'t let you go on not knowing forever. In case I lose the nerve to say it again, I\'m leaving it here.<br>— Lily');
 story('15', 'vea', 'Story Card 15', 'Not alone anymore.');
 // 노아의 메모(문제 5 HIDE에 붙는다 — 스토리카드 5는 없다): 노아 폴더의 메모(content.ts memoA, lines.md 4-02) 그대로. '다른 곳'은 화면처럼 굵게.
@@ -877,14 +877,14 @@ hint('04', 'noah-shelf', 'noah', 'Bookshelf', ['There are six books, and you hav
 hint('05', 'ophelia-optimal', 'ophelia', 'Noah\'s Hidden Record', ['Why is "somewhere else" in Noah\'s memo written in a different color?', 'Go back to the records of the person who uses that color, and apply the rule you used before.', 'Read the green word pieces in Ophelia\'s private record in date order, and enter them in the same field where you entered the password before.'], 'OPTIMALSOLUTION', 'HIDE', 'noah-memo');
 hint('06', 'eva-pun', 'eva', 'Wordplay', ['What word does each icon stand for?', 'Put water and a musical note together and you get... a question mark?', 'Connect the lines that match the water and the note and you get a J. The rest should work the same way, right?'], 'JOIN', 'EVA', '6');
 hint('07', 'lily-badge', 'lily', 'ID Badge', ['Pressing LILY brings up a picture. What does it mean?', 'Couldn\'t the triangular hole in the ID badge fit over the triangle in the picture?', 'Line up the badge with the triangle in the picture, and L, I and Y show through the strap hole. Check the letters the corner arrows point to.'], 'NONE', 'LILY', '7');
-hint('08', 'name', 'lily', 'Name Re-entry', ['Am I really Lily?', 'Think again about who left the last record in Lily\'s room.', 'Enter the name of the person who ran all the way to Lily\'s room.'], 'EVA', 'WHOU', '8');
+hint('08', 'name', 'lily', 'Name Re-entry', ['Am I really Lily?', 'Think again about who left the last record in Lily\'s room.', 'Enter the name of the person who fled to Lily\'s room.'], 'EVA', 'WHOU', '8');
 hint('09', 'alone', 'lily', 'Identity Check (ALONE)', ['Think of the five people who have been together all this time.', 'Each of the five colors on the screen points to one person.', 'ALEX, LILY, OPHELIA, NOAH, EVA. Read the first letter of each name in order.'], 'ALONE', 'NONE', '9');
 hint('10', 'alex-mindmap', 'alex', 'Mind Map', ['Looks like you need the constellation films again.', 'Find marks on the mind map and the films that can be lined up, and lay one over the other.', 'With the marks lined up, check the letter that falls on the biggest star, then join the letters in numbered order.'], 'QUIT', 'MIND', '10');
 hint('11', 'ophelia-7seg', 'ophelia', '7-Segment', ['Each of the four icons stands for one of four features.', 'Work out which segments each one picks: color, wave, round part, and 3.', 'Pick only the segments that match each feature, see what letter they form, and read the letters in order.'], 'HEAL', 'SGMT', '11');
 hint('12', 'noah-cube', 'noah', 'Cube', ['Look for letters or words in the journal that mean a direction.', 'Check the direction key and the center planet on the poster, then move between blocks in the directions you got from each date.', 'Apply the directions in date order and read the letters on the squares you land on.', 'Enter the word you get into the cube program on Noah\'s tablet.'], 'BRAIN', 'CUBE', '12');
-hint('13', 'eva-handbell', 'eva', 'Handbells', ['Compare the melody that\'s playing with the notes of the handbells.', 'Start at the blue handbell and find which direction the handbell for the next note is in.', 'Write down the directions you move following "Sol-Mi-Mi Fa-Re-Re Do-Re-Mi-Fa-Sol-Sol-Sol", then move the box\'s directional lock in that order.'], '→↓←←↓→→↑←↑←→', 'BELL', '13');
+hint('13', 'eva-handbell', 'eva', 'Handbells', ['Compare the melody that\'s playing with the notes of the handbells.', 'Start at the blue handbell and find which direction the handbell for the next note is in.', 'Write down the directions you move following "G-E-E F-D-D C-D-E-F-G-G-G", then move the box\'s directional lock in that order.'], '→↓←←↓→→↑←↑←→', 'BELL', '13');
 hint('14', 'lily-keyboard', 'lily', 'Keyboard', ['Put the picture next to the keyboard layout and compare them.', 'Follow the keys the material points to and English words appear.', 'Turn each word into a number and enter them one after another, in the order of the security procedure steps.'], '4610', 'SECU', '14');
-hint('15', 'love', 'lily', 'Identity Check (LOVE)', ['Eva used to love ALONE most, but the answer Eva would give now has changed.', 'Read the word left on the screen after Alex leaves.', 'Put the V that Vea handed you where Noah\'s N is.'], 'LOVE (drag the V)', 'LAST', '15');
+hint('15', 'love', 'lily', 'Identity Check (LOVE)', ['ALONE used to be Eva\'s favorite word, but the answer she would give now has changed.', 'Read the word left on the screen after Alex leaves.', 'Put the V that Vea handed you where Noah\'s N is.'], 'LOVE (drag the V)', 'LAST', '15');
 // 문제 16(엔딩 레버)은 정답이 없다 — 단계 하나뿐인 힌트(answer null: 힌트폰은 「다음」·「정답」 버튼 없이 이 글만 보인다). 엔딩 선택의 스토리카드 16을 먼저 보인다. 메인 레버 대기 화면에 LVER 배지(GameApp hintCode).
 // 문제 16(레버, 2026-11-15): 단계 5개 + 정답. 4단계는 『행성·탈출』 로고(planet 위·escape 아래).
 // 4단계(2026-11-16): 그림(lever-planet-escape.png) 대신 힌트폰이 그 자리에 3D 로고를 그린다 — 화살표가 지구를 가리키고, 끌어서 돌려 볼 수 있다.
@@ -899,7 +899,7 @@ hint('16', 'lever', 'lily', 'Final Choice', [
 ], 'Fit the ring from Eva\'s safe onto the lever so that the arrow points at Earth when seen from above, and you can push the lever up.', 'LVER', '16');
 // 보너스: 원본 7점 패턴을 서버에서 판정한다. 정답 카드와 패턴은 hint API로 공개하지 않는다.
 def('hint', 'story.13-5-bonus', '보너스 코드 — 스토리카드 13.5 (보너스 패턴 락)', {
-  steps: [H('It holds data from experiments on whether Xeon can be used as propulsion fuel. Not much to show for it yet.<br>For the password, I used things I like again.<br>Wordplay, and music.<br>— Eva')],
+  steps: [H('It holds data from experiments on whether Xeon can be used as propellant. Not much to show for it yet.<br>For the password, I used things I like again.<br>Wordplay, and music.<br>— Eva')],
 
   params: { type: 'bonus-lock', card: '13.5', person: 'eva', title: 'Story Card 13.5' },
 }, { code: 'FUEL' });
@@ -1027,7 +1027,7 @@ SYSTEM('dlg.eva-safe-mode', '뇌파 장치 잠금', 'This can only be opened aft
 SYSTEM('dlg.wrong', '틀렸습니다', 'Incorrect.');
 // 이름별 1차 본인 확인: 질문(VerifyScreen이 글자 칸·10초 타이머와 함께 화면에도 띄운다)과 실패 대사. 에바는 인사 없이 질문만 나오고(1-19) 정답을 공개하지 않는다(1-20).
 // 질문은 모든 인물에게 같다("가장 좋아하는 단어"). 키 순서 = 이벤트 정의 순서.
-const VERIFY = { lily: 'Planaria', alex: 'Mizar', ophelia: 'Fission', noah: 'Tesseract', eva: null };
+const VERIFY = { lily: 'Planaria', alex: 'Mizar', ophelia: 'Nuclear Fission', noah: 'Tesseract', eva: null };
 const QUESTION = (p) => `Question: What is ${NAME[p]}'s favorite word?`;
 // 줄 사이는 2초씩 띄운다(2026-11-13): 인사 → 2초 → 안내(안내 창) → 2초 → 질문(질문 창이 뜨며 바로). 오답도 "틀렸습니다." → 2초 → 정답 공개.
 // 인사·안내를 한 파일로 녹음했던 1-02·1-10·1-13·1-16은 문장 사이에서 둘로 잘랐다(인사 = 대본 번호 그대로, 안내 = 번호 뒤 'b'). 오답 1-05·1-12·1-15·1-18도 같다.
@@ -1077,13 +1077,13 @@ dialogue('dlg.alex-comm1', '알렉스 통신 기록 — 제17행성일 (음성)'
   N('2-06', L('alex', 'Transmitting the research report now.')),
   OMEGA('2-07', 'Received.', 3),                                                                       // c1-4
   N('2-08', L('alex', 'One more thing to report.')),                                                             // c1-5
-  N('2-09', L('alex', 'I consider the mission objective complete. I therefore request that all Alpha team members be returned to Earth.')),
+  N('2-09', L('alex', 'I consider the mission objective complete. I therefore request that all Team Alpha members be returned to Earth.')),
   N('2-09~', PAUSE(3000)),                                                                              // (정적) — 화면 줄 없음, c1-5에 머문다
   N('2-10', L('alex', 'Omega?')),                                                                      // c1-7
   OMEGA('2-11', 'The report is under review.', 7),                                                            // c1-8
   N('2-12', L('alex', 'Requesting a reply on the return request.')),                                              // c1-9
   N('2-13', L('alex', 'The long stay is using up supplies faster than expected.')),
-  OMEGA('2-15', 'Alpha, you have done well all this time.', 9),                                        // c1-10
+  OMEGA('2-15', 'Alpha, thank you for your service.', 9),                                        // c1-10
   N('2-16', L('alex', 'The transmission just cut out.')),                                                          // c1-11
   N('2-17', L('alex', 'Say again.')),
   OMEGA('2-18', 'Ending transmission.', 11),                                                                // c1-12
@@ -1100,10 +1100,10 @@ const COMM1_LINES = voiceMap('dlg.alex-comm1', 'c1', [1, 1, 3, 1, 2, 1, 1, 1, 2,
 COMM1_LINES[AT('dlg.alex-comm1', '2-09~')] = 'c1-5'; // c1-6(정적)은 화면에 없다 — 3초 정적 동안 c1-5 강조에 머문다
 // 복구된 통신 기록(제26행성일, 10-14…10-43). 화면은 c2-1…c2-18(오메가의 두 문장은 한 줄). 오메가 줄의 slot은 음원이 붙은 옛 줄 번호다.
 dialogue('dlg.alex-comm2', '알렉스 통신 기록 2부 — 제26행성일 (복구, 음성)', [
-  N('10-15', L('eva', 'Hello. This is Eva from Alpha team.')),                                     // c2-1 (2026-11-13 녹음: 10-14를 10-15에 합침)
+  N('10-15', L('eva', 'Hello. This is Eva from Team Alpha.')),                                     // c2-1 (2026-11-13 녹음: 10-14를 10-15에 합침)
   N('10-16', L('eva', 'I\'ve discovered something critical about Xeon.')),
   N('10-17', L('eva', 'To synthesize it, you need… [See more]')),
-  N('10-18', L('eva', 'Hey. Everything you receive shows up in the chat window, you know. Why are you ignoring me?')),                        // c2-2 (10-19를 10-18에 합침)
+  N('10-18', L('eva', 'Hey. I can see you got my messages, right there in the chat. Why are you ignoring me?')),                        // c2-2 (10-19를 10-18에 합침)
   OMEGA('10-21', 'Alpha\'s objective has been achieved.', 2),                                                       // c2-3
   N('10-22', L('eva', 'Why did you abandon us?')),                                                         // c2-4
   N('10-23', L('eva', 'It\'s not like you\'ve got money to burn. You can\'t just throw away five astronauts in a place like this.')),
@@ -1159,7 +1159,7 @@ dialogue('dlg.noah-early', '노아 1부(분기) — 벌써 열어 봤잖아', [
 // 노아의 숨겨진 기록(오펠리아 보고서의 noah-hidden 구역, 5-01…5-19). 화면은 nh-1…nh-9. 편지 내레이션(환청 아님).
 dialogue('dlg.noah-hidden', '노아의 숨겨진 기록 (음성)', [
   N('5-01', L('noah', 'So someone actually managed to find this… Congratulations.')),                                    // nh-1
-  N('5-02', L('noah', 'I\'m bored, so stay and listen to a story.')),
+  N('5-02', L('noah', 'I\'m bored. Stay a while and hear a little story.')),
   N('5-03', L('noah', 'Since I came here, I\'ve had nothing to do.')),                                   // nh-2
   N('5-04', L('noah', 'Truly nothing.')),
   N('5-05', L('noah', 'So I picked up a hobby: observing other people.')),
@@ -1335,7 +1335,7 @@ dialogue('dlg.noah2-enter', '노아 2부 — 환청', [
   PAUSE(),
   L('vea', '… Anyway, this cube program looks suspicious to me.'),
 ]);
-dialogue('dlg.noah2-cube', '노아 2부 — 큐브 프로그램을 열고', [L('vea', 'It can be turned up to five times. I think entering the right thing would solve it.')]);
+dialogue('dlg.noah2-cube', '노아 2부 — 큐브 프로그램을 열고', [L('vea', 'You can rotate it up to five times. Looks like it\'ll line up if you enter the right thing.')]);
 dialogue('dlg.noah2-closed', '노아 2부 — 큐브 프로그램을 닫음', [L('vea', 'Hey, why\'d you close it? I\'m telling you, that cube is the most suspicious thing in this room.')]);
 dialogue('dlg.noah2-after', '노아 2부 — 노아의 기록 음성과 대화', [
   N('12-13', L('noah', 'There was a time I looked up at that sky and thought about going back.')),            // n2-1
@@ -1428,7 +1428,7 @@ dialogue('dlg.lily2-confession', '릴리 2부 — 고백', [
   N('14-17', L('lily', 'So you made your own friends.')),
   N('14-18', L('lily', 'I stayed by your side and watched over you. When you needed courage, Alex stepped in, and when you got curious, Ophelia did.')),
   N('14-19', L('lily', 'Noah… caused trouble every time you were bored.')),
-  N('14-20', L('noah', 'Wait, why am I the only one introduced like that?', 'sp-echo')),
+  N('14-20', L('noah', 'Hey, why do I get the bad intro?', 'sp-echo')),
   N('14-21', L('lily', 'Because it\'s true.')),
   N('14-22', L('ophelia', 'It is, though.')),
   N('14-22~', PAUSE()),
@@ -1468,13 +1468,13 @@ dialogue('dlg.love-scene', 'ALONE에서 LOVE로', [
   N('15-10', L('vea', '…I can\'t keep playing dumb anymore.')),                                                   // → [cue] 주황 V 등장
   N('15-11', L('vea', 'That thing about being a program Lily made? That was a lie.')),
   N('15-11~', PAUSE()),
-  N('15-12', L('vea', 'And what I called you hearing voices… I could actually hear all of it.')),
+  N('15-12', L('vea', 'Those "voices" I said you were hearing… I was hearing them too.')),
   N('15-13', L('vea', 'You were confused enough already, and I didn\'t know how to explain that I\'m inside you.')),
   N('15-14', L('noah', 'Your acting was worse than I expected.', 'sp-echo')),
   N('15-15', L('vea', 'Shut up.')),
   N('15-15~', PAUSE()),
   N('15-16', L('vea', 'I\'m… your sixth personality, Vea.')),                                            // → [cue] V → VEA → EVA
-  N('15-17', L('vea', 'I was born the moment you pulled the lever down, and when I opened my eyes I was stopping you.')),
+  N('15-17', L('vea', 'I was born the moment you pulled the lever down, and the moment I opened my eyes, I was already stopping you.')),
   N('15-19', L('vea', 'I don\'t really know why either. I just felt I couldn\'t leave it like that.')),           // → [cue] EVA → VEA → V
   N('15-19~', PAUSE()),
   N('15-22', L('vea', 'Everyone, please let Eva choose for herself this time.')),
@@ -1489,8 +1489,8 @@ dialogue('dlg.love-scene', 'ALONE에서 LOVE로', [
   N('15-31', L('noah', 'I\'m not moving. Go ahead and try. You\'ll find out I was right in the end.', 'sp-echo')),
   N('15-32', L('vea', 'You don\'t have to move. This time Eva\'s choosing.')),                                     // → [cue] N 회색·밑줄 주황
   N('15-33', L('vea', 'Make it again.')),
-  N('15-34', L('vea', 'This time, not an answer that ends with being alone,')),
-  N('15-35', L('vea', 'but one that lets you keep going even knowing that.')),                                             // → 대사 끝: V 드래그 가능
+  N('15-34', L('vea', 'Not an answer that ends with "alone" this time,')),
+  N('15-35', L('vea', 'but one that lets you keep going, even knowing it.')),                                             // → 대사 끝: V 드래그 가능
 ]);
 // LOVE 완성: 비아의 말(15-… 뒤)까지만 — 레버는 아직 켜지지 않는다. 플레이어가 엔터(입력 버튼)로 LOVE를 제출하면 "정답입니다."가 뜨고 시스템 음성이 이어진다.
 dialogue('dlg.love-correct', 'LOVE 완성', [
@@ -1531,7 +1531,7 @@ dialogue('dlg.ending-escape-1', '탈출 엔딩 — 절차 시작부터 암전까
   N('17-02', L('vea', 'Oh! A song?')),
   N('17-03', L('lily', 'I\'ve never seen anyone put a song in an escape procedure.')),
   N('17-03~', PAUSE(2500)),                                                           // (노래가 이어진다)
-  N('17-05', SYS('Preparing to detach the escape pod. Checking propulsion fuel.'), 5),
+  N('17-05', SYS('Preparing to detach the escape pod. Checking propellant.'), 5),
   N('17-06', L('vea', 'I like this song.')),
   N('17-07', SYS('No fuel detected. Switching to Project Noah\'s Ark.'), 7),
   N('17-07~', PAUSE(1500)),                                                           // (노래는 그대로 흐른다)
@@ -1553,7 +1553,7 @@ dialogue('dlg.ending-escape-2', '탈출 엔딩 — 어둠 속', [
   N('17-20', L('noah', 'But you are me. I only did what you wanted deep down, without even realizing it.', 'sp-echo')),
   N('17-22', L('ophelia', 'The temperature\'s dropping. No more oxygen is coming in.')),
   N('17-24', L('vea', 'But I… was only just born.')),
-  N('17-25', L('alex', '…I\'m sorry, all of you. For not leading you to the end.', 'sp-echo')),
+  N('17-25', L('alex', '…I\'m sorry, all of you. For not seeing you through to the end.', 'sp-echo')),
   // 17-27을 17-26 앞으로(2026-11-17): 알렉스의 사과에 노아가 먼저 비웃고 비아가 답한다. 줄 ID는 자리 번호라 서버 음원도 같은 자리에서 바꿔 두었다.
   N('17-27', L('noah', 'Hah! Now you say it?', 'sp-echo')),
   N('17-26', L('vea', '…Thank you for saying it, even this late.')),

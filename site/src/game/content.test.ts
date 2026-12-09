@@ -33,7 +33,7 @@ describe('보고서 원문 구성', () => {
     expect(jointReportPages[0].paragraphs[1].text).toBe('When I checked with the brainwave generator, two different selves were merged into a single body. A mouse with multiple personalities. How fascinating.');
     // 노아의 숨겨진 기록은 음성 문서(5-01…5-19 → nh-1…nh-9).
     expect(noahHiddenParagraphs.map((p) => p.id)).toEqual(Array.from({ length: 9 }, (_, i) => `nh-${i + 1}`));
-    expect(noahHiddenParagraphs[0].text).toBe("So someone actually managed to find this… Congratulations. I'm bored, so stay and listen to a story.");
+    expect(noahHiddenParagraphs[0].text).toBe("So someone actually managed to find this… Congratulations. I'm bored. Stay a while and hear a little story.");
     expect(noahHiddenParagraphs[8].text).toContain("since you made it this far, I'll release the lock.");
   });
 });
@@ -222,7 +222,7 @@ describe('roomContent (stage → 내용)', () => {
     expect(p[17]).toMatchObject({ id: 'c1-19', speaker: 'sys', text: '[Subsequent replies erased]' });
     expect(p[18]).toMatchObject({ id: 'c2-1', heading: 'Planet Day 26', speaker: 'eva', text: expect.stringMatching(/To synthesize it, you need… \[See more\]$/) });
     expect(p[18]).not.toHaveProperty('more');
-    expect(p[18].text).toBe("Hello. This is Eva from Alpha team. I've discovered something critical about Xeon. To synthesize it, you need… [See more]");
+    expect(p[18].text).toBe("Hello. This is Eva from Team Alpha. I've discovered something critical about Xeon. To synthesize it, you need… [See more]");
     expect(p.at(-1)).toMatchObject({ id: 'c2-18', speaker: 'eva', text: 'This is Alpha.' });
     expect(new Set(p.slice(18).map((x) => x.speaker))).toEqual(new Set(['eva', 'gov']));
     // 화면에 자리 표시 문구가 없다(줄 본문이 괄호 요약이 아니다).

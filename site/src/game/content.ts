@@ -262,12 +262,12 @@ const COMM1 = lines('c1', [
   ['gov', 'Copy.'],
   ['alex', 'There has been a major breakthrough in the Xeon research. We have confirmed that Xeon molecules can be synthesized, at a level that looks reproducible on Earth. Transmitting the research report now.'],
   ['gov', 'Received.'],
-  ['alex', 'One more thing to report. I consider the mission objective complete. I therefore request that all Alpha team members be returned to Earth.'],
+  ['alex', 'One more thing to report. I consider the mission objective complete. I therefore request that all Team Alpha members be returned to Earth.'],
   ['gov', '(silence)'],
   ['alex', 'Omega?'],
   ['gov', 'The report is under review.'],
   ['alex', 'Requesting a reply on the return request. The long stay is using up supplies faster than expected.'],
-  ['gov', 'Alpha, you have done well all this time.'],
+  ['gov', 'Alpha, thank you for your service.'],
   ['alex', 'The transmission just cut out. Say again.'],
   ['gov', 'Ending transmission.'],
   ['alex', 'Wait, my report is not finished. Omega, respond.'],
@@ -284,8 +284,8 @@ export const COMM_RESTORE_LINE = 'c1-19';
 // 제26행성일(2부 복구): α = 에바(파랑), Ω = 오메가(정부). 18줄. 같은 창에서 말소 줄(c1-19) 자리에 이어서 나타난다.
 // fx comm-restore 뒤 서버 PLAY가 c2-1부터 read-highlight로 한 줄씩 켜고, 줄은 강조가 올 때 나타난다(GameApp).
 const COMM2 = lines('c2', [
-  ['eva', "Hello. This is Eva from Alpha team. I've discovered something critical about Xeon. To synthesize it, you need… [See more]"], // [더보기]는 원문 글자(누를 수 없음, lines.md 10-17)
-  ['eva', 'Hey. Everything you receive shows up in the chat window, you know. Why are you ignoring me?'],
+  ['eva', "Hello. This is Eva from Team Alpha. I've discovered something critical about Xeon. To synthesize it, you need… [See more]"], // [더보기]는 원문 글자(누를 수 없음, lines.md 10-17)
+  ['eva', 'Hey. I can see you got my messages, right there in the chat. Why are you ignoring me?'],
   ['gov', "Alpha's objective has been achieved."],
   ['eva', "Why did you abandon us? It's not like you've got money to burn. You can't just throw away five astronauts in a place like this."],
   ['gov', 'Hah… I knew this would happen.'],
