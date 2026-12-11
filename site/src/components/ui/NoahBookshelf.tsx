@@ -26,29 +26,59 @@ export const NOAH_BOOKS: Book[] = [
   { id: 'sawyer', title: 'The Adventures of tom sawyer', color: 'noah', height: 6 },
 ];
 
-/** 높이 순위 → 책 높이(px). 계단처럼 고르지 않게, 그래도 이웃한 두 권이 눈으로 확실히 구별되게(24px 이상) 벌린다.
- *  가장 긴 제목(28자)을 한 글자씩 쌓아도 들어가는 높이다 — 화면(720) 안에 들어가는 한계에 가깝다(stackHeight 테스트). */
 /** 책등 색. 캐릭터 색(--c-*)은 화면용 네온이라, 책에는 빨주노초파보가 한눈에 보이는 진한 색을 쓴다. */
 export const SPINE_COLORS: Record<Book['color'], string> = {
   alex: '#c8352b', vea: '#ee7a14', ophelia: '#f3c614', noah: '#2e9c55', eva: '#2c73c9', lily: '#7b4dc2',
 };
 
-export const BOOK_HEIGHTS = [470, 500, 530, 565, 592, 620] as const;
+/** 세로 글자 크기(px) — desk.css .noah-shelf와 같은 값.
+ *  소문자 한 칸·대문자 한 칸·낱말 사이 틈·종이 라벨 위아래 여백·책등 끝(금박 띠) 자리. */
+export const LETTER_LINE = 13;
+export const CAP_LINE = 24;
+export const WORD_GAP = 8;
+export const LABEL_PAD = 4;
+export const SPINE_END = 14;
 
-/** 세로 글자 한 줄 높이·낱말 사이 빈칸·책등 위아래(금박 띠) 자리·종이 라벨 위아래 여백(px) — desk.css .noah-shelf와 같은 값. */
-export const LETTER_LINE = 18;
-/** 대문자 한 칸. 세로로 쌓으면 S/s, C/c 같은 글자는 크기로만 구분되므로 대문자를 확실히 크게 쓴다. */
-export const CAP_LINE = 30;
-export const WORD_GAP = 20;
-export const SPINE_PAD = 26;
-export const LABEL_PAD = 10;
-/** 제목을 한 글자씩 쌓았을 때 필요한 책 높이. */
-export const stackHeight = (title: string) => {
-  const letters = title.replace(/ /g, '');
-  const caps = letters.replace(/[^A-Z]/g, '').length;
-  const gaps = title.split(' ').length - 1;
-  return (letters.length - caps) * LETTER_LINE + caps * CAP_LINE + gaps * WORD_GAP + (SPINE_PAD + LABEL_PAD) * 2;
-};
+type Piece = { ch: string; h: number } | { gap: true; h: number };
+
+/** 제목을 세로로 쌓은 조각들과, 첫째 대문자 위(pre)·둘째 대문자 아래(post) 길이.
+ *  두 대문자 사이의 낱말 틈은 소문자 한 칸으로 채워, 여섯 권 모두 두 대문자 사이 거리가 같다(2대문자 + 3칸). */
+export function titleLayout(title: string) {
+  const pieces: Piece[] = [];
+  let caps = 0;
+  let pre = 0;
+  let post = 0;
+  title.split(' ').forEach((word, w) => {
+    if (w > 0) {
+      const h = caps === 1 ? LETTER_LINE : WORD_GAP;
+      pieces.push({ gap: true, h });
+      if (caps === 0) pre += h;
+      if (caps === 2) post += h;
+    }
+    for (const ch of word) {
+      const cap = /[A-Z]/.test(ch);
+      const h = cap ? CAP_LINE : LETTER_LINE;
+      pieces.push({ ch, h });
+      if (cap) caps++;
+      else if (caps === 0) pre += h;
+      else if (caps === 2) post += h;
+    }
+  });
+  const total = pieces.reduce((n, p) => n + p.h, 0);
+  return { pieces, pre, post, between: total - pre - post, total };
+}
+
+/** 책은 선반 바닥에 붙어 있으니, 대문자 줄은 바닥에서 잰 높이로 맞춘다.
+ *  CAP_ROW2 = 둘째 대문자(ESCAPE 줄)의 아래끝, CAP_ROW1 = 첫째 대문자(PLANET 줄)의 위끝. */
+export const CAP_ROW2 = SPINE_END + LABEL_PAD + Math.max(...NOAH_BOOKS.map((b) => titleLayout(b.title).post));
+export const CAP_ROW1 = CAP_ROW2 + titleLayout(NOAH_BOOKS[0].title).between;
+/** 라벨 아래끝의 바닥에서 높이. */
+export const labelBottom = (title: string) => CAP_ROW2 - titleLayout(title).post - LABEL_PAD;
+/** 이 제목이 대문자 줄에 맞춰 들어가려면 필요한 최소 책 높이. */
+export const minBookHeight = (title: string) => CAP_ROW1 + titleLayout(title).pre + LABEL_PAD + SPINE_END;
+
+/** 높이 순위 → 책 높이(px). 이웃한 두 권이 눈으로 구별되게(20px 이상) 벌리고, 각 책이 minBookHeight 이상이다(테스트). */
+export const BOOK_HEIGHTS = [527, 553, 575, 597, 619, 641] as const;
 
 export const RAINBOW: Book['color'][] = ['alex', 'vea', 'ophelia', 'noah', 'eva', 'lily'];
 
@@ -70,15 +100,17 @@ export const swapBooks = (order: string[], a: string, b: string) => {
 
 const BY_ID = new Map(NOAH_BOOKS.map((b) => [b.id, b]));
 
-/** 제목을 한 글자씩 세로로(빈칸은 짧은 틈). 대문자·소문자는 원문 그대로. */
+/** 제목을 한 글자씩 세로로. 대문자·소문자는 원문 그대로, 대문자는 크게. */
 function StackedTitle({ title }: { title: string }) {
   return (
-    <span className="noah-shelf__title" aria-hidden="true">
-      {title.split(' ').map((word, w) => (
-        <span key={w} className="noah-shelf__word">
-          {Array.from(word, (ch, i) => <span key={i} className={/[A-Z]/.test(ch) ? 'noah-shelf__ch noah-shelf__ch--cap' : 'noah-shelf__ch'}>{ch}</span>)}
-        </span>
-      ))}
+    <span className="noah-shelf__title" aria-hidden="true" style={{ '--label-b': `${labelBottom(title)}px` } as CSSProperties}>
+      {titleLayout(title).pieces.map((p, i) =>
+        'gap' in p ? (
+          <span key={i} className="noah-shelf__gap" style={{ height: p.h }} />
+        ) : (
+          <span key={i} className={/[A-Z]/.test(p.ch) ? 'noah-shelf__ch noah-shelf__ch--cap' : 'noah-shelf__ch'}>{p.ch}</span>
+        ),
+      )}
     </span>
   );
 }

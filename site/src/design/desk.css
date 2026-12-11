@@ -962,7 +962,7 @@
    로그인 판의 「BOOKSHELF」 칸(.login__shelf-tile)을 누르면 릴리 원판처럼 화면 전체(.wheel-over)로 펼쳐진다.
    책 여섯 권이 나무 판자 위에 아래를 맞춰 서 있다. 누르면 집히고(들린다), 다른 책을 누르면 자리가 바뀐다.
    색은 여섯 상징색을 가죽 장정처럼 눌렀다(색깔순은 그대로 읽힌다). 제목은 책등 가운데에 한 글자씩 세로로 쌓는다.
-   --ns-line·--ns-gap·--ns-pad는 NoahBookshelf.tsx의 LETTER_LINE·WORD_GAP·SPINE_PAD와 같아야 한다(책 높이가 그 값으로 정해져 있다). */
+   글자 칸 높이는 NoahBookshelf.tsx의 LETTER_LINE·CAP_LINE·LABEL_PAD와 같아야 한다(대문자 두 줄이 그 값으로 맞춰져 있다). */
 .login__shelf-tile {
   display: flex; align-items: center; gap: 16px; margin: 4px auto 18px; padding: 10px 22px;
   border: 1px solid var(--hud-line); border-top: 2px solid var(--login-on); border-radius: 0;
@@ -978,14 +978,14 @@
 .skb-host[data-open] .login .login__shelf-tile { opacity: 0; pointer-events: none; }
 
 .noah-shelf {
-  --ns-line: 18px; --ns-cap-line: 30px; --ns-gap: 20px; --ns-pad: 26px; --ns-label-pad: 10px;
+  --ns-line: 13px; --ns-cap-line: 24px; --ns-label-pad: 4px;
   --book-gold: #d9bd78;
-  position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: stretch;
   /* 책장 틀: 어두운 뒤판, 양옆 기둥, 위 판자 */
-  padding: 30px 18px 0;
+  padding: 22px 18px 0;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 60px), #24180f;
-  border: 14px solid #5b3e27; border-bottom: 0; border-top-width: 16px; border-radius: 4px 4px 0 0;
+  border: 12px solid #5b3e27; border-bottom: 0; border-radius: 4px 4px 0 0;
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 0 10px 30px rgba(0, 0, 0, 0.6);
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
@@ -994,7 +994,7 @@
 .noah-shelf__row { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 0 10px; }
 .noah-shelf__book {
   --book-base: var(--book-c);
-  position: relative; flex: none; width: 64px; height: var(--book-h); padding: var(--ns-pad) 0; margin: 0;
+  position: relative; flex: none; width: 64px; height: var(--book-h); padding: 0; margin: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   border: 0; border-radius: 3px 3px 1px 1px; cursor: pointer; touch-action: none;
   background:
@@ -1005,28 +1005,29 @@
 }
 /* 책등 띠: 위·아래에 금박 두 줄 */
 .noah-shelf__book::before, .noah-shelf__book::after {
-  content: ''; position: absolute; left: 0; right: 0; height: 7px;
+  content: ''; position: absolute; left: 0; right: 0; height: 6px;
   border-top: 1.5px solid var(--book-gold); border-bottom: 1.5px solid var(--book-gold); opacity: 0.75;
   background: rgba(0, 0, 0, 0.18);
 }
-.noah-shelf__book::before { top: 12px; }
-.noah-shelf__book::after { bottom: 12px; }
+.noah-shelf__book::before { top: 4px; }
+.noah-shelf__book::after { bottom: 4px; }
 .noah-shelf__book[data-held] { transform: translateY(-18px); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 14px 22px rgba(0, 0, 0, 0.55), 0 0 0 3px #f2efe6; }
 .noah-shelf__title {
   /* 종이 라벨: 진한 글씨가 어떤 책 색에서도 또렷하다 */
-  display: flex; flex-direction: column; align-items: center; gap: var(--ns-gap);
+  position: absolute; left: 50%; bottom: var(--label-b); transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
   width: 44px; padding: var(--ns-label-pad) 0; box-sizing: border-box;
   background: linear-gradient(90deg, #e9dcbc, #f6ecd4 45%, #e4d5b2); border-radius: 2px;
   box-shadow: 0 0 0 1px rgba(60, 40, 20, 0.45), inset 0 0 6px rgba(120, 90, 50, 0.25);
   pointer-events: none;
 }
-.noah-shelf__word { display: flex; flex-direction: column; align-items: center; }
+.noah-shelf__gap { display: block; flex: none; }
 .noah-shelf__ch {
   display: block; height: var(--ns-line); width: 100%; text-align: center;
-  font: 700 18px/var(--ns-line) Georgia, 'Times New Roman', 'Noto Serif', 'DejaVu Serif', serif;
+  font: 700 12px/var(--ns-line) Georgia, 'Times New Roman', 'Noto Serif', 'DejaVu Serif', serif;
   color: #23170e;
 }
-.noah-shelf__ch--cap { height: var(--ns-cap-line); font-size: 29px; line-height: var(--ns-cap-line); }
+.noah-shelf__ch--cap { height: var(--ns-cap-line); font-size: 23px; line-height: var(--ns-cap-line); }
 .noah-shelf__plank {
   height: 16px; margin: 0 -32px; border-radius: 2px;
   background: linear-gradient(180deg, #7a5638 0, #5b3e27 45%, #3f2a1a 100%);

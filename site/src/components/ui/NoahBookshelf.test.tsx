@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ANSWERS } from '../../game/triggers';
-import { BOOK_HEIGHTS, capitals, NOAH_BOOKS, NOAH_SHELF_START, NoahBookshelf, RAINBOW, stackHeight, swapBooks } from './NoahBookshelf';
+import { BOOK_HEIGHTS, capitals, NOAH_BOOKS, NOAH_SHELF_START, NoahBookshelf, RAINBOW, swapBooks, titleLayout, labelBottom, minBookHeight, CAP_ROW1, CAP_ROW2, SPINE_END, LABEL_PAD } from './NoahBookshelf';
 
 const read = (books: typeof NOAH_BOOKS, which: 0 | 1) => books.map((b) => capitals(b.title)[which]).join('');
 
@@ -14,9 +14,19 @@ describe('NoahBookshelf (문제 4 책장)', () => {
     for (const b of NOAH_BOOKS) expect(capitals(b.title)).toHaveLength(2);
   });
 
-  it('제목을 한 글자씩 쌓아도 책 높이 안에 들어가고, 높이 순위가 높을수록 확실히 더 크다', () => {
-    for (const b of NOAH_BOOKS) expect(stackHeight(b.title)).toBeLessThanOrEqual(BOOK_HEIGHTS[b.height - 1]);
-    for (let i = 1; i < BOOK_HEIGHTS.length; i++) expect(BOOK_HEIGHTS[i] - BOOK_HEIGHTS[i - 1]).toBeGreaterThanOrEqual(24);
+  it('책을 어떤 순서로 꽂아도 첫째 대문자끼리, 둘째 대문자끼리 같은 높이(한 줄)에 온다', () => {
+    for (const b of NOAH_BOOKS) {
+      const t = titleLayout(b.title);
+      const bottom = labelBottom(b.title) + LABEL_PAD;
+      expect(bottom + t.post).toBe(CAP_ROW2); // ESCAPE 줄: 둘째 대문자 아래끝
+      expect(bottom + t.post + t.between).toBe(CAP_ROW1); // PLANET 줄: 첫째 대문자 위끝
+      expect(labelBottom(b.title)).toBeGreaterThanOrEqual(SPINE_END);
+    }
+  });
+
+  it('제목이 책 안에 들어가고, 높이 순위가 높을수록 확실히 더 크다', () => {
+    for (const b of NOAH_BOOKS) expect(minBookHeight(b.title)).toBeLessThanOrEqual(BOOK_HEIGHTS[b.height - 1]);
+    for (let i = 1; i < BOOK_HEIGHTS.length; i++) expect(BOOK_HEIGHTS[i] - BOOK_HEIGHTS[i - 1]).toBeGreaterThanOrEqual(20);
   });
 
   it('제목은 한 글자씩 세로로 쌓이고 대소문자는 그대로다', () => {
