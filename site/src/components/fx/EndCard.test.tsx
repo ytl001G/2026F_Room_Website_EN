@@ -45,9 +45,13 @@ describe('EndCard credits — 행성 엔딩 크레딧(2026-11-16)', () => {
       expect(screen.getByText('NPC Lead')).toBeInTheDocument();
       expect(screen.getByText('조예린')).toBeInTheDocument();
       expect(screen.getByText('PUPLE members')).toBeInTheDocument();
-      expect(screen.getByText('Lever').closest('section')).toHaveAttribute('data-page', 'true'); // 화면 한 장 전체(2026-11-18)
+      // 「Lever — 윤예준」 장이 두 번(2026-11-18): 둘 다 화면 한 장 전체, 뒤에 레버 그림
+      const levers = screen.getAllByText('Lever').map((el) => el.closest('section'));
+      expect(levers).toHaveLength(2);
+      levers.forEach((sec) => expect(sec).toHaveTextContent('윤예준'));
+      const arts = screen.getAllByTestId('end-credits-art');
+      levers.forEach((sec, i) => { expect(sec).toHaveAttribute('data-page', 'true'); expect(sec).toContainElement(arts[i]); });
       expect(screen.getByText('NPC').closest('section')).not.toHaveAttribute('data-page');
-      expect(screen.getByText('Lever').closest('section')).toContainElement(screen.getByTestId('end-credits-art')); // 뒤에 레버 그림
       act(() => { vi.advanceTimersByTime(5000); });
       expect(screen.queryByTestId('end-credits')).not.toBeInTheDocument();
       expect(screen.getByText(END_CARD_TITLE)).toBeInTheDocument();

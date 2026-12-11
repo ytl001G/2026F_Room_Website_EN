@@ -30,7 +30,7 @@ export const CREDITS: CreditSection[] = [
       ['Vea', '조예린', 'var(--c-vea)'],
     ],
   },
-  { role: 'Development', names: ['박찬혁', '홍은기', '이윤태', '이현민', '김호현', '김현준', '이서준'] },
+  { role: 'Development', names: ['박찬혁', '홍은기', '이윤태', '이현민', '김호현', '김현준', '이서준', '김주원'] },
   { role: 'Story', names: ['홍은기'] },
   { role: 'Puzzle Design', names: ['PUPLE members'] },
   { role: 'Booklet', names: ['홍은기', '박재은', '서민준'] },
@@ -47,4 +47,5 @@ export const CREDITS: CreditSection[] = [
     ],
   },
   { role: 'Lever', names: ['윤예준'], page: true, art: 'lever' }, // 2026-11-18: 화면 한 장 전체, 뒤에 레버 그림
+  { role: 'Lever', names: ['윤예준'], page: true, art: 'lever' }, // 2026-11-18: 같은 장을 한 번 더 — 윤예준이 두 번 나온다
 ];

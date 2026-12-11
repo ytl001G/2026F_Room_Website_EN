@@ -34,8 +34,8 @@ function EndCredits({ rollMs }: { rollMs: number }) {
     <div className="fx-endcard fx-credits" data-testid="end-credits" role="status" aria-label="Ending credits">
       <div className="fx-credits__roll" style={{ '--credits-ms': `${rollMs}ms` } as CSSProperties}>
         <p className="fx-credits__head">PLANET·ESCAPE</p>
-        {CREDITS.map((sec) => (
-          <section key={sec.role} className="fx-credits__sec" data-page={sec.page || undefined}>
+        {CREDITS.map((sec, i) => (
+          <section key={`${i}-${sec.role}`}className="fx-credits__sec" data-page={sec.page || undefined}>
             {sec.art === 'lever' && <div className="fx-credits__art" data-testid="end-credits-art" aria-hidden="true"><LeverRig ring /></div>}
             <h2 className="fx-credits__role">{sec.role}</h2>
             {sec.names && (
