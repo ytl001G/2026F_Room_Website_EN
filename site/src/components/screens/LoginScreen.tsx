@@ -420,6 +420,7 @@ export function LoginScreen({ room, mode: liveMode, part = 1, vea = false, veaSp
       {wheelAt && <LetterWheelOverlay origin={wheelAt} onClosed={() => setWheelAt(null)} />}
       {shelfAt && (
         <LetterWheelOverlay origin={shelfAt} onClosed={() => setShelfAt(null)} testId="noah-shelf-over">
+          <div className="noah-room" aria-hidden="true" />
           <NoahBookshelf order={shelfOrder} onChange={setShelfOrder} />
         </LetterWheelOverlay>
       )}
