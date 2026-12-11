@@ -30,17 +30,18 @@ export const NOAH_BOOKS: Book[] = [
 
 /** 높이 순위 → 책 높이(px). 계단처럼 고르지 않게, 그래도 이웃한 두 권이 눈으로 확실히 구별되게(24px 이상) 벌린다.
  *  가장 긴 제목(28자)을 한 글자씩 쌓아도 들어가는 높이다 — 화면(720) 안에 들어가는 한계에 가깝다(stackHeight 테스트). */
-export const BOOK_HEIGHTS = [470, 496, 520, 552, 580, 616] as const;
+export const BOOK_HEIGHTS = [472, 498, 522, 556, 584, 620] as const;
 
-/** 세로 글자 한 줄 높이·낱말 사이 빈칸·책등 위아래 띠 자리(px) — desk.css .noah-shelf와 같은 값. */
+/** 세로 글자 한 줄 높이·낱말 사이 빈칸·책등 위아래(금박 띠) 자리·종이 라벨 위아래 여백(px) — desk.css .noah-shelf와 같은 값. */
 export const LETTER_LINE = 21;
 export const WORD_GAP = 10;
-export const SPINE_PAD = 34;
+export const SPINE_PAD = 26;
+export const LABEL_PAD = 10;
 /** 제목을 한 글자씩 쌓았을 때 필요한 책 높이. */
 export const stackHeight = (title: string) => {
   const letters = title.replace(/ /g, '').length;
   const gaps = title.split(' ').length - 1;
-  return letters * LETTER_LINE + gaps * WORD_GAP + SPINE_PAD * 2;
+  return letters * LETTER_LINE + gaps * WORD_GAP + (SPINE_PAD + LABEL_PAD) * 2;
 };
 
 export const RAINBOW: Book['color'][] = ['alex', 'vea', 'ophelia', 'noah', 'eva', 'lily'];
