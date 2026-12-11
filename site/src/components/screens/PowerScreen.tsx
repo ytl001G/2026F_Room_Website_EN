@@ -20,11 +20,14 @@ export function PowerScreen({
   onWake,
   heartbeat = 'off',
   room,
+  pulse = false,
   children,
 }: {
   variant?: PowerVariant;
   /** planet: 어느 방의 USER 카드인지(이름·색). */
   room?: Room;
+  /** planet: 레버 최종 선택 대기 — 지구 로고가 하얗게 느리게 점멸한다. */
+  pulse?: boolean;
   note?: string;
   onWake?: () => void;
   heartbeat?: 'off' | 'beat' | 'slow';
@@ -47,7 +50,7 @@ export function PowerScreen({
     };
   }, [onWake, variant]);
 
-  if (variant === 'planet' && room) return <LoginUserCard room={room}>{children}</LoginUserCard>;
+  if (variant === 'planet' && room) return <LoginUserCard room={room} pulse={pulse}>{children}</LoginUserCard>;
   if (variant === 'blackout' || variant === 'off') {
     return (
       <section className="mn-screen mn-screen--black" data-screen="power" data-variant={variant} data-wake={onWake ? 'true' : undefined} aria-label={variant === 'blackout' ? 'Blackout' : onWake ? 'Waiting for power on' : 'Power off'}>

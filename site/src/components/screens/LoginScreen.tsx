@@ -160,11 +160,11 @@ function UserFrame() {
  * USER 카드(2026-11-16): 잠금 화면 왼쪽 USER 틀 안의 것만 — 네모 액자·원형 계기판·3D 행성 로고(화살이 지구를 가리킨다, 끌어서 돌린다)·계정 이름 —
  * 을 화면 가운데에 둔다. 엔딩 레버 대기·행성 엔딩의 알렉스·오펠리아·노아·릴리 화면(idle planet). 색은 그 방 로그인 화면과 같다.
  */
-export function LoginUserCard({ room, children }: { room: Room; children?: ReactNode }) {
+export function LoginUserCard({ room, pulse = false, children }: { room: Room; /** 레버 최종 선택 대기: 지구 로고가 하얗게 느리게 점멸한다. */ pulse?: boolean; children?: ReactNode }) {
   const person = roomPerson(room)!;
   const name = PERSON_LATIN[person].toUpperCase();
   return (
-    <section className="login login--user" style={{ '--login-ink': `var(--desk-${person}-ink)` } as CSSProperties} data-screen="power" data-variant="planet" data-room={room} data-person={person} aria-label={`PLANET·ESCAPE ${name}`}>
+    <section className="login login--user" style={{ '--login-ink': `var(--desk-${person}-ink)` } as CSSProperties} data-screen="power" data-variant="planet" data-room={room} data-person={person} data-pulse={pulse || undefined} aria-label={`PLANET·ESCAPE ${name}`}>
       <div className="login__hud" aria-hidden="true"><UserFrame /></div>
       <OrbitLogo className="login__logo" title="" globe />
       <p className="login__person" data-testid="login-name" aria-hidden="true">

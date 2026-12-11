@@ -411,11 +411,13 @@ export function EscapeEndingDemo() {
 export function EndingPlanetDemo() {
   const rooms = [['alex', '알렉스'], ['ophelia', '오펠리아'], ['noah', '노아'], ['lily', '릴리']] as const;
   const [room, setRoom] = useState(0);
+  const [pulse, setPulse] = useState(true);
   return (
     <Game>
-      <PowerScreen key={room} variant="planet" room={rooms[room][0]} />
+      <PowerScreen key={room} variant="planet" room={rooms[room][0]} pulse={pulse} />
       <Controls>
         {rooms.map(([id, name], i) => <Btn key={id} onClick={() => setRoom(i)}>{name} 방</Btn>)}
+        <Btn onClick={() => setPulse((p) => !p)}>지구 점멸 {pulse ? '끄기' : '켜기'}</Btn>
       </Controls>
     </Game>
   );

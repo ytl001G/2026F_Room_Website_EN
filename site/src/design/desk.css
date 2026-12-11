@@ -957,6 +957,9 @@
 .login--user .hud-orbit { top: calc(var(--login-logo-y) - 54px); }
 .login--user :is(.login__logo, .login__person) { left: 50%; }
 .login--user .login__person { top: 464px; }
+/* 레버 최종 선택 대기: 화살촉 위 지구만 하얗게 느리게 점멸(색만 바뀐다 — 번짐 없음) */
+.login--user[data-pulse] .login__logo [data-globe] { animation: login-globe-pulse 3.2s ease-in-out infinite; }
+@keyframes login-globe-pulse { 50% { color: #fff; } }
 
 /* ───────── 노아 책장(문제 4, NoahBookshelf — 2026-12-11) ─────────
    로그인 판의 「BOOKSHELF」 칸(.login__shelf-tile)을 누르면 릴리 원판처럼 화면 전체(.wheel-over)로 펼쳐진다.

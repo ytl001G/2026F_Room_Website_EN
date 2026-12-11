@@ -2053,7 +2053,7 @@ export function GameApp({ room, bootMs = BOOT_MS, instantFx = false }: { room: R
       const variant: PowerVariant = v === 'blackout' || v === 'off' || v === 'planet' ? v : 'logo';
       return (
         <>
-          <PowerScreen variant={variant} heartbeat={variant === 'blackout' && room === 'main' ? heartbeat : 'off'} room={variant === 'planet' && roomPerson(room) ? room : undefined} />
+          <PowerScreen variant={variant} heartbeat={variant === 'blackout' && room === 'main' ? heartbeat : 'off'} room={variant === 'planet' && roomPerson(room) ? room : undefined} pulse={payload.pulse === true} />
           {shuttingDown && (
             // 건너뛰기 등으로 fx shutdown 없이 암전이 되면 짧게 셧다운을 보여 준다.
             <div data-testid="shutdown-fallback">

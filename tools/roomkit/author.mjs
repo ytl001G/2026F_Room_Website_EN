@@ -202,7 +202,7 @@ const DEVICES = [...ROOMS, 'hintphone']; // 방 컴퓨터 + 힌트폰
 let seqId = 0;
 const id = (p) => `${p}-${++seqId}`;
 const SS = (device, state, values) => ({ id: id('state'), type: 'setState', deviceId: device, stateId: state, values });
-const IDLE = (device, variant = 'logo') => SS(device, 'idle', { variant });
+const IDLE = (device, variant = 'logo', extra = {}) => SS(device, 'idle', { variant, ...extra });
 // ack: 확인 버튼이 보낼 트리거(선택). 지금은 쓰는 메시지가 없다 — 대사·연출과 겹치던 시스템 메시지는 전부 지우고,
 // 화면 전환은 대사·연출이 끝난 직후 체크포인트 적용으로 한다(2026-10-31). 남은 시스템 메시지는 대사가 없는 안내뿐이다.
 // room: 다음에 갈 방(alex|ophelia|noah|eva|lily). 있으면 클라이언트가 다이얼로그에 우주선 지도로 "다음 장소"를 보여 준다.
@@ -643,7 +643,7 @@ const roomCmd = (room, c, i) => {
   if (stage === 'off') return IDLE(room, 'off');
   if (stage === 'idle') return IDLE(room, 'logo');
   if (stage === 'blackout') return IDLE(room, 'blackout');
-  if (stage === 'planet') return IDLE(room, 'planet');
+  if (stage === 'planet') return IDLE(room, 'planet', c.main?.[0] === 'lever' ? { pulse: true } : {}); // 레버 최종 선택 대기 동안만 지구 로고 점멸
   return SS(room, 'home', {
     room, stage, current: currentOf(c), focus: focusOf(c), quest: focusOf(c) === room ? questOf(c) : '',
     autoOpen: AUTO_OPEN_STAGES.has(stage) ? { folder: folder ?? room, doc: doc ?? null, section: section ?? null, nonce: i } : null,
