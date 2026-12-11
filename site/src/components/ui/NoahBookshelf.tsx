@@ -36,15 +36,18 @@ export const SPINE_COLORS: Record<Book['color'], string> = {
 export const BOOK_HEIGHTS = [470, 500, 530, 565, 592, 620] as const;
 
 /** 세로 글자 한 줄 높이·낱말 사이 빈칸·책등 위아래(금박 띠) 자리·종이 라벨 위아래 여백(px) — desk.css .noah-shelf와 같은 값. */
-export const LETTER_LINE = 19;
-export const WORD_GAP = 22;
+export const LETTER_LINE = 18;
+/** 대문자 한 칸. 세로로 쌓으면 S/s, C/c 같은 글자는 크기로만 구분되므로 대문자를 확실히 크게 쓴다. */
+export const CAP_LINE = 30;
+export const WORD_GAP = 20;
 export const SPINE_PAD = 26;
 export const LABEL_PAD = 10;
 /** 제목을 한 글자씩 쌓았을 때 필요한 책 높이. */
 export const stackHeight = (title: string) => {
-  const letters = title.replace(/ /g, '').length;
+  const letters = title.replace(/ /g, '');
+  const caps = letters.replace(/[^A-Z]/g, '').length;
   const gaps = title.split(' ').length - 1;
-  return letters * LETTER_LINE + gaps * WORD_GAP + (SPINE_PAD + LABEL_PAD) * 2;
+  return (letters.length - caps) * LETTER_LINE + caps * CAP_LINE + gaps * WORD_GAP + (SPINE_PAD + LABEL_PAD) * 2;
 };
 
 export const RAINBOW: Book['color'][] = ['alex', 'vea', 'ophelia', 'noah', 'eva', 'lily'];
@@ -73,7 +76,7 @@ function StackedTitle({ title }: { title: string }) {
     <span className="noah-shelf__title" aria-hidden="true">
       {title.split(' ').map((word, w) => (
         <span key={w} className="noah-shelf__word">
-          {Array.from(word, (ch, i) => <span key={i} className="noah-shelf__ch">{ch}</span>)}
+          {Array.from(word, (ch, i) => <span key={i} className={/[A-Z]/.test(ch) ? 'noah-shelf__ch noah-shelf__ch--cap' : 'noah-shelf__ch'}>{ch}</span>)}
         </span>
       ))}
     </span>
