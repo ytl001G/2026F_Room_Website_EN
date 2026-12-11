@@ -978,7 +978,7 @@
 .skb-host[data-open] .login .login__shelf-tile { opacity: 0; pointer-events: none; }
 
 .noah-shelf {
-  --ns-line: 13px; --ns-cap-line: 24px; --ns-label-pad: 4px;
+  --ns-line: 18px; --ns-cap-line: 23px; --ns-label-pad: 4px;
   --book-gold: #d9bd78;
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: stretch;
@@ -1024,10 +1024,10 @@
 .noah-shelf__gap { display: block; flex: none; }
 .noah-shelf__ch {
   display: block; height: var(--ns-line); width: 100%; text-align: center;
-  font: 700 12px/var(--ns-line) Georgia, 'Times New Roman', 'Noto Serif', 'DejaVu Serif', serif;
+  font: 700 17px/var(--ns-line) Georgia, 'Times New Roman', 'Noto Serif', 'DejaVu Serif', serif;
   color: #23170e;
 }
-.noah-shelf__ch--cap { height: var(--ns-cap-line); font-size: 23px; line-height: var(--ns-cap-line); }
+.noah-shelf__ch--cap { height: var(--ns-cap-line); font-size: 22px; line-height: var(--ns-cap-line); }
 .noah-shelf__plank {
   height: 16px; margin: 0 -32px; border-radius: 2px;
   background: linear-gradient(180deg, #7a5638 0, #5b3e27 45%, #3f2a1a 100%);

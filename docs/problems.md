@@ -329,18 +329,20 @@ PLANET / ESCAPE
 
 책 예시가 두 개인 이유는 첫 번째 책 목록이 좀 더 그럴듯하지만 동시에 앞뒤 여백이 너무 깁니다. 두 번째 책 목록은 앞뒤 여백이 길지 않으나 그다지 책 목록이 멋있지는 않습니다. 물론 얼마든지 변경 가능합니다.
 
+(2026-12-11: 노아 태블릿 화면으로 옮기면서 대문자 두 줄을 맞추려고 톰 소여를 The Alchemist로 바꿨다 — 톰 소여는 T 아래로 글자가 너무 길어 화면 높이에 들어가지 않는다.)
+
 ```
 주황       crime and PuniShment
 보라     the scarlet LettEr
 파랑           pride And Prejudice
 노랑  the count of moNte Cristo
 빨강               thE grEat gatsby
-초록                 The Adventures of tom sawyer
+초록                 The Alchemist
 
 빨강               thE grEat gatsby
 주황       crime and PuniShment
 노랑  the count of moNte Cristo
-초록                 The Adventures of tom sawyer
+초록                 The Alchemist
 파랑           pride And Prejudice
 보라     the scarlet LettEr
 ```

@@ -23,7 +23,7 @@ export const NOAH_BOOKS: Book[] = [
   { id: 'pride', title: 'pride And Prejudice', color: 'eva', height: 3 },
   { id: 'monte', title: 'the count of moNte Cristo', color: 'ophelia', height: 4 },
   { id: 'gatsby', title: 'thE grEat gatsby', color: 'alex', height: 5 },
-  { id: 'sawyer', title: 'The Adventures of tom sawyer', color: 'noah', height: 6 },
+  { id: 'alchemist', title: 'The Alchemist', color: 'noah', height: 6 },
 ];
 
 /** 책등 색. 캐릭터 색(--c-*)은 화면용 네온이라, 책에는 빨주노초파보가 한눈에 보이는 진한 색을 쓴다. */
@@ -33,9 +33,9 @@ export const SPINE_COLORS: Record<Book['color'], string> = {
 
 /** 세로 글자 크기(px) — desk.css .noah-shelf와 같은 값.
  *  소문자 한 칸·대문자 한 칸·낱말 사이 틈·종이 라벨 위아래 여백·책등 끝(금박 띠) 자리. */
-export const LETTER_LINE = 13;
-export const CAP_LINE = 24;
-export const WORD_GAP = 8;
+export const LETTER_LINE = 18;
+export const CAP_LINE = 23;
+export const WORD_GAP = 12;
 export const LABEL_PAD = 4;
 export const SPINE_END = 14;
 
@@ -78,12 +78,12 @@ export const labelBottom = (title: string) => CAP_ROW2 - titleLayout(title).post
 export const minBookHeight = (title: string) => CAP_ROW1 + titleLayout(title).pre + LABEL_PAD + SPINE_END;
 
 /** 높이 순위 → 책 높이(px). 이웃한 두 권이 눈으로 구별되게(20px 이상) 벌리고, 각 책이 minBookHeight 이상이다(테스트). */
-export const BOOK_HEIGHTS = [527, 553, 575, 597, 619, 641] as const;
+export const BOOK_HEIGHTS = [470, 500, 530, 560, 590, 620] as const;
 
 export const RAINBOW: Book['color'][] = ['alex', 'vea', 'ophelia', 'noah', 'eva', 'lily'];
 
 /** 처음 꽂힌 순서 — 높이순도 색깔순도 아니다. */
-export const NOAH_SHELF_START = ['pride', 'gatsby', 'sawyer', 'crime', 'monte', 'scarlet'];
+export const NOAH_SHELF_START = ['pride', 'gatsby', 'alchemist', 'crime', 'monte', 'scarlet'];
 
 /** 제목의 대문자(앞에서부터). */
 export const capitals = (title: string) => title.replace(/[^A-Z]/g, '');
