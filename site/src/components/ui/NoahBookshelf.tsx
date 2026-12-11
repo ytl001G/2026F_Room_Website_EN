@@ -1,11 +1,10 @@
 import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
-import { useKeepFocusTouch } from './LetterWheel';
 
 /**
- * 노아 1부 책장(문제 4)을 화면으로 옮긴 것(2026-12-11 — 실물 책장을 만들 수 없어 노아 방 태블릿 로그인 화면 왼쪽에 둔다).
+ * 노아 1부 책장(문제 4)을 화면으로 옮긴 것(2026-12-11 — 실물 책장을 만들 수 없어서). 노아 방 태블릿 로그인 화면의 「책장」 칸을 누르면
+ * 릴리 글자 원판처럼 화면 전체로 펼쳐진다(LetterWheelOverlay). 제목은 책등 가운데에 한 글자씩 세로로 쌓는다(t / h / e …).
  * 규칙은 실물과 같다: 책 여섯 권, 책 제목의 대문자 두 글자 중 첫째는 높이 오름차순으로 읽으면 PLANET, 둘째는 색깔순(빨주노초파보)으로 읽으면 ESCAPE.
  * 책은 섞인 채 꽂혀 있고, 플레이어가 책을 눌러 집은 뒤 다른 책을 누르면(또는 끌어다 놓으면) 두 권의 자리가 바뀐다. 정답 판정은 여전히 승인 코드 칸이 한다.
- * 키보드가 올라와 있어도 책장을 만지는 동안 키보드를 내리지 않는다(data-skb-keep, LetterWheel과 같은 방식).
  */
 export interface Book {
   id: string;
@@ -15,17 +14,34 @@ export interface Book {
   color: 'alex' | 'vea' | 'ophelia' | 'noah' | 'eva' | 'lily';
   /** 높이 순위(1 = 가장 낮다). */
   height: 1 | 2 | 3 | 4 | 5 | 6;
+  /** 책 두께(px). */
+  width: number;
 }
 
-/** docs/problems.md 문제 4의 첫 번째 책 목록. */
+/** docs/problems.md 문제 4의 첫 번째 책 목록. width는 책 두께(px) — 실물 책처럼 조금씩 다르다(정렬과는 상관없다). */
 export const NOAH_BOOKS: Book[] = [
-  { id: 'crime', title: 'crime and PuniShment', color: 'vea', height: 1 },
-  { id: 'scarlet', title: 'the scarlet LettEr', color: 'lily', height: 2 },
-  { id: 'pride', title: 'pride And Prejudice', color: 'eva', height: 3 },
-  { id: 'monte', title: 'the count of moNte Cristo', color: 'ophelia', height: 4 },
-  { id: 'gatsby', title: 'thE grEat gatsby', color: 'alex', height: 5 },
-  { id: 'sawyer', title: 'The Adventures of tom sawyer', color: 'noah', height: 6 },
+  { id: 'crime', title: 'crime and PuniShment', color: 'vea', height: 1, width: 60 },
+  { id: 'scarlet', title: 'the scarlet LettEr', color: 'lily', height: 2, width: 48 },
+  { id: 'pride', title: 'pride And Prejudice', color: 'eva', height: 3, width: 54 },
+  { id: 'monte', title: 'the count of moNte Cristo', color: 'ophelia', height: 4, width: 62 },
+  { id: 'gatsby', title: 'thE grEat gatsby', color: 'alex', height: 5, width: 46 },
+  { id: 'sawyer', title: 'The Adventures of tom sawyer', color: 'noah', height: 6, width: 52 },
 ];
+
+/** 높이 순위 → 책 높이(px). 계단처럼 고르지 않게, 그래도 이웃한 두 권이 눈으로 확실히 구별되게(24px 이상) 벌린다.
+ *  가장 긴 제목(28자)을 한 글자씩 쌓아도 들어가는 높이다 — 화면(720) 안에 들어가는 한계에 가깝다(stackHeight 테스트). */
+export const BOOK_HEIGHTS = [470, 496, 520, 552, 580, 616] as const;
+
+/** 세로 글자 한 줄 높이·낱말 사이 빈칸·책등 위아래 띠 자리(px) — desk.css .noah-shelf와 같은 값. */
+export const LETTER_LINE = 21;
+export const WORD_GAP = 10;
+export const SPINE_PAD = 34;
+/** 제목을 한 글자씩 쌓았을 때 필요한 책 높이. */
+export const stackHeight = (title: string) => {
+  const letters = title.replace(/ /g, '').length;
+  const gaps = title.split(' ').length - 1;
+  return letters * LETTER_LINE + gaps * WORD_GAP + SPINE_PAD * 2;
+};
 
 export const RAINBOW: Book['color'][] = ['alex', 'vea', 'ophelia', 'noah', 'eva', 'lily'];
 
@@ -46,21 +62,37 @@ export const swapBooks = (order: string[], a: string, b: string) => {
 };
 
 const BY_ID = new Map(NOAH_BOOKS.map((b) => [b.id, b]));
-/** 가장 낮은 책 높이와 한 단계 차이(px). 실물처럼 높이 차이가 일정하다. */
-const BASE_H = 196;
-const STEP_H = 18;
 
-export function NoahBookshelf({ initial = NOAH_SHELF_START }: { initial?: string[] }) {
-  const [order, setOrder] = useState(initial);
+/** 제목을 한 글자씩 세로로(빈칸은 짧은 틈). 대문자·소문자는 원문 그대로. */
+function StackedTitle({ title }: { title: string }) {
+  return (
+    <span className="noah-shelf__title" aria-hidden="true">
+      {title.split(' ').map((word, w) => (
+        <span key={w} className="noah-shelf__word">
+          {Array.from(word, (ch, i) => <span key={i} className="noah-shelf__ch">{ch}</span>)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** order·onChange를 주면 순서를 밖에서 쥔다(로그인 화면 — 책장을 닫았다 열어도 꽂아 둔 순서 그대로). */
+export function NoahBookshelf({ initial = NOAH_SHELF_START, order: outer, onChange }: { initial?: string[]; order?: string[]; onChange?: (order: string[]) => void }) {
+  const [inner, setInner] = useState(initial);
+  const order = outer ?? inner;
+  const setOrder = (f: (o: string[]) => string[]) => {
+    const next = f(order);
+    if (onChange) onChange(next);
+    else setInner(next);
+  };
   const [held, setHeld] = useState<string | null>(null);
-  const ref = useKeepFocusTouch<HTMLDivElement>();
 
   const bookAt = (x: number, y: number) => {
     const el = document.elementFromPoint?.(x, y);
     return el instanceof Element ? el.closest<HTMLElement>('[data-book]')?.dataset.book ?? null : null;
   };
   const down = (id: string) => (e: { preventDefault: () => void }) => {
-    e.preventDefault(); // 입력칸 포커스를 빼앗지 않는다
+    e.preventDefault();
     if (held && held !== id) {
       setOrder((o) => swapBooks(o, held, id));
       setHeld(null);
@@ -79,7 +111,7 @@ export function NoahBookshelf({ initial = NOAH_SHELF_START }: { initial?: string
   };
 
   return (
-    <div ref={ref} className="noah-shelf" data-testid="noah-shelf" data-skb-keep="" onPointerUp={up} aria-label="Noah's bookshelf">
+    <div className="noah-shelf" data-testid="noah-shelf" onPointerUp={up} aria-label="Noah's bookshelf">
       <div className="noah-shelf__row">
         {order.map((id) => {
           const book = BY_ID.get(id)!;
@@ -92,11 +124,11 @@ export function NoahBookshelf({ initial = NOAH_SHELF_START }: { initial?: string
               data-held={held === id || undefined}
               aria-pressed={held === id}
               aria-label={book.title}
-              style={{ '--book-h': `${BASE_H + (book.height - 1) * STEP_H}px`, '--book-c': `var(--c-${book.color})` } as CSSProperties}
+              style={{ '--book-h': `${BOOK_HEIGHTS[book.height - 1]}px`, '--book-w': `${book.width}px`, '--book-c': `var(--c-${book.color})` } as CSSProperties}
               onPointerDown={down(id)}
               onClick={(e) => { if (e.detail === 0) down(id)(e); }} // 키보드(Enter·Space)
             >
-              <span className="noah-shelf__title" aria-hidden="true">{book.title}</span>
+              <StackedTitle title={book.title} />
             </button>
           );
         })}

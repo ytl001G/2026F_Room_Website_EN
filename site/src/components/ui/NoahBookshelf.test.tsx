@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ANSWERS } from '../../game/triggers';
-import { capitals, NOAH_BOOKS, NOAH_SHELF_START, NoahBookshelf, RAINBOW, swapBooks } from './NoahBookshelf';
+import { BOOK_HEIGHTS, capitals, NOAH_BOOKS, NOAH_SHELF_START, NoahBookshelf, RAINBOW, stackHeight, swapBooks } from './NoahBookshelf';
 
 const read = (books: typeof NOAH_BOOKS, which: 0 | 1) => books.map((b) => capitals(b.title)[which]).join('');
 
@@ -12,6 +12,17 @@ describe('NoahBookshelf (문제 4 책장)', () => {
     expect(read(byHeight, 0)).toBe(ANSWERS.noah1.top);
     expect(read(byColor, 1)).toBe(ANSWERS.noah1.bottom);
     for (const b of NOAH_BOOKS) expect(capitals(b.title)).toHaveLength(2);
+  });
+
+  it('제목을 한 글자씩 쌓아도 책 높이 안에 들어가고, 높이 순위가 높을수록 확실히 더 크다', () => {
+    for (const b of NOAH_BOOKS) expect(stackHeight(b.title)).toBeLessThanOrEqual(BOOK_HEIGHTS[b.height - 1]);
+    for (let i = 1; i < BOOK_HEIGHTS.length; i++) expect(BOOK_HEIGHTS[i] - BOOK_HEIGHTS[i - 1]).toBeGreaterThanOrEqual(24);
+  });
+
+  it('제목은 한 글자씩 세로로 쌓이고 대소문자는 그대로다', () => {
+    render(<NoahBookshelf />);
+    const chars = Array.from(screen.getByLabelText('thE grEat gatsby').querySelectorAll('.noah-shelf__ch')).map((c) => c.textContent).join('');
+    expect(chars).toBe('thEgrEatgatsby');
   });
 
   it('처음 꽂힌 순서는 높이순도 색깔순도 아니다', () => {
@@ -33,13 +44,20 @@ describe('NoahBookshelf (문제 4 책장)', () => {
 });
 
 describe('노아 로그인 화면', () => {
-  it('1부 승인 차례에만 로고 자리에 책장이 나온다', async () => {
+  it('1부 승인 차례에만 「BOOKSHELF」 칸이 있고, 누르면 책장이 화면 전체로 펼쳐진다', async () => {
     const { LoginScreen } = await import('../screens/LoginScreen');
     const { rerender } = render(<LoginScreen room="noah" mode="password" code={{ answer: 'PLANET·ESCAPE', layout: 'noah-dual', maxLength: 6, onResult: () => {}, successMs: 0 }} />);
-    expect(screen.getByTestId('noah-shelf')).toBeInTheDocument();
+    expect(screen.queryByTestId('noah-shelf')).toBeNull();
+    fireEvent.click(screen.getByTestId('noah-shelf-open'));
+    expect(screen.getByTestId('noah-shelf-over')).toBeInTheDocument();
+    fireEvent.pointerDown(screen.getByLabelText('pride And Prejudice'));
+    fireEvent.pointerDown(screen.getByLabelText('crime and PuniShment'));
+    const swapped = swapBooks(NOAH_SHELF_START, 'pride', 'crime');
+    const order = () => Array.from(document.querySelectorAll<HTMLElement>('.noah-shelf [data-book]')).map((b) => b.dataset.book);
+    expect(order()).toEqual(swapped);
     rerender(<LoginScreen room="noah" mode="direct" />);
-    expect(screen.queryByTestId('noah-shelf')).toBeNull();
+    expect(screen.queryByTestId('noah-shelf-open')).toBeNull();
     rerender(<LoginScreen room="alex" mode="password" code={{ answer: 'STAR', onResult: () => {}, successMs: 0 }} />);
-    expect(screen.queryByTestId('noah-shelf')).toBeNull();
+    expect(screen.queryByTestId('noah-shelf-open')).toBeNull();
   });
 });

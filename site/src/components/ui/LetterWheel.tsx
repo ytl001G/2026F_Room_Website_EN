@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 /**
  * 릴리 1부 승인 코드(NONE) 단서 — 동심원 글자 원판(2026-11-15). 검은 바탕에 보라(--c-lily) 글자·삼각형, 영문 Orbitron(--font-cyber).
@@ -134,7 +134,8 @@ export const WHEEL_CLOSE_MS = 560;
  * (2026-11-15: 아무 데나 누르면 닫히던 것을 X로만 — 원판을 보다 실수로 닫히지 않게).
  * 키보드가 열려 있어도 포커스를 빼앗지 않는다(data-skb-keep + 눌림 기본 동작 막기) — 접으면 키보드가 열린 그대로 돌아온다.
  */
-export function LetterWheelOverlay({ origin, onClosed }: { origin: WheelOrigin; onClosed: () => void }) {
+/* children을 주면 원판 대신 그것을 펼친다(노아 책장, 2026-12-11). */
+export function LetterWheelOverlay({ origin, onClosed, children, testId = 'letter-wheel' }: { origin: WheelOrigin; onClosed: () => void; children?: ReactNode; testId?: string }) {
   const [closing, setClosing] = useState(false);
   const ref = useKeepFocusTouch<HTMLDivElement>();
   useEffect(() => {
@@ -149,13 +150,13 @@ export function LetterWheelOverlay({ origin, onClosed }: { origin: WheelOrigin; 
       className="wheel-over"
       data-closing={closing || undefined}
       data-skb-keep=""
-      data-testid="letter-wheel"
+      data-testid={testId}
       style={{ '--wx': `${origin.x}px`, '--wy': `${origin.y}px`, '--wr': `${Math.ceil(origin.r) + 2}px` } as CSSProperties}
       // 접힘이 끝나는 순간 내린다(원판 그림의 애니메이션 끝은 무시 — 판 자신의 것만).
       onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) onClosed(); }}
       onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
     >
-      <LetterWheel className="wheel-over__art" />
+      {children ?? <LetterWheel className="wheel-over__art" />}
       <button type="button" className="wheel-over__close" aria-label="Close" data-testid="letter-wheel-close" onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); setClosing(true); }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" /></svg>
       </button>

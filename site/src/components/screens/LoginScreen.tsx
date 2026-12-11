@@ -8,7 +8,7 @@ import { OrbitLogo } from '../ui/OrbitLogo';
 import { HintCodeSlot } from '../ui/HintCode';
 import { LetterWheelOverlay, useKeepFocusTouch, type WheelOrigin } from '../ui/LetterWheel';
 import { VeaBadge } from '../ui/VeaBadge';
-import { NoahBookshelf } from '../ui/NoahBookshelf';
+import { NoahBookshelf, NOAH_SHELF_START } from '../ui/NoahBookshelf';
 import { Chain, radialLines } from '../ui/Chain';
 import { attachRopes } from '../ui/ropes';
 // 알렉스 1부 승인 코드(STAR) 단서 그림 — 원본 파란 빛을 알렉스 빨강으로 바꾼 것(2026-11-13).
@@ -210,11 +210,13 @@ export function LoginScreen({ room, mode: liveMode, part = 1, vea = false, veaSp
   // 원판을 한 번이라도 열면 손짓은 다시 띄우지 않는다.
   const [wheelSeen, setWheelSeen] = useState(false);
   const [wheelHint, setWheelHint] = useState(false);
-  const openWheel = (el: HTMLElement) => {
-    setWheelSeen(true);
-    setWheelHint(false);
+  // 노아 책장(문제 4 — 실물 책장 대신, 2026-12-11): 「책장」 칸을 누르면 원판처럼 화면 전체로 펼친다. 꽂아 둔 순서는 닫았다 열어도 남는다.
+  const [shelfAt, setShelfAt] = useState<WheelOrigin | null>(null);
+  const [shelfOrder, setShelfOrder] = useState(NOAH_SHELF_START);
+  useEffect(() => { setShelfOrder(NOAH_SHELF_START); }, [codeKey]);
+  const originOf = (el: HTMLElement): WheelOrigin | null => {
     const box = section.current;
-    if (!box) return;
+    if (!box) return null;
     const b = box.getBoundingClientRect();
     const r = el.getBoundingClientRect();
     const k = box.offsetWidth / (b.width || 1);
@@ -222,8 +224,15 @@ export function LoginScreen({ room, mode: liveMode, part = 1, vea = false, veaSp
     const y = (r.top + r.height / 2 - b.top) * k;
     const w = box.offsetWidth;
     const h = box.offsetHeight;
-    setWheelAt({ x, y, r: Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) });
+    return { x, y, r: Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) };
   };
+  const openWheel = (el: HTMLElement) => {
+    setWheelSeen(true);
+    setWheelHint(false);
+    const at = originOf(el);
+    if (at) setWheelAt(at);
+  };
+
   // 로그인 화면 전체가 인물색의 파스텔(desk.css .login의 --login-tint — 인물색에서 섞어 만든다, 2026-11-12).
   const style = { '--login-ink': `var(--desk-${person}-ink)` } as CSSProperties;
   const rows = code ? cellsOf(code) : [room === 'noah' ? 6 : 4, ...(room === 'noah' ? [6] : [])];
@@ -282,12 +291,7 @@ export function LoginScreen({ room, mode: liveMode, part = 1, vea = false, veaSp
       </div>
       <div className="login__main">
         {/* 로고: 고리가 행성 둘레를 돈다(2026-11-13 미리보기 — 원본은 한 덩어리라 부분으로 다시 그린 OrbitLogo). */}
-        {/* 노아 1부 승인 차례: 로고 자리에 책장(문제 4 — 실물 책장 대신 화면, 2026-12-11). */}
-        {person === 'noah' && mode === 'password' ? (
-          <NoahBookshelf key={codeKey} />
-        ) : (
-          <OrbitLogo className="login__logo" title="" globe={part === 2} /> /* 2부: 에바 뇌파 뒤 『행성·탈출』 파일처럼 화살이 지구를 가리킨다(2026-11-15) */
-        )}
+        <OrbitLogo className="login__logo" title="" globe={part === 2} /> {/* 2부: 에바 뇌파 뒤 『행성·탈출』 파일처럼 화살이 지구를 가리킨다(2026-11-15) */}
         {!lilyPairs && (
           <p className="login__person" data-testid="login-name" aria-label={name}>
             {Array.from(name, (ch, i) => <span key={i} aria-hidden="true">{ch}</span>)}
@@ -358,6 +362,15 @@ export function LoginScreen({ room, mode: liveMode, part = 1, vea = false, veaSp
               </svg>
             </div>
           )}
+          {person === 'noah' && mode === 'password' && (
+            // 노아 책장 칸(릴리 LILY 칸처럼 누를 수 있다). 누르면 키보드는 내려가고 책장이 펼쳐진다.
+            <button type="button" className="login__shelf-tile" data-testid="noah-shelf-open" aria-label="Open the bookshelf" onClick={(e) => setShelfAt(originOf(e.currentTarget))}>
+              <span className="login__shelf-mini" aria-hidden="true">
+                {NOAH_SHELF_START.map((id) => <i key={id} data-book={id} />)}
+              </span>
+              <span className="login__shelf-label">BOOKSHELF</span>
+            </button>
+          )}
           {mode === 'password' ? (
             <div className="login__code" data-pending={pending || undefined}>
               {lilyPairs && <LilyCodeLabels name={name} onOpen={mode === 'password' ? openWheel : undefined} hint={wheelHint && hintArmed} />}
@@ -405,6 +418,11 @@ export function LoginScreen({ room, mode: liveMode, part = 1, vea = false, veaSp
         <VeaBadge speaking={veaSpeaking} />
       )}
       {wheelAt && <LetterWheelOverlay origin={wheelAt} onClosed={() => setWheelAt(null)} />}
+      {shelfAt && (
+        <LetterWheelOverlay origin={shelfAt} onClosed={() => setShelfAt(null)} testId="noah-shelf-over">
+          <NoahBookshelf order={shelfOrder} onChange={setShelfOrder} />
+        </LetterWheelOverlay>
+      )}
       {children}
     </section>
   );
