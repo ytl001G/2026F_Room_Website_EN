@@ -978,7 +978,7 @@
 .skb-host[data-open] .login .login__shelf-tile { opacity: 0; pointer-events: none; }
 
 .noah-shelf {
-  --ns-line: 21px; --ns-gap: 10px; --ns-pad: 26px; --ns-label-pad: 10px;
+  --ns-line: 19px; --ns-gap: 22px; --ns-pad: 26px; --ns-label-pad: 10px;
   --book-gold: #d9bd78;
   position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: stretch;
@@ -991,10 +991,10 @@
 }
 .wheel-over .noah-shelf { animation: noah-shelf-in 650ms cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes noah-shelf-in { from { opacity: 0; transform: translate(-50%, 30px); } }
-.noah-shelf__row { display: flex; align-items: flex-end; gap: 4px; padding: 0 10px; }
+.noah-shelf__row { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 0 10px; }
 .noah-shelf__book {
-  --book-base: color-mix(in oklab, var(--book-c) 70%, #2b1d14);
-  position: relative; flex: none; width: calc(var(--book-w, 52px) + 8px); height: var(--book-h); padding: var(--ns-pad) 0; margin: 0;
+  --book-base: var(--book-c);
+  position: relative; flex: none; width: 64px; height: var(--book-h); padding: var(--ns-pad) 0; margin: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   border: 0; border-radius: 3px 3px 1px 1px; cursor: pointer; touch-action: none;
   background:
@@ -1015,7 +1015,7 @@
 .noah-shelf__title {
   /* 종이 라벨: 진한 글씨가 어떤 책 색에서도 또렷하다 */
   display: flex; flex-direction: column; align-items: center; gap: var(--ns-gap);
-  width: calc(100% - 20px); padding: var(--ns-label-pad) 0; box-sizing: border-box;
+  width: 44px; padding: var(--ns-label-pad) 0; box-sizing: border-box;
   background: linear-gradient(90deg, #e9dcbc, #f6ecd4 45%, #e4d5b2); border-radius: 2px;
   box-shadow: 0 0 0 1px rgba(60, 40, 20, 0.45), inset 0 0 6px rgba(120, 90, 50, 0.25);
   pointer-events: none;
@@ -1023,7 +1023,7 @@
 .noah-shelf__word { display: flex; flex-direction: column; align-items: center; }
 .noah-shelf__ch {
   display: block; height: var(--ns-line); width: 100%; text-align: center;
-  font: 700 21px/var(--ns-line) Georgia, 'Times New Roman', 'Noto Serif', 'DejaVu Serif', serif;
+  font: 700 19px/var(--ns-line) Georgia, 'Times New Roman', 'Noto Serif', 'DejaVu Serif', serif;
   color: #23170e;
 }
 .noah-shelf__plank {

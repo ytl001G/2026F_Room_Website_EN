@@ -10,31 +10,34 @@ export interface Book {
   id: string;
   /** 책등 제목(대문자 두 글자가 단서 — 고치지 않는다). */
   title: string;
-  /** 표지 색: 상징색 변수 이름(--c-…). 색깔순 = alex 빨강·vea 주황·ophelia 노랑·noah 초록·eva 파랑·lily 보라. */
+  /** 표지 색: 캐릭터 이름(SPINE_COLORS). 색깔순 = alex 빨강·vea 주황·ophelia 노랑·noah 초록·eva 파랑·lily 보라. */
   color: 'alex' | 'vea' | 'ophelia' | 'noah' | 'eva' | 'lily';
   /** 높이 순위(1 = 가장 낮다). */
   height: 1 | 2 | 3 | 4 | 5 | 6;
-  /** 책 두께(px). */
-  width: number;
 }
 
-/** docs/problems.md 문제 4의 첫 번째 책 목록. width는 책 두께(px) — 실물 책처럼 조금씩 다르다(정렬과는 상관없다). */
+/** docs/problems.md 문제 4의 첫 번째 책 목록. */
 export const NOAH_BOOKS: Book[] = [
-  { id: 'crime', title: 'crime and PuniShment', color: 'vea', height: 1, width: 60 },
-  { id: 'scarlet', title: 'the scarlet LettEr', color: 'lily', height: 2, width: 48 },
-  { id: 'pride', title: 'pride And Prejudice', color: 'eva', height: 3, width: 54 },
-  { id: 'monte', title: 'the count of moNte Cristo', color: 'ophelia', height: 4, width: 62 },
-  { id: 'gatsby', title: 'thE grEat gatsby', color: 'alex', height: 5, width: 46 },
-  { id: 'sawyer', title: 'The Adventures of tom sawyer', color: 'noah', height: 6, width: 52 },
+  { id: 'crime', title: 'crime and PuniShment', color: 'vea', height: 1 },
+  { id: 'scarlet', title: 'the scarlet LettEr', color: 'lily', height: 2 },
+  { id: 'pride', title: 'pride And Prejudice', color: 'eva', height: 3 },
+  { id: 'monte', title: 'the count of moNte Cristo', color: 'ophelia', height: 4 },
+  { id: 'gatsby', title: 'thE grEat gatsby', color: 'alex', height: 5 },
+  { id: 'sawyer', title: 'The Adventures of tom sawyer', color: 'noah', height: 6 },
 ];
 
 /** 높이 순위 → 책 높이(px). 계단처럼 고르지 않게, 그래도 이웃한 두 권이 눈으로 확실히 구별되게(24px 이상) 벌린다.
  *  가장 긴 제목(28자)을 한 글자씩 쌓아도 들어가는 높이다 — 화면(720) 안에 들어가는 한계에 가깝다(stackHeight 테스트). */
-export const BOOK_HEIGHTS = [472, 498, 522, 556, 584, 620] as const;
+/** 책등 색. 캐릭터 색(--c-*)은 화면용 네온이라, 책에는 빨주노초파보가 한눈에 보이는 진한 색을 쓴다. */
+export const SPINE_COLORS: Record<Book['color'], string> = {
+  alex: '#c8352b', vea: '#ee7a14', ophelia: '#f3c614', noah: '#2e9c55', eva: '#2c73c9', lily: '#7b4dc2',
+};
+
+export const BOOK_HEIGHTS = [470, 500, 530, 565, 592, 620] as const;
 
 /** 세로 글자 한 줄 높이·낱말 사이 빈칸·책등 위아래(금박 띠) 자리·종이 라벨 위아래 여백(px) — desk.css .noah-shelf와 같은 값. */
-export const LETTER_LINE = 21;
-export const WORD_GAP = 10;
+export const LETTER_LINE = 19;
+export const WORD_GAP = 22;
 export const SPINE_PAD = 26;
 export const LABEL_PAD = 10;
 /** 제목을 한 글자씩 쌓았을 때 필요한 책 높이. */
@@ -125,7 +128,7 @@ export function NoahBookshelf({ initial = NOAH_SHELF_START, order: outer, onChan
               data-held={held === id || undefined}
               aria-pressed={held === id}
               aria-label={book.title}
-              style={{ '--book-h': `${BOOK_HEIGHTS[book.height - 1]}px`, '--book-w': `${book.width}px`, '--book-c': `var(--c-${book.color})` } as CSSProperties}
+              style={{ '--book-h': `${BOOK_HEIGHTS[book.height - 1]}px`, '--book-c': SPINE_COLORS[book.color] } as CSSProperties}
               onPointerDown={down(id)}
               onClick={(e) => { if (e.detail === 0) down(id)(e); }} // 키보드(Enter·Space)
             >
