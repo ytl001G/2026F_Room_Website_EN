@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { ANSWERS } from '../../game/triggers';
+import { capitals, NOAH_BOOKS, NOAH_SHELF_START, NoahBookshelf, RAINBOW, swapBooks } from './NoahBookshelf';
+
+const read = (books: typeof NOAH_BOOKS, which: 0 | 1) => books.map((b) => capitals(b.title)[which]).join('');
+
+describe('NoahBookshelf (문제 4 책장)', () => {
+  it('높이 오름차순은 첫째 대문자로 정답 상단, 색깔순은 둘째 대문자로 정답 하단이 된다', () => {
+    const byHeight = [...NOAH_BOOKS].sort((a, b) => a.height - b.height);
+    const byColor = [...NOAH_BOOKS].sort((a, b) => RAINBOW.indexOf(a.color) - RAINBOW.indexOf(b.color));
+    expect(read(byHeight, 0)).toBe(ANSWERS.noah1.top);
+    expect(read(byColor, 1)).toBe(ANSWERS.noah1.bottom);
+    for (const b of NOAH_BOOKS) expect(capitals(b.title)).toHaveLength(2);
+  });
+
+  it('처음 꽂힌 순서는 높이순도 색깔순도 아니다', () => {
+    const start = NOAH_SHELF_START.map((id) => NOAH_BOOKS.find((b) => b.id === id)!);
+    expect(read(start, 0)).not.toBe(ANSWERS.noah1.top);
+    expect(read(start, 1)).not.toBe(ANSWERS.noah1.bottom);
+  });
+
+  it('책을 누르고 다른 책을 누르면 두 권의 자리가 바뀐다', () => {
+    render(<NoahBookshelf />);
+    const order = () => Array.from(document.querySelectorAll<HTMLElement>('[data-book]')).map((b) => b.dataset.book);
+    expect(order()).toEqual(NOAH_SHELF_START);
+    fireEvent.pointerDown(screen.getByLabelText('pride And Prejudice'));
+    expect(screen.getByLabelText('pride And Prejudice')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.pointerDown(screen.getByLabelText('crime and PuniShment'));
+    expect(order()).toEqual(swapBooks(NOAH_SHELF_START, 'pride', 'crime'));
+    expect(screen.getByLabelText('pride And Prejudice')).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+describe('노아 로그인 화면', () => {
+  it('1부 승인 차례에만 로고 자리에 책장이 나온다', async () => {
+    const { LoginScreen } = await import('../screens/LoginScreen');
+    const { rerender } = render(<LoginScreen room="noah" mode="password" code={{ answer: 'PLANET·ESCAPE', layout: 'noah-dual', maxLength: 6, onResult: () => {}, successMs: 0 }} />);
+    expect(screen.getByTestId('noah-shelf')).toBeInTheDocument();
+    rerender(<LoginScreen room="noah" mode="direct" />);
+    expect(screen.queryByTestId('noah-shelf')).toBeNull();
+    rerender(<LoginScreen room="alex" mode="password" code={{ answer: 'STAR', onResult: () => {}, successMs: 0 }} />);
+    expect(screen.queryByTestId('noah-shelf')).toBeNull();
+  });
+});

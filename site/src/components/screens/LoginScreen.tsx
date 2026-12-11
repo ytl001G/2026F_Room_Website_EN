@@ -8,6 +8,7 @@ import { OrbitLogo } from '../ui/OrbitLogo';
 import { HintCodeSlot } from '../ui/HintCode';
 import { LetterWheelOverlay, useKeepFocusTouch, type WheelOrigin } from '../ui/LetterWheel';
 import { VeaBadge } from '../ui/VeaBadge';
+import { NoahBookshelf } from '../ui/NoahBookshelf';
 import { Chain, radialLines } from '../ui/Chain';
 import { attachRopes } from '../ui/ropes';
 // 알렉스 1부 승인 코드(STAR) 단서 그림 — 원본 파란 빛을 알렉스 빨강으로 바꾼 것(2026-11-13).
@@ -281,7 +282,12 @@ export function LoginScreen({ room, mode: liveMode, part = 1, vea = false, veaSp
       </div>
       <div className="login__main">
         {/* 로고: 고리가 행성 둘레를 돈다(2026-11-13 미리보기 — 원본은 한 덩어리라 부분으로 다시 그린 OrbitLogo). */}
-        <OrbitLogo className="login__logo" title="" globe={part === 2} /> {/* 2부: 에바 뇌파 뒤 『행성·탈출』 파일처럼 화살이 지구를 가리킨다(2026-11-15) */}
+        {/* 노아 1부 승인 차례: 로고 자리에 책장(문제 4 — 실물 책장 대신 화면, 2026-12-11). */}
+        {person === 'noah' && mode === 'password' ? (
+          <NoahBookshelf key={codeKey} />
+        ) : (
+          <OrbitLogo className="login__logo" title="" globe={part === 2} /> /* 2부: 에바 뇌파 뒤 『행성·탈출』 파일처럼 화살이 지구를 가리킨다(2026-11-15) */
+        )}
         {!lilyPairs && (
           <p className="login__person" data-testid="login-name" aria-label={name}>
             {Array.from(name, (ch, i) => <span key={i} aria-hidden="true">{ch}</span>)}

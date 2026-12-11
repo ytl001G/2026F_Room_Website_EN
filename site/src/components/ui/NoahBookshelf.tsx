@@ -1,0 +1,107 @@
+import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useKeepFocusTouch } from './LetterWheel';
+
+/**
+ * 노아 1부 책장(문제 4)을 화면으로 옮긴 것(2026-12-11 — 실물 책장을 만들 수 없어 노아 방 태블릿 로그인 화면 왼쪽에 둔다).
+ * 규칙은 실물과 같다: 책 여섯 권, 책 제목의 대문자 두 글자 중 첫째는 높이 오름차순으로 읽으면 PLANET, 둘째는 색깔순(빨주노초파보)으로 읽으면 ESCAPE.
+ * 책은 섞인 채 꽂혀 있고, 플레이어가 책을 눌러 집은 뒤 다른 책을 누르면(또는 끌어다 놓으면) 두 권의 자리가 바뀐다. 정답 판정은 여전히 승인 코드 칸이 한다.
+ * 키보드가 올라와 있어도 책장을 만지는 동안 키보드를 내리지 않는다(data-skb-keep, LetterWheel과 같은 방식).
+ */
+export interface Book {
+  id: string;
+  /** 책등 제목(대문자 두 글자가 단서 — 고치지 않는다). */
+  title: string;
+  /** 표지 색: 상징색 변수 이름(--c-…). 색깔순 = alex 빨강·vea 주황·ophelia 노랑·noah 초록·eva 파랑·lily 보라. */
+  color: 'alex' | 'vea' | 'ophelia' | 'noah' | 'eva' | 'lily';
+  /** 높이 순위(1 = 가장 낮다). */
+  height: 1 | 2 | 3 | 4 | 5 | 6;
+}
+
+/** docs/problems.md 문제 4의 첫 번째 책 목록. */
+export const NOAH_BOOKS: Book[] = [
+  { id: 'crime', title: 'crime and PuniShment', color: 'vea', height: 1 },
+  { id: 'scarlet', title: 'the scarlet LettEr', color: 'lily', height: 2 },
+  { id: 'pride', title: 'pride And Prejudice', color: 'eva', height: 3 },
+  { id: 'monte', title: 'the count of moNte Cristo', color: 'ophelia', height: 4 },
+  { id: 'gatsby', title: 'thE grEat gatsby', color: 'alex', height: 5 },
+  { id: 'sawyer', title: 'The Adventures of tom sawyer', color: 'noah', height: 6 },
+];
+
+export const RAINBOW: Book['color'][] = ['alex', 'vea', 'ophelia', 'noah', 'eva', 'lily'];
+
+/** 처음 꽂힌 순서 — 높이순도 색깔순도 아니다. */
+export const NOAH_SHELF_START = ['pride', 'gatsby', 'sawyer', 'crime', 'monte', 'scarlet'];
+
+/** 제목의 대문자(앞에서부터). */
+export const capitals = (title: string) => title.replace(/[^A-Z]/g, '');
+
+/** i번째와 j번째 책 자리를 바꾼다. */
+export const swapBooks = (order: string[], a: string, b: string) => {
+  const next = [...order];
+  const i = next.indexOf(a);
+  const j = next.indexOf(b);
+  if (i < 0 || j < 0 || i === j) return order;
+  [next[i], next[j]] = [next[j], next[i]];
+  return next;
+};
+
+const BY_ID = new Map(NOAH_BOOKS.map((b) => [b.id, b]));
+/** 가장 낮은 책 높이와 한 단계 차이(px). 실물처럼 높이 차이가 일정하다. */
+const BASE_H = 196;
+const STEP_H = 18;
+
+export function NoahBookshelf({ initial = NOAH_SHELF_START }: { initial?: string[] }) {
+  const [order, setOrder] = useState(initial);
+  const [held, setHeld] = useState<string | null>(null);
+  const ref = useKeepFocusTouch<HTMLDivElement>();
+
+  const bookAt = (x: number, y: number) => {
+    const el = document.elementFromPoint?.(x, y);
+    return el instanceof Element ? el.closest<HTMLElement>('[data-book]')?.dataset.book ?? null : null;
+  };
+  const down = (id: string) => (e: { preventDefault: () => void }) => {
+    e.preventDefault(); // 입력칸 포커스를 빼앗지 않는다
+    if (held && held !== id) {
+      setOrder((o) => swapBooks(o, held, id));
+      setHeld(null);
+    } else {
+      setHeld(id);
+    }
+  };
+  // 끌어다 놓기: 집은 책을 다른 책 위에서 놓으면 바꾼다. 같은 책 위에서 놓으면 집은 채로(다음 책을 누르면 바뀐다).
+  const up = (e: ReactPointerEvent) => {
+    if (!held) return;
+    const target = bookAt(e.clientX, e.clientY);
+    if (target && target !== held) {
+      setOrder((o) => swapBooks(o, held, target));
+      setHeld(null);
+    }
+  };
+
+  return (
+    <div ref={ref} className="noah-shelf" data-testid="noah-shelf" data-skb-keep="" onPointerUp={up} aria-label="Noah's bookshelf">
+      <div className="noah-shelf__row">
+        {order.map((id) => {
+          const book = BY_ID.get(id)!;
+          return (
+            <button
+              key={id}
+              type="button"
+              className="noah-shelf__book"
+              data-book={id}
+              data-held={held === id || undefined}
+              aria-pressed={held === id}
+              aria-label={book.title}
+              style={{ '--book-h': `${BASE_H + (book.height - 1) * STEP_H}px`, '--book-c': `var(--c-${book.color})` } as CSSProperties}
+              onPointerDown={down(id)}
+              onClick={(e) => { if (e.detail === 0) down(id)(e); }} // 키보드(Enter·Space)
+            >
+              <span className="noah-shelf__title" aria-hidden="true">{book.title}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="noah-shelf__plank" aria-hidden="true" />
+    </div>
+  );
+}

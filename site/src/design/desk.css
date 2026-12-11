@@ -957,3 +957,33 @@
 .login--user .hud-orbit { top: calc(var(--login-logo-y) - 54px); }
 .login--user :is(.login__logo, .login__person) { left: 50%; }
 .login--user .login__person { top: 464px; }
+
+/* ───────── 노아 책장(문제 4, NoahBookshelf — 2026-12-11) ─────────
+   로그인 화면 왼쪽 로고 자리. 책 여섯 권이 판자 위에 아래를 맞춰 서 있다. 누르면 집히고(들린다), 다른 책을 누르면 자리가 바뀐다.
+   키보드가 올라오면 로고처럼 숨지 않고 위로 비켜서 계속 보인다. */
+.noah-shelf {
+  position: absolute; left: 25%; top: calc(var(--login-logo-y) + 120px); transform: translate(-50%, -100%);
+  display: flex; flex-direction: column; align-items: stretch; z-index: 1;
+  transition: transform 320ms cubic-bezier(.2, .8, .2, 1);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.skb-host[data-open] .noah-shelf { transform: translate(-50%, calc(-100% - 140px)); }
+.noah-shelf__row { display: flex; align-items: flex-end; gap: 8px; padding: 0 14px; }
+.noah-shelf__book {
+  position: relative; flex: none; width: 48px; height: var(--book-h); padding: 0; margin: 0;
+  border: 1.5px solid color-mix(in oklab, var(--book-c) 55%, #000); border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--book-c) 70%, #000) 0 6px, var(--book-c) 6px calc(100% - 6px), color-mix(in oklab, var(--book-c) 70%, #000) calc(100% - 6px));
+  color: #111; cursor: pointer; touch-action: none;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.noah-shelf__book::before, .noah-shelf__book::after { content: ''; position: absolute; left: 6px; right: 6px; height: 2px; background: rgba(0, 0, 0, 0.35); }
+.noah-shelf__book::before { top: 14px; }
+.noah-shelf__book::after { bottom: 14px; }
+.noah-shelf__book[data-held] { transform: translateY(-22px); box-shadow: 0 10px 18px rgba(0, 0, 0, 0.5), 0 0 0 2px #f2f2f2; }
+.noah-shelf__title {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap;
+  font: 600 14px/1 var(--font-mono); letter-spacing: 0.02em; color: #111;
+  pointer-events: none;
+}
+.noah-shelf__plank { height: 12px; margin-top: 0; border-radius: 2px; background: color-mix(in oklab, var(--desk-noah-ink) 35%, #2a2016); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); }
