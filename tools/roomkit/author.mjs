@@ -73,7 +73,7 @@
  *   예 → main:retry → reset.retry(조명·레버 NOTIFY, checkpointSeq('end-lever')로 모든 기기·변수를 엔딩 레버 대기로 — 고백·LOVE는 다시 거치지 않는다, 2026-11-16).
  * - 기록 화면(2026-11-17, 행성 엔딩만): 크레딧(CREDITS_ROLL_MS — fx end-card의 rollMs로 내려보낸다)과 끝 카드 문구(END_TITLE_HOLD_MS)가 지나면 메인을 state `main.result {clearMs, hints}`로 바꾼다 —
  *   기념 사진용: 로고·『행성·탈출』·클리어 시간·힌트 사용 횟수. state라 새로고침·재접속에도 그대로 남는다. 값은 레버를 올린 순간에 정한다(vars.clearMs·hintCount).
- *   탈출 엔딩의 노래(Sign of the Times)는 main-player에서 끝까지 흐르고, 심장 소리는 그 위에 lily-player(HEART_PLAYER)로 겹친다(플레이어당 BGM 하나).
+ *   탈출 엔딩의 노래(엔딩 곡)는 main-player에서 끝까지 흐르고, 심장 소리는 그 위에 lily-player(HEART_PLAYER)로 겹친다(플레이어당 BGM 하나).
  * - 디버그 모드: vars.debug(세션 시작 때 false, 건너뛰기·리셋은 건드리지 않는다). 수동 이벤트 debug.on/off가 값을 바꾸고 모든 방 기기에 `debug.set {on, text}`를 보낸다.
  *   기기는 페이지를 열 때 한 번 client:sync를 보내고, ev.sys.client-sync가 현재 값을 다시 보낸다(멱등).
  * - 레버 버튼: vars.leverButtons(세션 시작 때 false — 기본 숨김, 건너뛰기·리셋은 건드리지 않는다). 수동 이벤트 lever.buttons.on/off가 값을 바꾸고 메인에 `lever.buttons {on}`을 보낸다.
@@ -444,7 +444,7 @@ const TIME_GUARD = () => E('if (ctx.vars.timeUp) return false;');
 const STOP_CLOCK = () => E("if (ctx.vars.clockStopped) return; ctx.vars.clockStopped = true; ctx.adjustTimer('pause');");
 
 const STOPDLG = (room) => ({ id: id('stopdlg'), type: 'stopDialogue', playerId: `${room}-player`, allPlayers: false });
-// BGM: 엔딩의 Sign of the Times(파일 없음·플레이스홀더), 레버 앞·암전의 심장 소리(반복).
+// BGM: 엔딩 곡(파일 없음·플레이스홀더), 레버 앞·암전의 심장 소리(반복).
 const BGM = (key, room, loop = false) => ({ id: id('bgm'), type: 'playBgm', bgmId: key, playerId: `${room}-player`, loop, waitUntilEnd: false });
 const STOPBGM = (room) => ({ id: id('stopbgm'), type: 'stopBgm', playerId: `${room}-player`, allPlayers: false });
 // 플레이어 BGM 기본 볼륨(0~100%, ms에 걸쳐 바꾼다). 기기를 리셋할 때까지 유지되므로 제한 시간 종료(0)를 세션 시작·건너뛰기·리셋이 100으로 되돌린다.
@@ -456,7 +456,7 @@ const BGMVOL = (room, value, durationMs = 0) => ({ id: id('bgmvol'), type: 'adju
 //   2부는 알렉스의 방에 들어가면(alex:enter) 알렉스 2부 곡, 오펠리아의 방에 들어가면(ophelia:enter) 오펠리아 2부 곡, 노아의 방에 들어가면(noah:enter) 노아 2부 곡, 큐브를 맞춘 뒤 플레이어가 노아의 기록을 열면(noah:record2-read) Villain's Watch, 에바의 방에 들어가면(eva:enter) 에바 2부 곡으로 바뀌고 뇌파 전송이 시작되면(internal:eva-transmit) 끄고, 전송이 끝나는 대사(13-24) 뒤 다시 켠다. 비아가 릴리의 방으로 안내하는 대사가 끝나면 메인에서 Le Carrousel로 바뀐다. ‘뇌파 장치’ 3·4장을 보는 동안만 나비야 반복곡(클라이언트가 3·4장을 펼칠 때 eva:nabiya-show, 1·2장으로 넘기거나 닫을 때 bgm:eva-nabiya-off — 나비야가 나오던 중이면 에바 2부 곡으로 돌아간다, 2026-11-16). 릴리 2부는 메인·릴리의 컴퓨터를 처음 만지면(main:enter·lily:enter) 메인에서 Le Carrousel, 보안 파일이 열리면(internal:security-open) 끄고, 고백(dlg.lily2-confession)이 나오는 동안 릴리 고백 곡을 튼다. ALONE 오답 뒤 비아의 "…더는 모르는 척 못 하겠다."(15-10)부터 그 곡이 다시 나오고, LOVE 입력 뒤 레버 대기 곡이 이어받는다(2026-11-15).
 //   클라이언트가 직접 보내는 브금 트리거(ev.bgm.<slot>의 trigger — 계약 테스트가 소스에서 찾는다): 'bgm:eva-nabiya'(‘뇌파 장치’ 열림). 닫힘은 'bgm:eva-nabiya-off'(ev.eva.nabiya-off).
 //   자리를 바꿀 때는 ev.bgm.<slot>을 부른다(MUSIC). 같은 자리면 다시 틀지 않고(ctx.vars.bgmNow), 다른 기기의 곡은 멈춘다.
-//   엔딩의 심장 소리·Sign of the Times는 자리 밖에서 BGM()으로 직접 튼다(그때 bgmNow는 'off').
+//   엔딩의 심장 소리·엔딩 곡은 자리 밖에서 BGM()으로 직접 튼다(그때 bgmNow는 'off').
 const MUSIC_SLOTS = {
   'main.tutorial': ['main', 'bgm.tutorial'], 'main.opening': ['main', 'bgm.opening'],
   'main.safemode': ['main', 'bgm.safemode'], 'main.safemode-after': ['main', 'bgm.safemode-after'], 'main.takeoff': ['main', 'bgm.takeoff'], 'main.interrupt': ['main', 'bgm.interrupt'], 'main.lever-wait': ['main', 'bgm.opening'],
@@ -756,10 +756,10 @@ ${SUBTITLE_CSS}`;
 const DIALOGUE_BGM_PERCENT = 30; // 2026-11-14: 40 → 25, 2026-11-15: 25 → 40(대사 중 배경음이 너무 작다는 의견), 2026-11-15 저녁: 40 → 30(대사를 조금 더 크게 들리게)
 // 배경음 기본 크기(원래의 %): 세션 초기화·시간 종료 복구 때 모든 방 플레이어에 건다(2026-11-15: 100 → 85, 노래를 조금 줄여 달라는 의견).
 const BGM_BASE_PERCENT = 85;
-// 엔딩의 Sign of the Times: 대사 중에는 원래의 20%, 대사가 없을 때는 원곡 그대로. 대사 중 배경음 비율(40%)이 곱해지므로 대사 동안만 기본 볼륨을 50%로 두었다가(40% × 50% = 20%) 대사가 끝나면 100%로 되돌린다.
+// 엔딩 곡: 대사 중에는 원래의 20%, 대사가 없을 때는 원곡 그대로. 대사 중 배경음 비율(40%)이 곱해지므로 대사 동안만 기본 볼륨을 50%로 두었다가(40% × 50% = 20%) 대사가 끝나면 100%로 되돌린다.
 // 2026-11-15: 노래 전체를 더 작게(대사 없을 때 100 → 70, 대사 중 50 → 35 — 대사 중 실제 크기 40% × 35% = 14%).
-const SOTT_FULL_PERCENT = 70;
-const SOTT_TALK_BASE_PERCENT = 35;
+const ENDING_SONG_FULL_PERCENT = 70;
+const ENDING_SONG_TALK_BASE_PERCENT = 35;
 // 2026-11-14: 소리(대사·효과음·BGM)는 힌트폰을 빼고 모두 중앙(메인) 컴퓨터 스피커로 낸다 — iPadOS 18 태블릿에서 Player 재생이 멈추는 문제를 피한다. 자막·화면은 각 방 그대로.
 for (const r of ROOMS) def('player', `${r}-player`, `${r} 플레이어`, { speakerDeviceId: 'main', screenDeviceId: r, subtitleCss: SUBTITLES_ON ? SUBTITLE_CSS : SUBTITLE_CSS_ENDING, dialogueDuckPercent: DIALOGUE_BGM_PERCENT, sfxDuckPercent: null });
 // 힌트폰 플레이어: 비아 (힌트폰) 줄만 재생한다(ev.phone.say.*). 자막은 힌트폰 웹사이트가 받아(renders.subtitle) 비아 파형만 켠다.
@@ -809,8 +809,8 @@ def('sfx', 'sfx.brainwave-signal', '뇌파 전송 신호음 (7초)', { fileKey: 
 // 파일은 media/sfx/ui/<이름>.mp3(사이트 sfx.ts의 기기 볼륨을 구워 넣은 것, `rk upload … --set sfx.ui.<이름>`). 오답은 sfx.wrong. 값은 길이(ms).
 const UI_SFX = { keyboard1: 366, keyboard2: 366, keyboard3: 470, backspace: 287, buttonpress: 1992, pageflip1: 1202, pageflip2: 1202, chain: 1000 };
 for (const [n, ms] of Object.entries(UI_SFX)) def('sfx', `sfx.ui.${n}`, `화면 효과음 — ${n}`, { fileKey: null, durationMs: ms });
-// BGM(파일 없음 — 나중에 `rk upload <file> --set <key>`): 엔딩의 Sign of the Times, 레버 앞·암전의 심장 소리(반복 재생).
-def('bgm', 'bgm.sign-of-the-times', 'Sign of the Times (에바가 넣어 둔 노래)', { fileKey: null, durationMs: 240000, fadeInMs: 0, fadeOutMs: 1500 });
+// BGM(파일 없음 — 나중에 `rk upload <file> --set <key>`): 엔딩 곡, 레버 앞·암전의 심장 소리(반복 재생).
+def('bgm', 'bgm.ending', '엔딩 곡 (에바가 넣어 둔 노래)', { fileKey: null, durationMs: 240000, fadeInMs: 0, fadeOutMs: 1500 });
 def('bgm', 'bgm.heartbeat', '심장 소리 (반복)', { fileKey: null, durationMs: 4000, fadeInMs: 500, fadeOutMs: 800 });
 // 탈출 엔딩의 심장 소리(한 번만 재생): bgm.heartbeat 원본의 박동 하나(3.06초부터 1.34초)를 아래 시각(초, 17-30 시작 기준)·세기로 이어 붙인 23.5초 파일.
 // 17-30(7.3초) 동안은 원래 박자 1.84초, 이후 간격이 늘며 약해지다 22.2초에 마지막 — 17-34 대사 끝 무렵. 파일은 media/bgm/heartbeat-fade.mp3 → `rk upload media/bgm/heartbeat-fade.mp3 --set bgm.heartbeat-fade`.
@@ -1527,7 +1527,7 @@ dialogue('dlg.lever-wait-6', '레버 대기 6 — 비아', [L('vea', 'You know w
 // 탈출(17-01…17-13; 17-04는 대본에서 빠졌다): 17-01 뒤 노래(BGM) 시작. "산소 공급 장치를 차단합니다" 뒤 셧다운(전원이 꺼져도 노래는 계속 흐른다).
 // 시스템 줄은 음원이 있어 옛 줄 인덱스를 slot으로 유지한다(17-01 = 0, 17-05 = 5, 17-07 = 7, 17-11 = 12, 17-13 = 14).
 dialogue('dlg.ending-escape-1', '탈출 엔딩 — 절차 시작부터 암전까지', [
-  N('17-01', SYS('Starting the escape procedure.'), 0),                                      // → [cue] Sign of the Times
+  N('17-01', SYS('Starting the escape procedure.'), 0),                                      // → [cue] 엔딩 곡
   N('17-02', L('vea', 'Oh! A song?')),
   N('17-03', L('lily', 'I\'ve never seen anyone put a song in an escape procedure.')),
   N('17-03~', PAUSE(2500)),                                                           // (노래가 이어진다)
@@ -2434,7 +2434,7 @@ const CUT_WAIT = [
   STOPDLG('main'), STOPBGM('main'), FX('main', 'heartbeat', { on: false }), FX('main', 'glitch', { on: false, hold: true }), FX('main', 'lever-block', { on: false }), // 다시 시도 뒤 내림의 에바 차례(ev.lever.down.blocked)도 끈다
 ];
 const ESC2 = (no) => AT('dlg.ending-escape-2', no);
-// 탈출(BAD) 엔딩의 심장 소리 플레이어. 노래(Sign of the Times)는 main-player에서 끝까지 흐르므로 겹쳐 울리려면 다른 플레이어여야 한다(lily-player도 speakerDeviceId가 'main' — 같은 스피커).
+// 탈출(BAD) 엔딩의 심장 소리 플레이어. 노래(엔딩 곡)는 main-player에서 끝까지 흐르므로 겹쳐 울리려면 다른 플레이어여야 한다(lily-player도 speakerDeviceId가 'main' — 같은 스피커).
 const HEART_PLAYER = 'lily';
 // 엔딩이 끝나고 끝 카드(fx end-card — "지금까지 『행성·탈출』이었습니다.")가 뜨기까지의 여운.
 const END_CARD_WAIT_MS = 2500;
@@ -2461,13 +2461,13 @@ ev('ev.lever.down.ending', '엔딩 — 레버 아래로 → 탈출 엔딩 (BAD)'
   FX('main', 'lever-escape', { step: 'start' }),
   ...SAY('dlg.ending-escape-1', 'main', {
     [AT('dlg.ending-escape-1', '17-07')]: [FX('main', 'lever-escape', { step: 'ark' })],
-    [AT('dlg.ending-escape-1', '17-01')]: [BGMVOL('main', SOTT_TALK_BASE_PERCENT), BGM('bgm.sign-of-the-times', 'main', false)], // "탈출 절차를 시작합니다" 뒤 노래(대사 중에는 20%)
+    [AT('dlg.ending-escape-1', '17-01')]: [BGMVOL('main', ENDING_SONG_TALK_BASE_PERCENT), BGM('bgm.ending', 'main', false)], // "탈출 절차를 시작합니다" 뒤 노래(대사 중에는 20%)
     // 실제 조명 암전은 수동이다: "선내 전원 차단을 시작합니다."(17-11)가 끝나고 비아의 "잠깐, 잠깐만—"(17-12)이 시작될 때 총괄이 끈다(2026-11-15).
     [AT('dlg.ending-escape-1', '17-11')]: [NOTIFY('암전 — 총괄: 지금 조명을 끄세요(비아 "잠깐, 잠깐만—")')],
   }),
-  BGMVOL('main', SOTT_FULL_PERCENT), // 대사가 끝나면 노래는 기본 크기로
+  BGMVOL('main', ENDING_SONG_FULL_PERCENT), // 대사가 끝나면 노래는 기본 크기로
   // 연출: 시스템 로그가 하나씩 꺼지는 셧다운(클라이언트가 끝내면 ack). 노래는 계속 흐른다. 그 뒤 암전 state.
-  FX('main', 'shutdown', {}, true), // 전원이 꺼져도 노래(Sign of the Times)는 끄지 않는다 — 어둠 속에서도 끝까지 이어지고, 심장 소리는 그 위에 겹쳐 울린다
+  FX('main', 'shutdown', {}, true), // 전원이 꺼져도 노래(엔딩 곡)는 끄지 않는다 — 어둠 속에서도 끝까지 이어지고, 심장 소리는 그 위에 겹쳐 울린다
   ...APPLY('end-escape'),
   WAIT(1500),
   // 심장 소리는 17-30("…이제 눈만 감으면 돼.")이 시작될 때 처음 나온다(2026-11-15 — 전에는 암전 직후부터). 17-29 뒤 cue = 17-30 시작.
@@ -2495,9 +2495,9 @@ ev('ev.lever.up.ending', '엔딩 — 레버 위로 → 행성 엔딩 (GOOD)', { 
     .map(([no, i]) => [AT('dlg.ending-planet-1', no), [FX('main', 'signal-step', { step: 'memo', i })]]))), // cue는 그 줄이 끝난 뒤 = 다음 메모 줄(18-04…)의 낭독이 시작될 때
   FX('main', 'signal-step', { step: 'transmit' }), // "공개 구조 신호 송출을 준비합니다"(마지막 줄) 뒤
   WAIT(1500), // 송출 로그가 올라오기 시작할 시간
-  BGMVOL('main', SOTT_TALK_BASE_PERCENT), BGM('bgm.sign-of-the-times', 'main', false), // 스피커에서 에바가 넣어 둔 노래(대사 중에는 20%)
+  BGMVOL('main', ENDING_SONG_TALK_BASE_PERCENT), BGM('bgm.ending', 'main', false), // 스피커에서 에바가 넣어 둔 노래(대사 중에는 20%)
   ...SAY('dlg.ending-planet-2', 'main'),
-  BGMVOL('main', SOTT_FULL_PERCENT), // 대사가 끝나면 노래는 기본 크기로 // 노래는 끝까지 이어진다(2026-11-14: 18-35 뒤 심장 소리 BGM이 노래를 대신하던 것을 뺐다 — 심장 파형은 송출 화면이 그린다)
+  BGMVOL('main', ENDING_SONG_FULL_PERCENT), // 대사가 끝나면 노래는 기본 크기로 // 노래는 끝까지 이어진다(2026-11-14: 18-35 뒤 심장 소리 BGM이 노래를 대신하던 것을 뺐다 — 심장 파형은 송출 화면이 그린다)
   FX('main', 'signal-burst'), // 마지막 줄("여기는 알파…") 뒤 강조. 마지막 줄 뒤 cue는 실행되지 않아 대사 뒤에 둔다
   WAIT(END_CARD_WAIT_MS), // 강조(1초)가 지나고
   E("ctx.vars.gameOver = 'planet';"), // 게임 끝(운영 노트북 auto-report.mjs가 보고 운영기록을 쓴다)

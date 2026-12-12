@@ -290,7 +290,7 @@ Phase: `prologue` → `part1` → `transition` → `part2` → `climax` → `end
 > - 오펠리아 2부의 역방향 넘김(`ophelia:report-opened`·`flipped-back`) 삭제: 공동 연구 구역은 같은 보고서 입력칸에 HEAL.
 > - 노아 1부 `extra`는 입력창이 아니라 안내 문서. 최적해 선입력 분기는 노아 메모를 읽으면 노아 대사(`dlg.noah-early`) 뒤 바로 에바 방 점등.
 > - 알렉스 1부에 `usage`(현재 소모량), 에바 1부에 `design`(『탈출』 설계)·`memo2`(이름 조합 메모) 추가.
-> - 클라이맥스: N은 사라지지 않는다(`love-letters:n-gray`, `vanish-n` 삭제). 레버 앞 대기 대사(`dlg.lever-wait`, 잠금 없음)·심장 소리 BGM, 엔딩은 Sign of the Times BGM과 새 대본(`dlg.ending-escape-1/2`, `dlg.ending-planet-1/2`).
+> - 클라이맥스: N은 사라지지 않는다(`love-letters:n-gray`, `vanish-n` 삭제). 레버 앞 대기 대사(`dlg.lever-wait`, 잠금 없음)·심장 소리 BGM, 엔딩은 엔딩 곡(`bgm.ending`) BGM과 새 대본(`dlg.ending-escape-1/2`, `dlg.ending-planet-1/2`).
 
 
 게임의 진행 골격과 RoomKit 연동 프로토타입이 구현되어 있다. 실제 플레이어용 입력·본문·힌트폰·연출·미디어·물리 장치까지 완성된 상태는 아니다. `feat/design-fx`의 입력 UI·뷰어·연출은 이 평가에 포함하지 않는다.
