@@ -134,8 +134,8 @@ export const WHEEL_CLOSE_MS = 560;
  * (2026-11-15: 아무 데나 누르면 닫히던 것을 X로만 — 원판을 보다 실수로 닫히지 않게).
  * 키보드가 열려 있어도 포커스를 빼앗지 않는다(data-skb-keep + 눌림 기본 동작 막기) — 접으면 키보드가 열린 그대로 돌아온다.
  */
-/* children을 주면 원판 대신 그것을 펼친다(노아 책장, 2026-12-11). */
-export function LetterWheelOverlay({ origin, onClosed, children, testId = 'letter-wheel' }: { origin: WheelOrigin; onClosed: () => void; children?: ReactNode; testId?: string }) {
+/* children을 주면 원판 대신 그것을 펼친다(노아 책장, 2026-12-11). accent = 닫기 X·테두리 색(기본 릴리 보라 — 노아 책장은 노아 초록, 2026-12-13). */
+export function LetterWheelOverlay({ origin, onClosed, children, testId = 'letter-wheel', accent }: { origin: WheelOrigin; onClosed: () => void; children?: ReactNode; testId?: string; accent?: string }) {
   const [closing, setClosing] = useState(false);
   const ref = useKeepFocusTouch<HTMLDivElement>();
   useEffect(() => {
@@ -151,7 +151,7 @@ export function LetterWheelOverlay({ origin, onClosed, children, testId = 'lette
       data-closing={closing || undefined}
       data-skb-keep=""
       data-testid={testId}
-      style={{ '--wx': `${origin.x}px`, '--wy': `${origin.y}px`, '--wr': `${Math.ceil(origin.r) + 2}px` } as CSSProperties}
+      style={{ '--wx': `${origin.x}px`, '--wy': `${origin.y}px`, '--wr': `${Math.ceil(origin.r) + 2}px`, ...(accent ? { '--wheel-accent': accent } : {}) } as CSSProperties}
       // 접힘이 끝나는 순간 내린다(원판 그림의 애니메이션 끝은 무시 — 판 자신의 것만).
       onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) onClosed(); }}
       onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}

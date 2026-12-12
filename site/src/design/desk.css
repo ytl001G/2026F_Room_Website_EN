@@ -339,7 +339,7 @@
 .wheel-over__art { animation: wheel-spin-in 650ms cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 50%; }
 /* 닫기: 우상단 둥근 상자 안의 X — 이것만 누르면 접힌다. */
 .wheel-over__close { position: absolute; top: 24px; right: 24px; z-index: 1; width: 64px; height: 64px; display: grid; place-items: center; padding: 0;
-  border: 2px solid var(--c-lily); border-radius: 16px; background: #000; color: var(--c-lily); /* 릴리 글자판: X·테두리는 릴리 보라, 바탕은 검정(2026-11-15) */ cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  border: 2px solid var(--wheel-accent, var(--c-lily)); border-radius: 16px; background: #000; color: var(--wheel-accent, var(--c-lily)); /* 릴리 글자판: X·테두리는 릴리 보라, 바탕은 검정(2026-11-15). 노아 책장은 accent로 노아 초록(2026-12-13) */ cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .wheel-over__close svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 /* 접힘: 원이 화면을 막 덮는 반지름(--wr — 누른 자리에서 가장 먼 모서리까지)에서 0까지 고르게 줄어든다(끝까지 보이게 — 2026-11-15). */
 .wheel-over[data-closing] { animation: wheel-close 560ms cubic-bezier(.4, 0, .2, 1) both; pointer-events: none; }
@@ -966,13 +966,15 @@
    책 여섯 권이 나무 판자 위에 아래를 맞춰 서 있다. 누르면 집히고(들린다), 다른 책을 누르면 자리가 바뀐다.
    색은 여섯 상징색을 가죽 장정처럼 눌렀다(색깔순은 그대로 읽힌다). 제목은 책등 가운데에 한 글자씩 세로로 쌓는다.
    글자 칸 높이는 NoahBookshelf.tsx의 LETTER_LINE·CAP_LINE·LABEL_PAD와 같아야 한다(대문자 두 줄이 그 값으로 맞춰져 있다). */
+/* 2026-12-13: 칸을 승인 코드 판 바깥(판 바로 아래)으로 뺐다. 오래 열지 않으면 릴리 L 칸과 같은 손가락 손짓(.login__tap-hint)이 칸 가운데를 누른다. */
 .login__shelf-tile {
-  display: flex; align-items: center; gap: 16px; margin: 4px auto 18px; padding: 10px 22px;
+  position: relative; display: flex; align-items: center; gap: 16px; margin: 52px auto 0; padding: 10px 22px;
   border: 1px solid var(--hud-line); border-top: 2px solid var(--login-on); border-radius: 0;
   background: color-mix(in oklab, var(--login-on) 12%, transparent); color: var(--login-on);
   font: 600 22px/1 var(--font-cyber); letter-spacing: 0.12em; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .login__shelf-tile:active { background: color-mix(in oklab, var(--login-on) 28%, transparent); }
+.login__shelf-tile[data-tap-hint] { animation: login-tap-press 1.8s ease-out infinite both; }
 .login__shelf-mini { display: flex; align-items: flex-end; gap: 2px; height: 34px; }
 .login__shelf-mini i { display: block; width: 7px; border-radius: 1px; background: color-mix(in oklab, var(--c-noah) 60%, #2b1d14); }
 .login__shelf-mini i:nth-child(1) { height: 24px; } .login__shelf-mini i:nth-child(2) { height: 30px; } .login__shelf-mini i:nth-child(3) { height: 34px; }
@@ -980,33 +982,37 @@
 /* 키보드가 올라와 있는 동안은 칸을 숨긴다(입력 판이 위로 옮겨지며 겹치지 않게). */
 .skb-host[data-open] .login .login__shelf-tile { opacity: 0; pointer-events: none; }
 
-.noah-shelf {
+/* 2026-12-13: 책상 위 작은 책장 + 흩어진 책(NoahBookshelf). 무대(.noah-desk__stage, 1828×1028 단위)를 화면에 맞게 줄인다(--desk-s).
+   책상은 위에서 본 나뭇결, 책장은 책상 위에 선 앞모습. 책은 원래 크기 그대로 무대에 놓이고, 책장 칸에 서면 선반 바닥(PLANK_TOP)에 닿는다. */
+.noah-desk {
   --ns-line: 18px; --ns-cap-line: 23px; --ns-label-pad: 4px;
   --book-gold: #d9bd78;
-  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: stretch;
-  /* 책장 틀: 어두운 뒤판, 양옆 기둥, 위 판자 */
-  padding: 22px 18px 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 60px), #24180f;
-  border: 12px solid #5b3e27; border-bottom: 0; border-radius: 4px 4px 0 0;
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 0 10px 30px rgba(0, 0, 0, 0.6);
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 45% 40%, rgba(255, 214, 150, 0.16), transparent 75%),
+    radial-gradient(ellipse 95% 95% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(177deg, rgba(0, 0, 0, 0.10) 0 2px, transparent 2px 19px, rgba(255, 255, 255, 0.03) 19px 21px, transparent 21px 47px),
+    linear-gradient(180deg, #5c3e28, #4a311f 55%, #3a2618);
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
-/* 책장 뒤 방: 어두운 선실 벽(패널 이음매·몰딩), 바닥, 책장 위 따뜻한 조명, 가장자리 어둡게. */
-.noah-room {
-  position: absolute; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(ellipse 34% 14% at 50% 100%, rgba(0, 0, 0, 0.7), transparent 100%),
-    radial-gradient(ellipse 48% 80% at 50% 26%, rgba(255, 210, 140, 0.20), transparent 70%),
-    radial-gradient(ellipse 85% 95% at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.6) 100%),
-    linear-gradient(180deg, transparent calc(100% - 64px), #5a4130 calc(100% - 64px), #5a4130 calc(100% - 61px), #2e2016 calc(100% - 60px), #150e09 100%),
-    linear-gradient(180deg, transparent 62%, #2c4a38 62%, #2c4a38 calc(62% + 3px), #08100c calc(62% + 3px), #08100c calc(62% + 5px), #12201a calc(62% + 5px), #0e1a14 100%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0 2px, rgba(255, 255, 255, 0.05) 2px 3px, transparent 3px 160px),
-    linear-gradient(180deg, #14251c 0%, #1b3125 62%);
+.noah-desk__stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(var(--desk-s, 0.7)); touch-action: none; }
+.wheel-over .noah-desk__stage { animation: noah-desk-in 650ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes noah-desk-in { from { opacity: 0; } }
+.noah-desk__shelf {
+  position: absolute; box-sizing: border-box;
+  border: 14px solid #5b3e27; border-bottom: 0; border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 60px), #24180f;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 22px 30px 34px rgba(0, 0, 0, 0.45);
 }
-.wheel-over .noah-shelf { animation: noah-shelf-in 650ms cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes noah-shelf-in { from { opacity: 0; transform: translate(-50%, 30px); } }
-.noah-shelf__row { display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 0 10px; }
+/* 빈 칸: 희미한 점선. 끌고 온 책이 그 칸 위면 밝아진다. */
+.noah-desk__slot { position: absolute; bottom: 0; top: 30px; width: 64px; box-sizing: border-box; border: 1.5px dashed rgba(242, 239, 230, 0.13); border-bottom: 0; border-radius: 3px 3px 0 0; }
+.noah-desk__slot[data-filled] { border-color: transparent; }
+.noah-desk__slot[data-hover] { border-color: rgba(242, 239, 230, 0.75); background: rgba(242, 239, 230, 0.08); }
+.noah-desk__plank {
+  position: absolute; left: -28px; right: -28px; bottom: -18px; height: 18px; border-radius: 2px;
+  background: linear-gradient(180deg, #7a5638 0, #5b3e27 45%, #3f2a1a 100%);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.5);
+}
 .noah-shelf__book {
   --book-base: var(--book-c);
   position: relative; flex: none; width: 64px; height: var(--book-h); padding: 0; margin: 0;
@@ -1027,6 +1033,11 @@
 .noah-shelf__book::before { top: 4px; }
 .noah-shelf__book::after { bottom: 4px; }
 .noah-shelf__book[data-held] { transform: translateY(-18px); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 14px 22px rgba(0, 0, 0, 0.55), 0 0 0 3px #f2efe6; }
+/* 책상·책장 위의 책: 무대에 바로 놓이고(가운데·기울기는 인라인), 자리를 옮길 때 미끄러진다. 끄는 동안은 손을 바로 따라온다. */
+.noah-desk__book { position: absolute; transition: left 220ms ease, top 220ms ease, transform 220ms ease, box-shadow 160ms ease; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 6px 8px 10px rgba(0, 0, 0, 0.45); }
+.noah-desk__book[data-shelved] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.4); }
+.noah-desk__book[data-held] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 6px 8px 10px rgba(0, 0, 0, 0.45), 0 0 0 4px #f2efe6; }
+.noah-desk__book[data-dragging] { transition: transform 160ms ease; cursor: grabbing; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 18px 26px 26px rgba(0, 0, 0, 0.5); }
 .noah-shelf__title {
   /* 종이 라벨: 진한 글씨가 어떤 책 색에서도 또렷하다 */
   position: absolute; left: 50%; bottom: var(--label-b); transform: translateX(-50%);
@@ -1043,8 +1054,3 @@
   color: #23170e;
 }
 .noah-shelf__ch--cap { height: var(--ns-cap-line); font-size: 22px; line-height: var(--ns-cap-line); }
-.noah-shelf__plank {
-  height: 16px; margin: 0 -32px; border-radius: 2px;
-  background: linear-gradient(180deg, #7a5638 0, #5b3e27 45%, #3f2a1a 100%);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
-}

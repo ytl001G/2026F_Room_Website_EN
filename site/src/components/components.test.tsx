@@ -177,6 +177,23 @@ describe('최소 디자인 화면', () => {
     vi.useRealTimers();
   });
 
+  it('노아 로그인: BOOKSHELF 칸은 승인 코드 판 바깥에 있고, 책장을 열지 않은 채 한참 지나면 손가락 손짓 — 열면 걷히고 다시 뜨지 않는다', () => {
+    vi.useFakeTimers();
+    const code = { answer: 'APEPSC·ABEELO', layout: 'noah-dual' as const, maxLength: 12, onResult: () => {}, successMs: 0 };
+    render(<LoginScreen room="noah" mode="password" code={code} wheelHintMs={5000} bookshelf />);
+    const tile = screen.getByTestId('noah-shelf-open');
+    expect(screen.getByTestId('login-panel')).not.toContainElement(tile);
+    expect(screen.queryByTestId('noah-shelf-hint')).toBeNull();
+    act(() => { vi.advanceTimersByTime(5100); });
+    expect(tile).toContainElement(screen.getByTestId('noah-shelf-hint'));
+    fireEvent.click(tile);
+    expect(screen.getByTestId('noah-shelf-over')).toBeInTheDocument();
+    expect(screen.queryByTestId('noah-shelf-hint')).toBeNull();
+    act(() => { vi.advanceTimersByTime(10000); });
+    expect(screen.queryByTestId('noah-shelf-hint')).toBeNull();
+    vi.useRealTimers();
+  });
+
   it('로그인 오답: 칸이 비워질 때까지 "승인 코드 입력: ALEX" 자리에 "틀렸습니다.", 그동안 입력을 거듭 눌러도 다시 내지 않는다', async () => {
     const onResult = vi.fn();
     render(<LoginScreen room="alex" mode="password" onLogin={() => {}} code={{ answer: 'STAR', onResult, successMs: 0 }} />);
