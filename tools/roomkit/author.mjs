@@ -810,7 +810,9 @@ def('sfx', 'sfx.brainwave-signal', '뇌파 전송 신호음 (7초)', { fileKey: 
 const UI_SFX = { keyboard1: 366, keyboard2: 366, keyboard3: 470, backspace: 287, buttonpress: 1992, pageflip1: 1202, pageflip2: 1202, chain: 1000 };
 for (const [n, ms] of Object.entries(UI_SFX)) def('sfx', `sfx.ui.${n}`, `화면 효과음 — ${n}`, { fileKey: null, durationMs: ms });
 // BGM(파일 없음 — 나중에 `rk upload <file> --set <key>`): 엔딩 곡, 레버 앞·암전의 심장 소리(반복 재생).
-def('bgm', 'bgm.ending', '엔딩 곡 (에바가 넣어 둔 노래)', { fileKey: null, durationMs: 240000, fadeInMs: 0, fadeOutMs: 1500 });
+def('bgm', 'bgm.ending', '엔딩 곡 (에바가 넣어 둔 노래 — 행성 엔딩)', { fileKey: null, durationMs: 240000, fadeInMs: 0, fadeOutMs: 1500 });
+// 탈출(방주) 엔딩은 따로 더 느리고 슬픈 곡을 쓴다(2026-12-13 — 행성 엔딩 곡은 너무 희망차다).
+def('bgm', 'bgm.ending-ark', '탈출(방주) 엔딩 곡', { fileKey: null, durationMs: 240000, fadeInMs: 0, fadeOutMs: 1500 });
 def('bgm', 'bgm.heartbeat', '심장 소리 (반복)', { fileKey: null, durationMs: 4000, fadeInMs: 500, fadeOutMs: 800 });
 // 탈출 엔딩의 심장 소리(한 번만 재생): bgm.heartbeat 원본의 박동 하나(3.06초부터 1.34초)를 아래 시각(초, 17-30 시작 기준)·세기로 이어 붙인 23.5초 파일.
 // 17-30(7.3초) 동안은 원래 박자 1.84초, 이후 간격이 늘며 약해지다 22.2초에 마지막 — 17-34 대사 끝 무렵. 파일은 media/bgm/heartbeat-fade.mp3 → `rk upload media/bgm/heartbeat-fade.mp3 --set bgm.heartbeat-fade`.
@@ -2461,7 +2463,7 @@ ev('ev.lever.down.ending', '엔딩 — 레버 아래로 → 탈출 엔딩 (BAD)'
   FX('main', 'lever-escape', { step: 'start' }),
   ...SAY('dlg.ending-escape-1', 'main', {
     [AT('dlg.ending-escape-1', '17-07')]: [FX('main', 'lever-escape', { step: 'ark' })],
-    [AT('dlg.ending-escape-1', '17-01')]: [BGMVOL('main', ENDING_SONG_TALK_BASE_PERCENT), BGM('bgm.ending', 'main', false)], // "탈출 절차를 시작합니다" 뒤 노래(대사 중에는 20%)
+    [AT('dlg.ending-escape-1', '17-01')]: [BGMVOL('main', ENDING_SONG_TALK_BASE_PERCENT), BGM('bgm.ending-ark', 'main', false)], // "탈출 절차를 시작합니다" 뒤 노래(대사 중에는 20%) — 방주 엔딩 전용 곡
     // 실제 조명 암전은 수동이다: "선내 전원 차단을 시작합니다."(17-11)가 끝나고 비아의 "잠깐, 잠깐만—"(17-12)이 시작될 때 총괄이 끈다(2026-11-15).
     [AT('dlg.ending-escape-1', '17-11')]: [NOTIFY('암전 — 총괄: 지금 조명을 끄세요(비아 "잠깐, 잠깐만—")')],
   }),
